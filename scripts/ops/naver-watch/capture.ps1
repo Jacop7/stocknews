@@ -5,7 +5,9 @@
 # screenshot is OCR'd, round.mjs turns the round into sector averages, and upload.ps1 sends them. No reload, no
 # navigation, no login, no random timing. Screenshots and OCR files live only in a per-round work folder that is
 # deleted in finally; the only lasting file is the one baseline (state\last-round.json). Logs carry reasons and counts.
-param([string]$Config = (Join-Path $env:LOCALAPPDATA 'judoju\naver-watch\config.json'), [switch]$Once, [switch]$NoUpload, [switch]$Check)
+param([string]$Config = (Join-Path $env:LOCALAPPDATA 'judoju\naver-watch\config.json'), [switch]$Once, [switch]$NoUpload, [switch]$Check, [string]$KeepOcr = '')
+# -KeepOcr DIR (diagnosis only, with -Check): copies each page's OCR text (no images) into DIR, which must be inside the
+# private naver-watch folder; delete it after use.
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $home_ = Join-Path $env:LOCALAPPDATA 'judoju\naver-watch'
@@ -49,7 +51,9 @@ public static class NwWin {
   if (Get-Process -Name LogonUI -ErrorAction SilentlyContinue) { Write-Log @{ result = 'NO_UPLOAD'; reason = 'DESKTOP_LOCKED' }; exit 1 }
   Add-Type -AssemblyName System.Windows.Forms
   $vr = [System.Windows.Forms.SystemInformation]::VirtualScreen; $wr = New-Object NwWin+RECT; [void][NwWin]::GetWindowRect($hwnd, [ref]$wr)
-  if ($wr.Left -lt $vr.Left -or $wr.Top -lt $vr.Top -or $wr.Right -gt $vr.Right -or $wr.Bottom -gt $vr.Bottom) { Write-Log @{ result = 'NO_UPLOAD'; reason = 'WINDOW_OFF_SCREEN' }; exit 1 }
+  # A maximized window reports its frame up to ~8 px past the screen edges; allow 16 px.
+  $m = 16
+  if ($wr.Left -lt $vr.Left - $m -or $wr.Top -lt $vr.Top - $m -or $wr.Right -gt $vr.Right + $m -or $wr.Bottom -gt $vr.Bottom + $m) { Write-Log @{ result = 'NO_UPLOAD'; reason = 'WINDOW_OFF_SCREEN' }; exit 1 }
 
   function Capture-Window([string]$path) {
     $r = New-Object NwWin+RECT; [void][NwWin]::GetWindowRect($hwnd, [ref]$r)
@@ -91,6 +95,10 @@ public static class NwWin {
         $json = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $here 'ocr.ps1') -Path $png
         Remove-Item -LiteralPath $png -Force
         $jsonPath = Join-Path $round "$listNo-$page.json"; [IO.File]::WriteAllText($jsonPath, ($json -join ''), (New-Object Text.UTF8Encoding $false))
+        if ($Check -and $KeepOcr -and [IO.Path]::GetFullPath($KeepOcr).StartsWith($home_, [StringComparison]::OrdinalIgnoreCase)) {
+          New-Item -ItemType Directory -Force -Path $KeepOcr | Out-Null; Copy-Item -LiteralPath $jsonPath (Join-Path $KeepOcr "$listNo-$page.json")
+          Add-Content -LiteralPath (Join-Path $KeepOcr 'pages.log') -Value ("{0}-{1} scroll={2}" -f $listNo, $page, $(if ($scroll) { [Math]::Round($scroll.VerticalScrollPercent, 1) } else { 'none' }))
+        }
         $ids = (& node (Join-Path $here 'page-ids.mjs') $jsonPath) -join ''
         if ($ids -eq $prevIds) { Remove-Item -LiteralPath $jsonPath -Force; $ended = $true; break }   # same companies: end of the list
         $prevIds = $ids; $listIds += $ids
@@ -104,7 +112,7 @@ public static class NwWin {
     }
     $finished = [DateTime]::UtcNow
     $out = Join-Path $round 'sector-moves.json'
-    $roundArgs = @('--ocr-dir', $round, '--state', $state, '--out', $out, '--started', $started.ToString('o'), '--finished', $finished.ToString('o'), '--expected', ($expected | ConvertTo-Json -Compress))
+    $roundArgs = @('--ocr-dir', $round, '--state', $state, '--out', $out, '--started', $started.ToString('o'), '--finished', $finished.ToString('o'), '--expected', (($expected.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ','))   # list=count pairs (PS 5.1 strips quotes from JSON arguments)
     if ($Check) { $roundArgs += '--check' }
     $result = & node (Join-Path $here 'round.mjs') @roundArgs
     if ($Check) { $result | ForEach-Object { Write-Output $_ }; Write-Log @{ result = 'CHECK' }; return }   # -Check never uploads

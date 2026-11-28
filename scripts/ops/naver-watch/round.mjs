@@ -99,7 +99,9 @@ if (process.argv[1]?.replace(/\\/g, '/').endsWith('naver-watch/round.mjs')) {
   const membersText = readFileSync(new URL('data/sector-members.json', repo), 'utf8'), masterText = readFileSync(new URL('data/stock-master.json', repo), 'utf8');
   const master = JSON.parse(masterText), members = JSON.parse(membersText);
   const dir = arg('--ocr-dir'), state = arg('--state'), out = arg('--out'), startedAt = Date.parse(arg('--started')), finishedAt = Date.parse(arg('--finished'));
-  const expected = arg('--expected') ? JSON.parse(arg('--expected')) : {};
+  // list=count pairs, e.g. 1=100,2=100,3=100,4=38
+  const expected = Object.fromEntries((arg('--expected') ?? '').split(',').filter(Boolean).map(pair => {
+    const [list, count] = pair.split('='); if (!/^\d+$/.test(list) || !/^\d+$/.test(count ?? '')) throw new Error('EXPECTED_INVALID'); return [list, Number(count)]; }));
   const ocrPages = readdirSync(dir).filter(f => /^\d+-\d+\.json$/.test(f)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
     .map(f => ({ list: f.split('-')[0], page: Number(f.split('-')[1].split('.')[0]), ocr: JSON.parse(readFileSync(join(dir, f), 'utf8').replace(/^﻿/, '')) }));
   const baseline = readBaseline(state, master, Date.now());

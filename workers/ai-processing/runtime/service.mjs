@@ -11,6 +11,7 @@ import { createOriginalReader, createOriginalTransport } from './original.mjs';
 import { createCompanyFeedDiscovery, startCompanyFeedLoop } from './company-feeds.mjs';
 import { createGnewsClient, startGnewsLoop, loadSectorQueries } from './gnews.mjs';
 import { loadMarketData, readMarket } from './market.mjs';
+import { createKisClient, startKisLoop } from './kis.mjs';
 import { createFinlightClient, startFinlightLoop } from './finlight.mjs';
 import { createLinkResolver } from './resolver.mjs';
 import { createOpenAiModel } from './model.mjs';
@@ -27,6 +28,7 @@ const env = process.env;
 const paths = { db: env.JUDOJU_AI_DB ?? '/ai/processing.sqlite', config: env.JUDOJU_AI_CONFIG ?? '/ai/config.json',
   telegram: env.JUDOJU_TELEGRAM_DB ?? '/collector/telegram-links.sqlite', web: env.JUDOJU_WEB_DB ?? '/collector/collection.sqlite',
   key: env.JUDOJU_AI_KEY_FILE ?? '/run/secrets/openai.key', dartKey: env.JUDOJU_DART_KEY_FILE ?? '/run/secrets/opendart.key', gnewsKey: env.JUDOJU_GNEWS_KEY_FILE ?? '/run/secrets/gnews.key', finlightKey: env.JUDOJU_FINLIGHT_KEY_FILE ?? '/run/secrets/finlight.key',
+  kisAppkey: env.JUDOJU_KIS_APPKEY_FILE ?? '/run/secrets/kis-appkey.key', kisAppsecret: env.JUDOJU_KIS_APPSECRET_FILE ?? '/run/secrets/kis-appsecret.key', kisToken: env.JUDOJU_KIS_TOKEN ?? '/ai/kis-token.json',
   corpCodes: env.JUDOJU_DART_CORP_CODES ?? new URL('../../../data/dart-corp-codes.tsv', import.meta.url),
   sectorQueries: new URL('../../../data/sector-queries.json', import.meta.url), sectorMembers: new URL('../../../data/sector-members.json', import.meta.url),
   stockMaster: new URL('../../../data/stock-master.json', import.meta.url), sectorMoves: env.JUDOJU_SECTOR_MOVES ?? '/run/market/sector-moves.json', heartbeat: env.JUDOJU_AI_HEARTBEAT ?? '/ai/heartbeat', status: env.JUDOJU_AI_STATUS ?? '/ai/status.json' };
@@ -65,9 +67,18 @@ async function main() {
   const readText = file => { try { return readFileSync(file, 'utf8'); } catch { return null; } };
   let sectorQueries = null; try { sectorQueries = loadSectorQueries(readText(paths.sectorQueries)); } catch { sectorQueries = null; }
   let marketData = null; try { marketData = loadMarketData(readText(paths.sectorMembers) ?? '', readText(paths.stockMaster) ?? ''); } catch { marketData = null; }
-  log({ event: 'AI_SECTOR_NEWS', queries: sectorQueries ? sectorQueries.length : 0, marketData: Boolean(marketData) });
+  // KIS quotes (owner 2026-11-28): sector averages in memory only; used while fresh, otherwise the mounted upload (US when absent).
+  let kis = null;
+  if (marketData && existsSync(paths.kisAppkey) && existsSync(paths.kisAppsecret)) {
+    try { kis = createKisClient({ appkey: readFileSync(paths.kisAppkey, 'utf8').trim(), appsecret: readFileSync(paths.kisAppsecret, 'utf8').trim(), tokenFile: paths.kisToken,
+      master: JSON.parse(readText(paths.stockMaster)), members: JSON.parse(readText(paths.sectorMembers)), signal: stop.signal, pause }); }
+    catch (error) { log({ event: 'AI_KIS_FAILED', reason: error?.message === 'KIS_KEY_INVALID' ? 'KIS_KEY_INVALID' : 'KIS_SETUP_FAILED' }); kis = null; }
+  }
+  const market = () => kis?.current() ?? readMarket(paths.sectorMoves, marketData);
+  const kisLoop = kis ? startKisLoop({ client: kis, log, signal: stop.signal, sleep: pause }) : Promise.resolve();
+  log({ event: 'AI_SECTOR_NEWS', queries: sectorQueries ? sectorQueries.length : 0, marketData: Boolean(marketData), kis: Boolean(kis) });
   const gnews = existsSync(paths.gnewsKey) ? createGnewsClient({ apiKey: readFileSync(paths.gnewsKey, 'utf8').trim(), db: store.db, signal: stop.signal,
-    queries: sectorQueries, market: () => readMarket(paths.sectorMoves, marketData) }) : null;
+    queries: sectorQueries, market }) : null;
   const gnewsLoop = gnews ? startGnewsLoop({ client: gnews, record: (entries, topic) => store.recordNewsSignals(entries, Date.now(), topic), log, signal: stop.signal, sleep: pause }) : Promise.resolve();
   // Finlight Pro Light (2026-11-28): Korean news signals with tickers, every 10 minutes, its own background loop.
   const finlight = existsSync(paths.finlightKey) ? createFinlightClient({ apiKey: readFileSync(paths.finlightKey, 'utf8').trim(), db: store.db, signal: stop.signal }) : null;
@@ -108,7 +119,7 @@ async function main() {
       writeFileSync(paths.heartbeat, String(Date.now()));
       // Per-source status (24 hours), refreshed once a minute.
       if (Date.now() >= nextSources) {
-        try { const m = readMarket(paths.sectorMoves, marketData); sources = { ...sourceStatus(store.db, Date.now()), market: { mode: m.mode, reason: m.reason, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
+        try { const m = market(); sources = { ...sourceStatus(store.db, Date.now()), market: { mode: m.mode, reason: m.reason, source: m.source ?? (m.mode === 'KR' ? 'UPLOAD' : null), kis: kis ? kis.status() : null, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
         try { matches = matchStatus(store.db, Date.now()); } catch { matches = null; }
         nextSources = Date.now() + 60_000;
       }
@@ -120,7 +131,7 @@ async function main() {
   } finally {
     stop.abort();
     // Let an in-flight feed request finish (8 s timeout) before the database closes.
-    await Promise.race([Promise.all([companyLoop, gnewsLoop, finlightLoop]), sleep(10_000)]).catch(() => {});
+    await Promise.race([Promise.all([companyLoop, gnewsLoop, finlightLoop, kisLoop]), sleep(10_000)]).catch(() => {});
     store.close();
   }
 }

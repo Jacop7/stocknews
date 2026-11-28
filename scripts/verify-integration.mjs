@@ -56,6 +56,7 @@ const checks = [
     'tests/ranking.test.mjs',
     'tests/ranking-pipeline.test.mjs',
     'tests/gnews-sector.test.mjs',
+    'tests/kis-quotes.test.mjs',
     'tests/market-moves.test.mjs',
     'tests/naver-watch.test.mjs',
     'tests/naver-watch-files.test.mjs',

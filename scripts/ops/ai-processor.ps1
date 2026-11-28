@@ -53,8 +53,8 @@ sudo -n docker exec $c node -e "let p='off';try{const v=JSON.parse(require('node
 
 $dirty = git -C $repo status --porcelain -- workers/ai-processing packages/contracts/src workers/collectors/src data/dart-corp-codes.tsv data/real-source-hosts.json data/sector-queries.json data/sector-members.json data/stock-master.json
 if ($dirty) { throw 'AI runtime sources have uncommitted changes; commit first.' }
-$config = Join-Path $repo '.local-data\ai\config.json'; $key = Join-Path $repo '.local-data\ai\openai.key'; $dartKey = Join-Path $repo '.local-data\dart\opendart.key'; $gnewsKey = Join-Path $repo '.local-data\gnews\gnews.key'; $finlightKey = Join-Path $repo '.local-data\finlight\finlight.key'
-foreach ($file in $config, $key, $dartKey, $gnewsKey, $finlightKey) { if (-not (Test-Path $file)) { throw "Missing $file" } }
+$config = Join-Path $repo '.local-data\ai\config.json'; $key = Join-Path $repo '.local-data\ai\openai.key'; $dartKey = Join-Path $repo '.local-data\dart\opendart.key'; $gnewsKey = Join-Path $repo '.local-data\gnews\gnews.key'; $finlightKey = Join-Path $repo '.local-data\finlight\finlight.key'; $kisAppkey = Join-Path $repo '.local-data\kis\kis-appkey.key'; $kisAppsecret = Join-Path $repo '.local-data\kis\kis-appsecret.key'
+foreach ($file in $config, $key, $dartKey, $gnewsKey, $finlightKey, $kisAppkey, $kisAppsecret) { if (-not (Test-Path $file)) { throw "Missing $file" } }
 $commit = (git -C $repo rev-parse --short HEAD).Trim()
 $stage = Join-Path $env:TEMP "judoju-ai-$commit"; Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory $stage | Out-Null
 git -C $repo archive --format=tar -o (Join-Path $stage 'runtime.tar') HEAD workers/ai-processing/runtime workers/ai-processing/src workers/collectors/src packages/contracts/src data/dart-corp-codes.tsv data/real-source-hosts.json data/sector-queries.json data/sector-members.json data/stock-master.json
@@ -101,6 +101,8 @@ services:
       - $base/secrets/opendart.key:/run/secrets/opendart.key:ro
       - $base/secrets/gnews.key:/run/secrets/gnews.key:ro
       - $base/secrets/finlight.key:/run/secrets/finlight.key:ro
+      - $base/secrets/kis-appkey.key:/run/secrets/kis-appkey.key:ro
+      - $base/secrets/kis-appsecret.key:/run/secrets/kis-appsecret.key:ro
       - $base/push:/run/config/push:ro
       - $base/intake:/run/secrets/ai-intake:ro
       - $base/market:/run/market:ro
@@ -131,6 +133,10 @@ scp.exe @ssh $key "${server}:$base/secrets/openai.key"; if ($LASTEXITCODE -ne 0)
 scp.exe @ssh $dartKey "${server}:$base/secrets/opendart.key"; if ($LASTEXITCODE -ne 0) { throw 'DART key upload failed' }
 scp.exe @ssh $gnewsKey "${server}:$base/secrets/gnews.key"; if ($LASTEXITCODE -ne 0) { throw 'GNews key upload failed' }
 scp.exe @ssh $finlightKey "${server}:$base/secrets/finlight.key"; if ($LASTEXITCODE -ne 0) { throw 'Finlight key upload failed' }
+# KIS key and secret go into the private release folder (0700, mktemp) first; the deploy step installs them 0600 and
+# moves them into place atomically, so the live files are never partly written or readable by others.
+scp.exe @ssh $kisAppkey "${server}:$remote/kis-appkey.key"; if ($LASTEXITCODE -ne 0) { throw 'KIS key upload failed' }
+scp.exe @ssh $kisAppsecret "${server}:$remote/kis-appsecret.key"; if ($LASTEXITCODE -ne 0) { throw 'KIS secret upload failed' }
 $deploy = @'
 set -euo pipefail
 R=__REMOTE__; B=__BASE__; T=judoju-news-ai-processor:__COMMIT__
@@ -138,6 +144,11 @@ chmod 600 "$B/secrets/openai.key" "$B/secrets/opendart.key" "$B/secrets/gnews.ke
 # Cloud delivery stays off unless push-on switched it on (a missing file is off).
 [ -f "$B/push/push.json" ] || { printf '{"enabled":false,"target":"cloud"}' > "$B/push/push.json"; chmod 600 "$B/push/push.json"; }
 chmod 711 "$B/push" "$B/intake"
+# Both KIS files are checked and staged before either live file changes, so the key and secret are replaced as a pair.
+for k in kis-appkey kis-appsecret; do [ -f "$R/$k.key" ] && [ ! -L "$R/$k.key" ] && [ -s "$R/$k.key" ] || { echo KIS_KEY_UPLOAD_INVALID; exit 8; }; done
+for k in kis-appkey kis-appsecret; do install -m 600 "$R/$k.key" "$B/secrets/.$k.key.new" || { rm -f "$B/secrets/".kis-*.key.new; echo KIS_KEY_STAGE_FAILED; exit 8; }; done
+mv -f "$B/secrets/.kis-appkey.key.new" "$B/secrets/kis-appkey.key" && mv -f "$B/secrets/.kis-appsecret.key.new" "$B/secrets/kis-appsecret.key"
+rm -f "$R/kis-appkey.key" "$R/kis-appsecret.key"
 cd "$R"
 sudo -n docker build -q -t "$T" . >/dev/null
 sudo -n docker run --rm --network none --read-only --entrypoint node "$T" --experimental-strip-types --input-type=module -e "await import('/opt/judoju/workers/ai-processing/runtime/service.mjs'); await import('/opt/judoju/workers/ai-processing/runtime/cli.mjs'); console.log('IMPORT_OK')"

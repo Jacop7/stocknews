@@ -12,6 +12,11 @@
 - 출처별 24시간 상태: status.json `sources`(배포 직후 GNews 255, Finlight 20(종목코드 11), DART 39, 기업 사이트 방문 101/367(FOUND 1·NO_RECENT 60·FAILED 21·NOT_REACHED 14·ROBOTS 5), 저장 링크 298).
 - 기업 피드 첫 순회는 진행 중. 점검 예약 작업 `judoju-company-feed-coverage`(2026-11-29 09:00 KST). GNews·Finlight 유지 판단 예약 `judoju-news-api-evaluation`(2026-12-02 10:00 KST).
 
+## 섹터 시세: 한국투자증권 API (2026-11-28)
+
+- 로컬 확인: 토큰 발급, 휴장일 조회(11-28 토 휴장, 11-30 월 개장), 30종목 동시 조회(코스피·코스닥 모두 시장코드 J) 정상. 처리기 `kis.mjs` 연결, 시험 `tests/kis-quotes.test.mjs`.
+- 네이버 PC 캡처는 중단(172/339만 읽힘). 업로드 키는 서버에 아직 등록돼 있음.
+
 ## 섹터 뉴스·매크로 필터 (2026-11-28, 처리기 `a23f3ed` 배포)
 
 - 처리기: 섹터·매크로 검색어 120개 로드, 시장 데이터 파일 신뢰 확인, 첫 회차 US 모드 6회 호출 117건(실패 0). 서버 `market/` 폴더 생성(0750). 시세 업로드는 아직 없음(MOVES_ABSENT → US 모드).
