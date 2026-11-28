@@ -1,6 +1,8 @@
 // Korea Investment & Securities (KIS) Open API, quotes only (owner 2026-11-28: "한국투자증권으로 했어"). Replaces the
-// PC capture of docs/sector-news-plan.md §3: every 5 minutes during the KRX session (09:00–15:30 KST on an open day),
-// the change from the previous close of the 339 catalog companies is read in batches of 30 and only the sector averages
+// PC capture of docs/sector-news-plan.md §3. Window = the KR basis of 홈순위-운영개정안 v1.0 §2 (latest): on a Korean
+// open day (KIS holiday API) from 08:10 to before 20:00 KST; otherwise US. Every 5 minutes the change from the previous
+// close of the 339 catalog companies is read from the combined KRX+NXT quote (market code UN, one quote per company,
+// never two markets averaged) in batches of 30, and only the sector averages
 // are kept, in memory, to order the GNews sector searches. Company prices are never stored, logged or shown.
 // No order or account endpoint is used. The access token (24 h) is cached in one 0600 file and reused; a failed
 // issue waits 10 minutes, because KIS limits how often a token may be issued.
@@ -9,14 +11,18 @@ import { FRESH_MS } from './market.mjs';
 
 export const BASE = 'https://openapi.koreainvestment.com:9443', EVERY = 5 * 60_000, BATCH = 30, MIN_COVERAGE = 0.8;
 export const REQUEST_TIMEOUT_MS = 20_000;
-export const OPEN_MINUTE = 9 * 60, CLOSE_MINUTE = 15 * 60 + 30, ISSUE_RETRY_MS = 10 * 60_000, TOKEN_MARGIN_MS = 3600_000;
+export const MARKET_CODE = 'UN', CALL_GAP_MS = 500, RATE_RETRY_MS = 1000;
+export const OPEN_MINUTE = 8 * 60 + 10, CLOSE_MINUTE = 20 * 60, ISSUE_RETRY_MS = 10 * 60_000, TOKEN_MARGIN_MS = 3600_000;
 const kst = ms => new Date(ms + 9 * 3600_000);
 export const kstDay = ms => kst(ms).toISOString().slice(0, 10).replaceAll('-', '');
-export const inSession = ms => { const d = kst(ms), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return m >= OPEN_MINUTE && m <= CLOSE_MINUTE; };
+export const inSession = ms => { const d = kst(ms), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return m >= OPEN_MINUTE && m < CLOSE_MINUTE; };
 
 // Signed change in percent from one multi-quote row, or null. prdy_vrss_sign: 1 limit up, 2 up, 3 flat, 4 limit down, 5 down.
+// A company with no trade yet today (acml_vol 0, e.g. 08:10–09:00 for one not traded on NXT) is missing, not 0%:
+// plan §2 uses only a real last trade, never the previous close as a current price.
 export function rowPct(row) {
   if (!/^\d{6}$/.test(row?.inter_shrn_iscd ?? '') || !/^-?\d+(\.\d+)?$/.test(String(row?.prdy_ctrt ?? '').trim())) return null;
+  if (!/^\d+$/.test(String(row?.acml_vol ?? '').trim()) || Number(row.acml_vol) === 0) return null;
   const size = Math.abs(Number(row.prdy_ctrt)), sign = String(row.prdy_vrss_sign ?? '');
   if (!['1', '2', '3', '4', '5'].includes(sign) || size > 30) return null;
   return sign === '4' || sign === '5' ? -size : sign === '3' ? 0 : size;
@@ -65,11 +71,13 @@ export function createKisClient({ appkey, appsecret, tokenFile, master, members,
     try { writeFileSync(temp, JSON.stringify(token), { mode: 0o600 }); renameSync(temp, tokenFile); tokenPersisted = true; } catch { rmSync(temp, { force: true }); tokenPersisted = false; }
     return token.token;
   }
-  async function get(path, tr, params) {
+  async function get(path, tr, params, retried = false) {
     const bearer = await accessToken(); // the token first, so each call gets its own full time budget
     const r = await fetchImpl(BASE + path + '?' + new URLSearchParams(params), { ...options(), headers: { authorization: 'Bearer ' + bearer, appkey, appsecret, tr_id: tr, custtype: 'P', 'content-type': 'application/json; charset=utf-8' } });
     const j = await r.json().catch(() => null);
     if (j?.msg_cd === 'EGW00123' || j?.msg_cd === 'EGW00121') { token = null; rmSync(tokenFile, { force: true }); nextIssue = 0; }
+    // Calls per second exceeded: one retry after a second, then the round fails.
+    if (j?.msg_cd === 'EGW00201' && !retried) { await pause(RATE_RETRY_MS); return get(path, tr, params, true); }
     if (!r.ok || j?.rt_cd !== '0') throw new Error(code('KIS_RT', j?.msg_cd ?? r.status));
     return j;
   }
@@ -87,10 +95,10 @@ export function createKisClient({ appkey, appsecret, tokenFile, master, members,
     if (!await isOpenDay(kstDay(startedAt))) return (last = { state: 'HOLIDAY', at: startedAt });
     const pct = new Map(), wanted = new Set(codes);
     for (let i = 0; i < codes.length; i += BATCH) {
-      const params = {}; codes.slice(i, i + BATCH).forEach((c, k) => { params['FID_COND_MRKT_DIV_CODE_' + (k + 1)] = 'J'; params['FID_INPUT_ISCD_' + (k + 1)] = c; });
+      const params = {}; codes.slice(i, i + BATCH).forEach((c, k) => { params['FID_COND_MRKT_DIV_CODE_' + (k + 1)] = MARKET_CODE; params['FID_INPUT_ISCD_' + (k + 1)] = c; });
       const j = await get('/uapi/domestic-stock/v1/quotations/intstock-multprice', 'FHKST11300006', params);
       for (const row of Array.isArray(j.output) ? j.output : []) { const v = rowPct(row); if (v !== null && wanted.has(row.inter_shrn_iscd)) pct.set(row.inter_shrn_iscd, v); }
-      await pause(200);
+      await pause(CALL_GAP_MS);
     }
     const finishedAt = now(), { moves, coverage } = computeMoves(pct, master, members);
     if (coverage < MIN_COVERAGE) return (last = { state: 'COVERAGE_LOW', at: finishedAt, coverage });

@@ -13,8 +13,8 @@ const APPKEY = 'PSabcdefghijklmnopqrstuvwxyz0123456', SECRET = 'S'.repeat(180);
 const OPEN = Date.parse('2026-11-27T01:30:00Z'); // Friday 10:30 KST
 const sign = p => (p > 0 ? '2' : p < 0 ? '5' : '3');
 
-function harness(t, { now = OPEN, opnd = 'Y', pct = () => 1.5, skip = new Set(), fail = () => null, dir = mkdtempSync(join(tmpdir(), 'kis-')), strictMode } = {}) {
-  const calls = [];
+function harness(t, { now = OPEN, opnd = 'Y', pct = () => 1.5, skip = new Set(), idle = new Set(), fail = () => null, dir = mkdtempSync(join(tmpdir(), 'kis-')), strictMode } = {}) {
+  const calls = [], pauses = [];
   let time = now;
   const fetchImpl = async (url, init) => {
     const u = new URL(String(url)); calls.push({ u, init });
@@ -23,11 +23,11 @@ function harness(t, { now = OPEN, opnd = 'Y', pct = () => 1.5, skip = new Set(),
     if (u.pathname.endsWith('/chk-holiday')) return { ok: true, status: 200, json: async () => ({ rt_cd: '0', msg_cd: 'KIOK0500', output: [{ bass_dt: u.searchParams.get('BASS_DT'), opnd_yn: opnd }] }) };
     const output = [];
     for (let i = 1; u.searchParams.has('FID_INPUT_ISCD_' + i); i++) { const c = u.searchParams.get('FID_INPUT_ISCD_' + i); if (skip.has(c)) continue; const p = pct(c);
-      output.push({ inter_shrn_iscd: c, prdy_ctrt: String(Math.abs(p)), prdy_vrss_sign: sign(p), inter2_prpr: '12345' }); }
+      output.push({ inter_shrn_iscd: c, prdy_ctrt: idle.has(c) ? '0.00' : String(Math.abs(p)), prdy_vrss_sign: idle.has(c) ? '3' : sign(p), acml_vol: idle.has(c) ? '0' : '1000', inter2_prpr: '12345' }); }
     return { ok: true, status: 200, json: async () => ({ rt_cd: '0', msg_cd: 'MCA00000', output }) };
   };
-  const client = createKisClient({ appkey: APPKEY, appsecret: SECRET, tokenFile: join(dir, 'kis-token.json'), master, members, fetchImpl, now: () => time, strictMode });
-  return { client, calls, dir, advance: ms => { time += ms; } };
+  const client = createKisClient({ appkey: APPKEY, appsecret: SECRET, tokenFile: join(dir, 'kis-token.json'), master, members, fetchImpl, now: () => time, strictMode, pause: async ms => { pauses.push(ms); } });
+  return { client, calls, dir, pauses, advance: ms => { time += ms; } };
 }
 
 test('keys are checked before any call', () => {
@@ -35,22 +35,24 @@ test('keys are checked before any call', () => {
   assert.throws(() => createKisClient({ appkey: 'short', appsecret: SECRET, tokenFile: 'x', master, members }), /KIS_KEY_INVALID/);
 });
 
-test('session window is 09:00–15:30 KST', () => {
-  assert.equal(inSession(Date.parse('2026-11-27T00:00:00Z')), true);
-  assert.equal(inSession(Date.parse('2026-11-26T23:59:00Z')), false);
-  assert.equal(inSession(Date.parse('2026-11-27T06:30:00Z')), true);
-  assert.equal(inSession(Date.parse('2026-11-27T06:31:00Z')), false);
+test('KR window is 08:10 to before 20:00 KST (home ranking amendment v1.0 §2)', () => {
+  assert.equal(inSession(Date.parse('2026-11-26T23:05:00Z')), false, '08:05');
+  assert.equal(inSession(Date.parse('2026-11-26T23:10:00Z')), true, '08:10');
+  assert.equal(inSession(Date.parse('2026-11-27T10:55:00Z')), true, '19:55');
+  assert.equal(inSession(Date.parse('2026-11-27T11:00:00Z')), false, '20:00');
 });
 
 test('row parsing uses the sign field and rejects malformed or out-of-range rows', () => {
-  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '4.79', prdy_vrss_sign: '2' }), 4.79);
-  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '-2.10', prdy_vrss_sign: '5' }), -2.1);
-  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '29.9', prdy_vrss_sign: '4' }), -29.9);
-  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '0.00', prdy_vrss_sign: '3' }), 0);
-  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '31', prdy_vrss_sign: '2' }), null);
-  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: 'abc', prdy_vrss_sign: '2' }), null);
-  assert.equal(rowPct({ inter_shrn_iscd: '5930', prdy_ctrt: '1', prdy_vrss_sign: '2' }), null);
-  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '1', prdy_vrss_sign: '9' }), null);
+  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '4.79', prdy_vrss_sign: '2', acml_vol: '10' }), 4.79);
+  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '-2.10', prdy_vrss_sign: '5', acml_vol: '10' }), -2.1);
+  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '29.9', prdy_vrss_sign: '4', acml_vol: '10' }), -29.9);
+  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '0.00', prdy_vrss_sign: '3', acml_vol: '10' }), 0);
+  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '31', prdy_vrss_sign: '2', acml_vol: '10' }), null);
+  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: 'abc', prdy_vrss_sign: '2', acml_vol: '10' }), null);
+  assert.equal(rowPct({ inter_shrn_iscd: '5930', prdy_ctrt: '1', prdy_vrss_sign: '2', acml_vol: '10' }), null);
+  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '1', prdy_vrss_sign: '9', acml_vol: '10' }), null);
+  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '0.00', prdy_vrss_sign: '3', acml_vol: '0' }), null, 'no trade yet = missing');
+  assert.equal(rowPct({ inter_shrn_iscd: '005930', prdy_ctrt: '1', prdy_vrss_sign: '2' }), null, 'no volume field = missing');
 });
 
 test('an open round: one token, one holiday check, batches of 30, KR view with sector averages only', async t => {
@@ -59,6 +61,9 @@ test('an open round: one token, one holiday check, batches of 30, KR view with s
   assert.equal(r.state, 'OK'); assert.equal(r.coverage, 1);
   const quotes = h.calls.filter(c => c.u.pathname.endsWith('/intstock-multprice'));
   assert.equal(quotes.length, Math.ceil(master.companies.length / BATCH));
+  const asked = quotes.flatMap(c => { const out = []; for (let i = 1; c.u.searchParams.has('FID_INPUT_ISCD_' + i); i++) { assert.equal(c.u.searchParams.get('FID_COND_MRKT_DIV_CODE_' + i), 'UN', 'combined KRX+NXT quote for every company'); out.push(c.u.searchParams.get('FID_INPUT_ISCD_' + i)); } return out; });
+  assert.deepEqual([...asked].sort(), master.companies.map(c => c.stockCode).sort(), 'every company asked exactly once');
+  assert.deepEqual(h.pauses, quotes.map(() => 500), '500 ms between quote calls');
   assert.ok(quotes.every(c => c.init.headers.tr_id === 'FHKST11300006' && c.init.headers.authorization === 'Bearer tok1'));
   assert.ok(h.calls.every(c => !c.u.href.includes(SECRET) && !c.u.href.includes(APPKEY)), 'keys never in a URL');
   assert.ok(quotes.every(c => c.init.headers.appsecret === SECRET && !('body' in c.init)), 'quote calls carry the keys as headers');
@@ -84,7 +89,7 @@ test('a holiday or out-of-session round makes no quote call and leaves no KR vie
   assert.equal((await holiday.client.round()).state, 'HOLIDAY');
   assert.equal(holiday.client.current(), null);
   assert.equal(holiday.calls.filter(c => c.u.pathname.endsWith('/intstock-multprice')).length, 0);
-  const night = harness(t, { now: Date.parse('2026-11-27T10:00:00Z') });
+  const night = harness(t, { now: Date.parse('2026-11-27T11:30:00Z') });
   assert.equal((await night.client.round()).state, 'OUT_OF_SESSION');
   assert.equal(night.calls.length, 0);
 });
@@ -109,9 +114,9 @@ test('averages use the signed change', () => {
 });
 
 test('the KR view expires after 15 minutes and at the close', async t => {
-  const h = harness(t, { now: Date.parse('2026-11-27T06:25:00Z') });
+  const h = harness(t, { now: Date.parse('2026-11-27T10:55:00Z') });
   await h.client.round(); assert.ok(h.client.current());
-  h.advance(10 * 60_000); assert.equal(h.client.current(), null, 'after 15:30 KST');
+  h.advance(10 * 60_000); assert.equal(h.client.current(), null, 'at 20:00 KST');
   const g = harness(t); await g.client.round(); g.advance(16 * 60_000); assert.equal(g.client.current(), null, 'stale');
 });
 
@@ -164,4 +169,22 @@ test('each call has its own time limit, started after the token; the shutdown si
   const t0 = Date.now(), p = c.round(); setTimeout(() => stop.abort(), 100);
   await assert.rejects(p, error => error === stop.signal.reason);
   assert.ok(Date.now() - t0 < 2000, 'stopped by the shutdown signal, not by the 60 s limit');
+});
+
+test('a per-second limit answer is retried once after a pause; a second one fails the round', async t => {
+  let limited = 1;
+  const h = harness(t, { fail: u => (u.pathname.endsWith('/intstock-multprice') && limited-- > 0 ? { status: 500, body: { rt_cd: '1', msg_cd: 'EGW00201' } } : null) });
+  assert.equal((await h.client.round()).state, 'OK');
+  assert.equal(h.pauses[0], 1000, 'one second before the retry');
+  limited = 2; const g = harness(t, { fail: u => (u.pathname.endsWith('/intstock-multprice') && limited-- > 0 ? { status: 500, body: { rt_cd: '1', msg_cd: 'EGW00201' } } : null) });
+  await assert.rejects(g.client.round(), /KIS_RT_EGW00201/);
+});
+
+test('companies with no trade yet are missing, not 0%: coverage drops and the KR view is not formed on too few trades', async t => {
+  const codes = master.companies.map(c => c.stockCode);
+  const some = harness(t, { idle: new Set(codes.slice(0, 30)), pct: () => 2 });
+  const r = await some.client.round(); assert.equal(r.state, 'OK'); assert.ok(r.coverage < 1);
+  assert.ok([...some.client.current().moves.values()].every(v => v === null || v === 2), 'idle companies do not pull averages to 0');
+  const most = harness(t, { idle: new Set(codes.slice(0, 200)) });
+  assert.equal((await most.client.round()).state, 'COVERAGE_LOW'); assert.equal(most.client.current(), null);
 });
