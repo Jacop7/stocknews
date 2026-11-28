@@ -2,7 +2,7 @@
 // Decision B: news is a signal only — article URL, title, publication time and the company tickers Finlight resolves
 // go straight to news signals (store.recordNewsSignals: no job, no fetch path, no body); summary/content are dropped.
 // Sources: the Korean-language outlets Finlight covers (checked 2026-11-28). One request every 10 minutes for the
-// last hour (a second page only when the first is full), at most 300 a UTC day and 9,300 in any rolling 31 days (Finlight resets
+// last hour (a second page only when the first is full), at most 300 a UTC day and 9,300 in any rolling 31 days (counted over 32 UTC day buckets, so never under-counted) (Finlight resets
 // its 10,000 at the account's billing date, so 300 a day can never exceed it in any billing period), counted in
 // the processor database. The API key travels only in the X-API-KEY header to api.finlight.me; redirects are refused;
 // errors carry only a status code; requests stop with the service or after 20 seconds.
@@ -17,7 +17,7 @@ export function createFinlightClient({ apiKey, db, fetchImpl = fetch, now = Date
   function reserve() {
     db.exec('BEGIN IMMEDIATE');
     try {
-      const day = today(), since = new Date(now() - 30 * 86400000).toISOString().slice(0, 10);
+      const day = today(), since = new Date(now() - 31 * 86400000).toISOString().slice(0, 10);
       const usedToday = db.prepare('SELECT used FROM finlight_ledger WHERE day=?').get(day)?.used ?? 0;
       const usedWindow = db.prepare('SELECT coalesce(sum(used),0) n FROM finlight_ledger WHERE day>=?').get(since).n;
       if (usedToday >= MAX_PER_DAY || usedWindow >= MAX_PER_31_DAYS) throw new Error('FINLIGHT_BUDGET');
@@ -67,7 +67,7 @@ export function startFinlightLoop({ client, record, log, signal, sleep, every = 
     while (!signal.aborted) {
       try { const r = await client.pass(); log({ event: 'AI_FINLIGHT', entries: r.entries.length, ...(r.partial ? { partial: r.partial } : {}), withTickers: r.entries.filter(e => e.tickers.length).length, requestsToday: r.requestsToday, ...record(r.entries) }); }
       catch (error) { if (!signal.aborted) log({ event: 'AI_FINLIGHT_FAILED', reason: /^FINLIGHT_[A-Z_0-9]+$/.test(error?.message ?? '') ? error.message : 'FINLIGHT_FAILED' }); }
-      await sleep(every).catch(() => {});
+      await sleep(typeof every === 'function' ? every() : every).catch(() => {});
     }
   })();
 }

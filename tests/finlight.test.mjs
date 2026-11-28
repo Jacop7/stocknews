@@ -47,9 +47,11 @@ test('a full first page fetches a second page; day and month budgets hold across
       store.db.prepare('INSERT INTO finlight_ledger VALUES (?,?)').run('2026-11-27', MAX_PER_31_DAYS);
       await assert.rejects(createFinlightClient({ apiKey: KEY, db: store.db, fetchImpl: full, now: () => NOW + 86400000 }).pass(), /FINLIGHT_BUDGET/, 'rolling 31-day cap, also across a calendar month boundary');
       await assert.rejects(createFinlightClient({ apiKey: KEY, db: store.db, fetchImpl: full, now: () => Date.parse('2026-12-01T01:00:00Z') }).pass(), /FINLIGHT_BUDGET/, 'no reset on the 1st');
+      // Day buckets are counted one extra day back, so a request still inside the last 31×24 hours is never dropped early.
+      await assert.rejects(createFinlightClient({ apiKey: KEY, db: store.db, fetchImpl: full, now: () => Date.parse('2026-12-28T01:00:00Z') }).pass(), /FINLIGHT_BUDGET/, '11-27 usage within 31×24 h still counts');
       pages = [];
-      await createFinlightClient({ apiKey: KEY, db: store.db, fetchImpl: full, now: () => Date.parse('2026-12-28T01:00:00Z') }).pass();
-      assert.deepEqual(pages, [1, 2], 'usage older than 30 days leaves the window');
+      await createFinlightClient({ apiKey: KEY, db: store.db, fetchImpl: full, now: () => Date.parse('2026-12-29T01:00:00Z') }).pass();
+      assert.deepEqual(pages, [1, 2], 'usage older than 31 full days leaves the window');
     } finally { store.close(); }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

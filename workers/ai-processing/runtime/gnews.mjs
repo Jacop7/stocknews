@@ -141,7 +141,7 @@ export function startGnewsLoop({ client, record, log, signal, sleep, every = EVE
         const r = await client.pass({ record: (entries, topic) => { const c = record(entries, topic); for (const k of Object.keys(totals)) totals[k] += c?.[k] ?? 0; } });
         log({ event: 'AI_GNEWS', mode: r.mode, entries: r.entries.length, requestsToday: r.requestsToday, failedSlots: (r.slots ?? []).filter(s => s.failed).length, ...totals });
       } catch (error) { if (!signal.aborted) log({ event: 'AI_GNEWS_FAILED', reason: /^GNEWS_[A-Z_0-9]+$/.test(error?.message ?? '') ? error.message : 'GNEWS_FAILED' }); }
-      await sleep(every).catch(() => {});
+      await sleep(typeof every === 'function' ? every() : every).catch(() => {});
     }
   })();
 }

@@ -12,6 +12,7 @@ import { createCompanyFeedDiscovery, startCompanyFeedLoop } from './company-feed
 import { createGnewsClient, startGnewsLoop, loadSectorQueries } from './gnews.mjs';
 import { loadMarketData, readMarket } from './market.mjs';
 import { createKisClient, startKisLoop } from './kis.mjs';
+import { gnewsEvery, finlightEvery } from './cadence.mjs';
 import { createFinlightClient, startFinlightLoop } from './finlight.mjs';
 import { createLinkResolver } from './resolver.mjs';
 import { createOpenAiModel } from './model.mjs';
@@ -79,10 +80,10 @@ async function main() {
   log({ event: 'AI_SECTOR_NEWS', queries: sectorQueries ? sectorQueries.length : 0, marketData: Boolean(marketData), kis: Boolean(kis) });
   const gnews = existsSync(paths.gnewsKey) ? createGnewsClient({ apiKey: readFileSync(paths.gnewsKey, 'utf8').trim(), db: store.db, signal: stop.signal,
     queries: sectorQueries, market }) : null;
-  const gnewsLoop = gnews ? startGnewsLoop({ client: gnews, record: (entries, topic) => store.recordNewsSignals(entries, Date.now(), topic), log, signal: stop.signal, sleep: pause }) : Promise.resolve();
+  const gnewsLoop = gnews ? startGnewsLoop({ client: gnews, record: (entries, topic) => store.recordNewsSignals(entries, Date.now(), topic), log, signal: stop.signal, sleep: pause, every: () => gnewsEvery(Date.now()) }) : Promise.resolve();
   // Finlight Pro Light (2026-11-28): Korean news signals with tickers, every 10 minutes, its own background loop.
   const finlight = existsSync(paths.finlightKey) ? createFinlightClient({ apiKey: readFileSync(paths.finlightKey, 'utf8').trim(), db: store.db, signal: stop.signal }) : null;
-  const finlightLoop = finlight ? startFinlightLoop({ client: finlight, record: entries => store.recordNewsSignals(entries, Date.now()), log, signal: stop.signal, sleep: pause }) : Promise.resolve();
+  const finlightLoop = finlight ? startFinlightLoop({ client: finlight, record: entries => store.recordNewsSignals(entries, Date.now()), log, signal: stop.signal, sleep: pause, every: () => finlightEvery(Date.now()) }) : Promise.resolve();
   let nextImport = 0, nextDart = 0, nextMatch = 0, sources = null, matches = null, nextSources = 0;
   try {
     while (!stop.signal.aborted) {
