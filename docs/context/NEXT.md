@@ -6,7 +6,7 @@
 
 - ~~업로드 전용 키~~ 완료(2026-11-28, 제한 확인).
 - ~~PC 캡처~~ 중단(2026-11-28). 시세는 한국투자증권 API(서버). 월요일 2026-11-30 장중 첫 KR 회차 확인: `ai-processor.ps1 status`의 market.mode=KR, source=KIS, kis.state=OK, coverage≥0.8.
-- 사용자 결정: 쓰지 않는 네이버 업로드 키(서버 authorized_keys의 receive.sh 줄, PC `%LOCALAPPDATA%\judoju\naver-watch` 키) 해제 여부.
+- ~~네이버 업로드 키~~ 해제 완료(2026-11-28, 사용자 승인): 서버 authorized_keys 줄·receive.sh·백업 삭제, PC `%LOCALAPPDATA%\judoju\naver-watch` 삭제. 다시 쓰려면 `install.ps1 -NewKey`부터.
 - 한국투자증권 앱키 만료 2027-11-28. 갱신 시 `.local-data\kis\` 두 파일을 숨김 입력으로 교체하고 재배포.
 - 클라우드 묶음: 마이그레이션 64(매크로 필터) 적용.
 - 3일 뒤 확인: 섹터별 24시간 신호(`status.json sources.gnews.sectorTop24h`), GNews 하루 사용량(≤900), KR/US 모드 비율.
