@@ -244,3 +244,18 @@ test('many evidence quotes stay within the wording screen limit; copying a quote
   const copied = structuredClone(raw); copied.risks[0].text = quoteOf(5) + '.';
   assert.throws(() => validateDraft(copied, many), /SHARED_SOURCE_WORDING/);
 });
+
+test('a filing date with a period word ("2026년 12월 중") is a date fact only when quoted as written', () => {
+  const c = config(); c.sources[0].kind = 'OFFICIAL';
+  const body = '계약서 체결일은 2026년 12월 중 체결 예정으로 확정 시 정정공시 예정\n' + originalText;
+  const doc = { id: 'd', title: 't', text: body, sources: [{ ...c.sources[0], url }] };
+  const run = (value, quote = '계약서 체결일은 2026년 12월 중 체결 예정으로 확정 시 정정공시 예정') => () => {
+    const input = triage('d');
+    input.facts.push({ ...input.facts[0], id: 'local-f5', predicate: 'X', value, unit: '', period: '',
+      statement: '계약은 2026년 12월 중 체결될 예정이다.', refs: [{ docId: 'd', quote }] });
+    return validateTriage(input, [doc], c.catalog).value.facts.at(-1).value;
+  };
+  assert.equal(run('2026년 12월 중')(), '2026년 12월 중');
+  assert.throws(run('2026년 12월 말'), /FACT_VALUE_MISMATCH/);
+  assert.throws(run('2026년 12월 이후'), /FACT_VALUE_MISMATCH/);
+});

@@ -127,8 +127,11 @@ const datePattern = /\d{4}년\s*\d{1,2}월(?:\s*\d{1,2}일)?|\d{4}([.\-/])\d{1,2
 function dateValue(candidate, refs) {
   if (!['', '날짜', '일자', '일시', 'date'].includes(candidate.unit.toLowerCase())) return false;
   const dates = candidate.value.match(datePattern) ?? [];
-  if (!dates.length || candidate.value.replace(datePattern, '').replace(/[\s~∼〜\-–—]|부터|까지/g, '') !== '') return false;
+  // A period word after a date ("2026년 12월 중", "12월 말") is kept only when the quote has the whole value as written.
+  const rest = candidate.value.replace(datePattern, '').replace(/[\s~∼〜\-–—]|부터|까지/g, '');
+  if (!dates.length || rest !== '' && !/^(?:중|경|초|말|상순|중순|하순)$/.test(rest)) return false;
   const quoted = refs.map(ref => ref.quote).join(' ').replace(/\s+/g, '');
+  if (rest !== '' && !quoted.includes(candidate.value.replace(/\s+/g, ''))) return false;
   return dates.every(date => quoted.includes(date.replace(/\s+/g, '')));
 }
 // BENEFIT already means positive and DAMAGE negative, so a matching conditionalDirection only repeats it.
