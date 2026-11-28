@@ -2,7 +2,7 @@
 // passes stays inside the GNews 900 cap (6 requests a pass) and, at one request a pass, the Finlight 300 cap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { gnewsEvery, finlightEvery, GNEWS_FAST, GNEWS_SLOW, FINLIGHT_FAST, FINLIGHT_SLOW } from '../workers/ai-processing/runtime/cadence.mjs';
+import { gnewsEvery, finlightEvery, dartEvery, DART_FAST, DART_SLOW, GNEWS_FAST, GNEWS_SLOW, FINLIGHT_FAST, FINLIGHT_SLOW } from '../workers/ai-processing/runtime/cadence.mjs';
 import { startGnewsLoop, MAX_PER_DAY } from '../workers/ai-processing/runtime/gnews.mjs';
 
 const at = kst => Date.parse('2026-11-30T' + kst + ':00+09:00');
@@ -27,4 +27,10 @@ test('the loop asks for the interval again after every pass', async () => {
     sleep: async ms => { waits.push(ms); if (waits.length === 3) stop.abort(); }, every: () => (++asked % 2 ? GNEWS_FAST : GNEWS_SLOW) });
   await loop;
   assert.deepEqual(waits, [GNEWS_FAST, GNEWS_SLOW, GNEWS_FAST]);
+});
+
+test('DART checks every 10 minutes from 07:00 to before 20:00 KST, every 30 otherwise', () => {
+  assert.equal(dartEvery(at('06:55')), DART_SLOW); assert.equal(dartEvery(at('07:00')), DART_FAST);
+  assert.equal(dartEvery(at('19:59')), DART_FAST); assert.equal(dartEvery(at('20:00')), DART_SLOW);
+  assert.ok(passes(dartEvery, at('00:00')) * 10 <= 2000, 'at most 10 pages a check stays far below the OpenDART limit');
 });

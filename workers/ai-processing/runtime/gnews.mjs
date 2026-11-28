@@ -79,9 +79,10 @@ export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.no
     const pool = (queries ?? []).filter(q => q.locale === locale && q.topic !== 'MACRO');
     // Starved: never tried, or not tried for six hours (oldest first, never tried counts as oldest).
     const starved = oldest(pool.filter(q => attempted(q.queryId) === 0 || now() - attempted(q.queryId) > STARVE_MS));
-    if (mode !== 'KR') return oldest(pool).slice(0, count);
-    // KR: one slot always goes to the oldest query (never tried first, then the longest since its last try), so every
-    // sector is reached; the others by the size of the move.
+    // Without sector moves (no fresh KR or US quote round): oldest first.
+    if (![...(moves?.values() ?? [])].some(Number.isFinite)) return oldest(pool).slice(0, count);
+    // With moves (KR: KRX+NXT; US: related US companies): one slot always goes to the oldest query (never tried first,
+    // then the longest since its last try), so every sector is reached; the others by the size of the move.
     const first = (starved.length ? starved : oldest(pool)).slice(0, 1);
     const rest = pool.filter(q => !first.includes(q));
     const moved = rest.filter(q => Number.isFinite(moves.get(q.topic))).sort((a, b) => Math.abs(moves.get(b.topic)) - Math.abs(moves.get(a.topic)) || (a.queryId < b.queryId ? -1 : 1));

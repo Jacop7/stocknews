@@ -9,3 +9,9 @@ import { inSession } from './kis.mjs';
 export const GNEWS_FAST = 8 * 60_000, GNEWS_SLOW = 15 * 60_000, FINLIGHT_FAST = 5 * 60_000, FINLIGHT_SLOW = 10 * 60_000;
 export const gnewsEvery = now => (inSession(now) ? GNEWS_FAST : GNEWS_SLOW);
 export const finlightEvery = now => (inSession(now) ? FINLIGHT_FAST : FINLIGHT_SLOW);
+
+// DART new filings (list.json, up to 10 pages a check): every 10 minutes from 07:00 to before 20:00 KST, when almost all
+// filings are made (pre-market filings start around 07:00), and every 30 minutes otherwise. About 104 checks a day,
+// at most about 1,040 calls, far below the OpenDART daily limit.
+export const DART_FAST = 10 * 60_000, DART_SLOW = 30 * 60_000;
+export const dartEvery = now => { const d = new Date(now + 9 * 3600_000), m = d.getUTCHours() * 60 + d.getUTCMinutes(); return m >= 7 * 60 && m < 20 * 60 ? DART_FAST : DART_SLOW; };

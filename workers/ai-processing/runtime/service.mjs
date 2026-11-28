@@ -11,8 +11,9 @@ import { createOriginalReader, createOriginalTransport } from './original.mjs';
 import { createCompanyFeedDiscovery, startCompanyFeedLoop } from './company-feeds.mjs';
 import { createGnewsClient, startGnewsLoop, loadSectorQueries } from './gnews.mjs';
 import { loadMarketData, readMarket } from './market.mjs';
-import { createKisClient, startKisLoop } from './kis.mjs';
-import { gnewsEvery, finlightEvery } from './cadence.mjs';
+import { createKisClient, startKisLoop, US_SECTOR_MEMBERS_SHA256, krOnlyInWindow } from './kis.mjs';
+import { createHash } from 'node:crypto';
+import { gnewsEvery, finlightEvery, dartEvery } from './cadence.mjs';
 import { createFinlightClient, startFinlightLoop } from './finlight.mjs';
 import { createLinkResolver } from './resolver.mjs';
 import { createOpenAiModel } from './model.mjs';
@@ -29,12 +30,13 @@ const env = process.env;
 const paths = { db: env.JUDOJU_AI_DB ?? '/ai/processing.sqlite', config: env.JUDOJU_AI_CONFIG ?? '/ai/config.json',
   telegram: env.JUDOJU_TELEGRAM_DB ?? '/collector/telegram-links.sqlite', web: env.JUDOJU_WEB_DB ?? '/collector/collection.sqlite',
   key: env.JUDOJU_AI_KEY_FILE ?? '/run/secrets/openai.key', dartKey: env.JUDOJU_DART_KEY_FILE ?? '/run/secrets/opendart.key', gnewsKey: env.JUDOJU_GNEWS_KEY_FILE ?? '/run/secrets/gnews.key', finlightKey: env.JUDOJU_FINLIGHT_KEY_FILE ?? '/run/secrets/finlight.key',
-  kisAppkey: env.JUDOJU_KIS_APPKEY_FILE ?? '/run/secrets/kis-appkey.key', kisAppsecret: env.JUDOJU_KIS_APPSECRET_FILE ?? '/run/secrets/kis-appsecret.key', kisToken: env.JUDOJU_KIS_TOKEN ?? '/ai/kis-token.json',
+  kisAppkey: env.JUDOJU_KIS_APPKEY_FILE ?? '/run/secrets/kis-appkey.key', kisAppsecret: env.JUDOJU_KIS_APPSECRET_FILE ?? '/run/secrets/kis-appsecret.key', kisToken: env.JUDOJU_KIS_TOKEN ?? '/ai/kis-token.json', kisExchanges: env.JUDOJU_KIS_EXCHANGES ?? '/ai/kis-us-exchanges.json',
+  usSectorMembers: new URL('../../../data/us-sector-members.json', import.meta.url),
   corpCodes: env.JUDOJU_DART_CORP_CODES ?? new URL('../../../data/dart-corp-codes.tsv', import.meta.url),
   sectorQueries: new URL('../../../data/sector-queries.json', import.meta.url), sectorMembers: new URL('../../../data/sector-members.json', import.meta.url),
   stockMaster: new URL('../../../data/stock-master.json', import.meta.url), sectorMoves: env.JUDOJU_SECTOR_MOVES ?? '/run/market/sector-moves.json', heartbeat: env.JUDOJU_AI_HEARTBEAT ?? '/ai/heartbeat', status: env.JUDOJU_AI_STATUS ?? '/ai/status.json' };
 const execute = env.JUDOJU_AI_EXECUTE === '1';
-const importEvery = 10 * 60_000, dartEvery = 30 * 60_000;
+const importEvery = 10 * 60_000;
 
 const log = event => console.log(JSON.stringify({ at: new Date().toISOString(), ...event }));
 export function effectiveConfig(raw, executeAllowed) {
@@ -72,10 +74,15 @@ async function main() {
   let kis = null;
   if (marketData && existsSync(paths.kisAppkey) && existsSync(paths.kisAppsecret)) {
     try { kis = createKisClient({ appkey: readFileSync(paths.kisAppkey, 'utf8').trim(), appsecret: readFileSync(paths.kisAppsecret, 'utf8').trim(), tokenFile: paths.kisToken,
-      master: JSON.parse(readText(paths.stockMaster)), members: JSON.parse(readText(paths.sectorMembers)), signal: stop.signal, pause }); }
+      master: JSON.parse(readText(paths.stockMaster)), members: JSON.parse(readText(paths.sectorMembers)), signal: stop.signal, pause,
+      // US sector members only when the deployed file matches the pinned hash (otherwise no US moves; US mode stays oldest-first).
+      usMembers: (() => { const t = readText(paths.usSectorMembers); return t && createHash('sha256').update(t).digest('hex') === US_SECTOR_MEMBERS_SHA256 ? JSON.parse(t) : null; })(),
+      exchangesFile: paths.kisExchanges }); }
     catch (error) { log({ event: 'AI_KIS_FAILED', reason: error?.message === 'KIS_KEY_INVALID' ? 'KIS_KEY_INVALID' : 'KIS_SETUP_FAILED' }); kis = null; }
   }
-  const market = () => kis?.current() ?? readMarket(paths.sectorMoves, marketData);
+  // The old PC upload may only give KR inside 08:10–20:00 KST; outside it the basis is US whatever the upload says.
+  const upload = () => krOnlyInWindow(readMarket(paths.sectorMoves, marketData), Date.now());
+  const market = () => kis?.current() ?? kis?.currentUs() ?? upload();
   const kisLoop = kis ? startKisLoop({ client: kis, log, signal: stop.signal, sleep: pause }) : Promise.resolve();
   log({ event: 'AI_SECTOR_NEWS', queries: sectorQueries ? sectorQueries.length : 0, marketData: Boolean(marketData), kis: Boolean(kis) });
   const gnews = existsSync(paths.gnewsKey) ? createGnewsClient({ apiKey: readFileSync(paths.gnewsKey, 'utf8').trim(), db: store.db, signal: stop.signal,
@@ -99,7 +106,7 @@ async function main() {
       if (dart && loadConfig().readOriginals && now >= nextDart) {
         try { const filings = await dart.newFilings(corpCodes, now); log({ event: 'AI_DART_LIST', filings: filings.length, stockCodes: learnStockCodes(store.db, filings, now), ...store.importLinks(filings, now) }); }
         catch (error) { log({ event: 'AI_DART_LIST_FAILED', reason: /^DART_[A-Z_0-9]+$/.test(error.message) ? error.message : 'DART_LIST_FAILED' }); }
-        nextDart = now + dartEvery;
+        nextDart = now + dartEvery(now);
       }
       // Issue → evidence matching: news-API company issues move that company's queued DART and company-site documents forward.
       if (now >= nextMatch) {

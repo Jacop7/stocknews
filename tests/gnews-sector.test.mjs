@@ -108,3 +108,14 @@ test('the 900 cap: from 895 only the remaining requests are sent, at 900 none; a
   await assert.rejects(h.pass(), /GNEWS_DAILY_BUDGET/);
   h.advance(86400000); await h.pass(); assert.equal(h.calls.length, 11);
 });
+
+test('US round with US sector moves: one starved slot, then English sector queries by the size of the move', async t => {
+  const en = queries.filter(q => q.locale === 'en' && q.topic !== 'MACRO');
+  const moves = new Map([[en[7].topic, -5], [en[3].topic, 2], [en[11].topic, 3.5]]);
+  const h = harness(t, { mode: 'US', moves });
+  const r = await h.pass();
+  const sectors = r.slots.filter(s => s.kind === 'sector').map(s => s.queryId);
+  const starvedFirst = [...en].sort((a, b) => (a.queryId < b.queryId ? -1 : 1))[0].queryId;
+  assert.equal(sectors[0], starvedFirst);
+  assert.deepEqual(sectors.slice(1), [en[7], en[11], en[3]].map(q => q.queryId).filter(id => id !== starvedFirst).slice(0, sectors.length - 1));
+});

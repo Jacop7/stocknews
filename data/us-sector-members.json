@@ -1,0 +1,741 @@
+{
+ "format": "US_SECTOR_MEMBERS_V1",
+ "sourceSha256": "5c86278ab12d16979a1f5fd7a100e15368db2450f1ebcf47e70aced66d84a5d2",
+ "registrySha256": "160a969756bfd291c81dda390a3490f46ac60bc12eed262e1818e5ba40a03dc6",
+ "sectors": [
+  {
+   "sectorId": "01b46609-a6f7-4e56-991f-661270559631",
+   "name": "전기차",
+   "tickers": [
+    "F",
+    "GM",
+    "LCID",
+    "RIVN",
+    "TSLA"
+   ]
+  },
+  {
+   "sectorId": "0d83ab39-bae6-43da-ac37-03306c6c9523",
+   "name": "항공",
+   "tickers": [
+    "AAL",
+    "ALGT",
+    "ALK",
+    "DAL",
+    "JBLU",
+    "LUV",
+    "UAL",
+    "ULCC"
+   ]
+  },
+  {
+   "sectorId": "16d21442-b44a-4868-a9b7-96e930945683",
+   "name": "조선",
+   "tickers": [
+    "ASPN",
+    "CAT",
+    "CMI",
+    "GD",
+    "GEV",
+    "HII",
+    "OC"
+   ]
+  },
+  {
+   "sectorId": "18571085-b70a-46a7-b92b-23eb207c4bd2",
+   "name": "철강",
+   "tickers": [
+    "ATI",
+    "CLF",
+    "CMC",
+    "CRS",
+    "NUE",
+    "RYZ",
+    "STLD",
+    "WS"
+   ]
+  },
+  {
+   "sectorId": "18e0efdb-0523-4328-8293-a665e85ffba8",
+   "name": "건설",
+   "tickers": [
+    "ACM",
+    "DHI",
+    "EME",
+    "FIX",
+    "FLR",
+    "J",
+    "KBR",
+    "LEN",
+    "MTZ",
+    "PHM",
+    "PWR",
+    "TOL"
+   ]
+  },
+  {
+   "sectorId": "1c83dd0a-d862-461d-a942-eede63b8381b",
+   "name": "반도체 OSAT",
+   "tickers": [
+    "AMKR",
+    "INTC",
+    "IONQ"
+   ]
+  },
+  {
+   "sectorId": "1dbd6b7c-dc4a-4004-9fb1-b6ff4b919cbc",
+   "name": "의료 AI",
+   "tickers": [
+    "BFLY",
+    "GEHC",
+    "GH",
+    "ILMN",
+    "IRTC",
+    "NTRA",
+    "TEM"
+   ]
+  },
+  {
+   "sectorId": "281578e0-01d6-4705-9e05-dfcf16f93851",
+   "name": "태양광",
+   "tickers": [
+    "ARRY",
+    "ENPH",
+    "FSLR",
+    "FTCI",
+    "NXT",
+    "SHLS",
+    "TE"
+   ]
+  },
+  {
+   "sectorId": "29ac52f4-6a9c-483d-9586-53fb29fcfcd4",
+   "name": "건설 기계",
+   "tickers": [
+    "ASTE",
+    "CAT",
+    "DE",
+    "MTW",
+    "OSK",
+    "TEX",
+    "TWI"
+   ]
+  },
+  {
+   "sectorId": "2b5c9cce-3a04-4dd4-86a9-c8abce1359df",
+   "name": "원자력 SMR",
+   "tickers": [
+    "ACM",
+    "AMTM",
+    "BWXT",
+    "CW",
+    "FLR",
+    "FLS",
+    "GEV",
+    "J",
+    "KBR",
+    "MIR",
+    "NNE",
+    "OKLO",
+    "SMR"
+   ]
+  },
+  {
+   "sectorId": "2f0ad66c-1ae4-4a61-9787-3c1837714954",
+   "name": "전고체 배터리",
+   "tickers": [
+    "QS",
+    "SLDP"
+   ]
+  },
+  {
+   "sectorId": "2f2d8094-6441-4728-a658-616e41e8da48",
+   "name": "식품",
+   "tickers": [
+    "BF.B",
+    "CAG",
+    "CPB",
+    "GIS",
+    "HRL",
+    "KHC",
+    "KO",
+    "LW",
+    "MDLZ",
+    "MKC",
+    "PEP",
+    "POST",
+    "SAM",
+    "SJM",
+    "STZ",
+    "TAP",
+    "TSN"
+   ]
+  },
+  {
+   "sectorId": "313330a6-ea3e-4f90-94ed-d2fa1f7956e0",
+   "name": "타이어",
+   "tickers": [
+    "GT"
+   ]
+  },
+  {
+   "sectorId": "320d553d-a47d-4dae-8123-bf9e18a24cfd",
+   "name": "해운",
+   "tickers": [
+    "GNK",
+    "INSW",
+    "KEX",
+    "LPG",
+    "MATX"
+   ]
+  },
+  {
+   "sectorId": "34f59cc0-6e5e-4f13-8006-764e8953aa8c",
+   "name": "메모리 양산",
+   "tickers": [
+    "MRAM",
+    "MU",
+    "SNDK"
+   ]
+  },
+  {
+   "sectorId": "354d75c4-c595-4393-a8d3-9ed02c4fae59",
+   "name": "은행",
+   "tickers": [
+    "BAC",
+    "BNY",
+    "C",
+    "COF",
+    "FITB",
+    "HBAN",
+    "JPM",
+    "KEY",
+    "MTB",
+    "PNC",
+    "RF",
+    "STT",
+    "TFC",
+    "USB",
+    "WFC"
+   ]
+  },
+  {
+   "sectorId": "4197c534-1948-4117-907b-29312ee6e195",
+   "name": "반도체 유리기판",
+   "tickers": [
+    "GLW",
+    "INTC",
+    "KLAC",
+    "MKSI",
+    "Q"
+   ]
+  },
+  {
+   "sectorId": "42530660-caf8-406c-93fb-ccbba5d8fc3c",
+   "name": "반도체 후공정/패키징",
+   "tickers": [
+    "AMKR",
+    "COHU",
+    "ENTG",
+    "FORM",
+    "INTC",
+    "KLAC",
+    "MKSI",
+    "MU",
+    "NDSN",
+    "ONTO",
+    "Q",
+    "TER"
+   ]
+  },
+  {
+   "sectorId": "439bad21-6907-4964-b31b-0baeb3cf7976",
+   "name": "폐배터리",
+   "tickers": [
+    "ABAT",
+    "AQMS",
+    "AREC"
+   ]
+  },
+  {
+   "sectorId": "49b33ad0-91a7-4e70-8c97-3670714e6440",
+   "name": "통신",
+   "tickers": [
+    "CHTR",
+    "CMCSA",
+    "LUMN",
+    "T",
+    "TMUS",
+    "VZ"
+   ]
+  },
+  {
+   "sectorId": "4b19d710-98fa-4eb7-a92d-b7e977d7c383",
+   "name": "전기차 배터리",
+   "tickers": [
+    "CBT",
+    "QS",
+    "SLDP",
+    "TSLA"
+   ]
+  },
+  {
+   "sectorId": "5600ad2d-66e3-44c2-885b-516ef3f92532",
+   "name": "반도체 전공정",
+   "tickers": [
+    "ACLS",
+    "ACMR",
+    "AMAT",
+    "ENTG",
+    "ICHR",
+    "KLAC",
+    "LRCX",
+    "MKSI",
+    "ONTO",
+    "UCTT",
+    "VECO"
+   ]
+  },
+  {
+   "sectorId": "59c54553-9e0b-4732-8716-2a7f6d7e512b",
+   "name": "자율주행 sdv",
+   "tickers": [
+    "AEVA",
+    "AMBA",
+    "AUR",
+    "GM",
+    "GOOGL",
+    "NVDA",
+    "OUST",
+    "QCOM",
+    "TSLA"
+   ]
+  },
+  {
+   "sectorId": "6a5e5359-2e61-48af-ad6f-7914a39cd236",
+   "name": "반도체 기판",
+   "tickers": [
+    "APH",
+    "KLAC",
+    "MKSI",
+    "ONTO",
+    "Q",
+    "TTMI"
+   ]
+  },
+  {
+   "sectorId": "71f00562-e557-4c9b-a32a-c80def1eb83b",
+   "name": "반도체 디자인하우스",
+   "tickers": [
+    "AMD",
+    "ARW",
+    "AVGO",
+    "MRVL"
+   ]
+  },
+  {
+   "sectorId": "83b2d692-bc69-422f-a5be-6a62c46170fd",
+   "name": "전력",
+   "tickers": [
+    "BDC",
+    "GEV",
+    "HUBB",
+    "POWL",
+    "VRT"
+   ]
+  },
+  {
+   "sectorId": "94344449-46f8-4f72-ab25-90086a1def1f",
+   "name": "패션/의류",
+   "tickers": [
+    "COLM",
+    "CPRI",
+    "DECK",
+    "GIII",
+    "KTB",
+    "LEVI",
+    "NKE",
+    "PVH",
+    "RL",
+    "TPR",
+    "UAA",
+    "VFC"
+   ]
+  },
+  {
+   "sectorId": "973e1638-6493-4399-8820-b54c697203bf",
+   "name": "휴머노이드 양산",
+   "tickers": [
+    "NVDA",
+    "QCOM",
+    "TSLA"
+   ]
+  },
+  {
+   "sectorId": "98dfe4f3-0128-4713-b261-e11eb17bf7be",
+   "name": "피부 미용",
+   "tickers": [
+    "ABBV",
+    "APYX",
+    "EOLS"
+   ]
+  },
+  {
+   "sectorId": "9e5d766f-c1b6-48a4-a385-84154122499d",
+   "name": "반도체 IP",
+   "tickers": [
+    "AIP",
+    "CDNS",
+    "CEVA",
+    "GFS",
+    "RMBS",
+    "SNPS",
+    "SVCO"
+   ]
+  },
+  {
+   "sectorId": "9ebef0b9-5586-47cc-8329-600230883f85",
+   "name": "스마트팩토리",
+   "tickers": [
+    "CGNX",
+    "EMR",
+    "HON",
+    "PTC",
+    "ROK",
+    "SYM",
+    "TER",
+    "ZBRA"
+   ]
+  },
+  {
+   "sectorId": "9f654d9c-e904-4374-b007-21ea1dfdab17",
+   "name": "화장품",
+   "tickers": [
+    "CHD",
+    "COTY",
+    "EL",
+    "ELF",
+    "IPAR",
+    "PG",
+    "ULTA"
+   ]
+  },
+  {
+   "sectorId": "9f9a69ce-f932-4466-b1f3-5746e6364206",
+   "name": "SOFC",
+   "tickers": [
+    "BE"
+   ]
+  },
+  {
+   "sectorId": "9fc2f73a-d4e4-4f57-8f7f-6e993fd932df",
+   "name": "휴머노이드 액추에이터·핸드",
+   "tickers": [
+    "ALNT",
+    "MOG.A",
+    "NOVT",
+    "PH",
+    "RRX",
+    "TKR",
+    "TSLA"
+   ]
+  },
+  {
+   "sectorId": "a140d4a5-e494-41d9-9fd7-31bf2fb81eb3",
+   "name": "우주 · 위성",
+   "tickers": [
+    "ASTS",
+    "ATI",
+    "BA",
+    "CRS",
+    "ECHO",
+    "GSAT",
+    "HWM",
+    "HXL",
+    "IRDM",
+    "KALU",
+    "LHX",
+    "LMT",
+    "MTRN",
+    "NOC",
+    "PL",
+    "RDW",
+    "RKLB",
+    "SPCX",
+    "VSAT"
+   ]
+  },
+  {
+   "sectorId": "a21f87fb-70d9-4994-bc58-5a17f8bd455e",
+   "name": "해상풍력",
+   "tickers": [
+    "AMSC",
+    "GEV"
+   ]
+  },
+  {
+   "sectorId": "a9eac1f7-cdff-448b-8e30-9baab0a72fdb",
+   "name": "반도체 노광공정(EUV)",
+   "tickers": [
+    "ENTG",
+    "KLAC",
+    "Q",
+    "VECO"
+   ]
+  },
+  {
+   "sectorId": "ab431a79-1f0f-446c-9f46-bfc7442248c8",
+   "name": "광통신",
+   "tickers": [
+    "AAOI",
+    "ADTN",
+    "AVGO",
+    "CIEN",
+    "COHR",
+    "CSCO",
+    "GLW",
+    "LITE",
+    "MRVL",
+    "VIAV"
+   ]
+  },
+  {
+   "sectorId": "adf919f7-d603-48e4-a15b-2431caf62bab",
+   "name": "반도체 팹리스",
+   "tickers": [
+    "AMBA",
+    "AMD",
+    "AVGO",
+    "CRUS",
+    "MPWR",
+    "MRVL",
+    "NVDA",
+    "QCOM"
+   ]
+  },
+  {
+   "sectorId": "b404627d-e1aa-47f1-8d72-5a3d8fb1fcae",
+   "name": "보험",
+   "tickers": [
+    "AFL",
+    "AJG",
+    "ALL",
+    "HIG",
+    "MET",
+    "MRSH",
+    "PGR",
+    "PRU",
+    "TRV",
+    "WRB"
+   ]
+  },
+  {
+   "sectorId": "b415b865-80a0-4f2f-9ff3-7532206d3942",
+   "name": "액침냉각",
+   "tickers": [
+    "CC",
+    "DOW",
+    "XOM"
+   ]
+  },
+  {
+   "sectorId": "b4ad7add-a37d-4737-936f-40aaede153dd",
+   "name": "백화점",
+   "tickers": [
+    "DDS",
+    "KSS",
+    "M"
+   ]
+  },
+  {
+   "sectorId": "b523eeae-3297-4b00-87d7-d09a5dadafcd",
+   "name": "휴머노이드 비젼/카메라",
+   "tickers": [
+    "AMBA",
+    "CGNX",
+    "LSCC",
+    "ON",
+    "TDY"
+   ]
+  },
+  {
+   "sectorId": "d8ef2560-2219-4b71-a37d-156537833510",
+   "name": "AI글래스",
+   "tickers": [
+    "KOPN",
+    "META",
+    "QCOM",
+    "SNAP",
+    "VUZI"
+   ]
+  },
+  {
+   "sectorId": "da96c41b-5f44-404d-b74e-5786cbf9678d",
+   "name": "게임",
+   "tickers": [
+    "GOOGL",
+    "MSFT",
+    "PLTK",
+    "RBLX",
+    "TTWO",
+    "U"
+   ]
+  },
+  {
+   "sectorId": "dac67c42-2e8d-4d7d-9920-74df9868c1ad",
+   "name": "방산",
+   "tickers": [
+    "ALSN",
+    "AVAV",
+    "BA",
+    "CW",
+    "GD",
+    "GE",
+    "HII",
+    "KTOS",
+    "LHX",
+    "LMT",
+    "NOC",
+    "OSK",
+    "RTX"
+   ]
+  },
+  {
+   "sectorId": "dadd2525-a51f-4933-9186-020f5fa441c7",
+   "name": "ESS 배터리",
+   "tickers": [
+    "ENPH",
+    "EOSE",
+    "FLNC",
+    "GNRC",
+    "NRGV",
+    "STEM",
+    "TSLA"
+   ]
+  },
+  {
+   "sectorId": "e1c79ca5-f361-429f-8929-80afeac52f0f",
+   "name": "레저/숙박",
+   "tickers": [
+    "BYD",
+    "CHH",
+    "CZR",
+    "H",
+    "HLT",
+    "LVS",
+    "MAR",
+    "MGM",
+    "TNL",
+    "WH",
+    "WYNN"
+   ]
+  },
+  {
+   "sectorId": "e3bd707e-6a95-4b7a-83fb-3bacf8acdb81",
+   "name": "엔터",
+   "tickers": [
+    "LYV",
+    "MSGE",
+    "RSVR",
+    "SIRI",
+    "SPHR",
+    "WMG"
+   ]
+  },
+  {
+   "sectorId": "e44ccfeb-885d-41f5-9def-0713de2aeb6e",
+   "name": "의료기기",
+   "tickers": [
+    "ABT",
+    "BRKR",
+    "BSX",
+    "DHR",
+    "DXCM",
+    "ISRG",
+    "JNJ",
+    "PODD",
+    "SYK",
+    "TMO",
+    "WAT",
+    "ZBH"
+   ]
+  },
+  {
+   "sectorId": "ea661150-f49f-4dc2-9769-740e60ab63f0",
+   "name": "증권",
+   "tickers": [
+    "EVR",
+    "GS",
+    "HOOD",
+    "IBKR",
+    "JEF",
+    "LPLA",
+    "MS",
+    "PIPR",
+    "RJF",
+    "SCHW",
+    "SF"
+   ]
+  },
+  {
+   "sectorId": "eda3b194-b258-4bc3-be82-e0ae70e27999",
+   "name": "파운드리",
+   "tickers": [
+    "GFS",
+    "INTC",
+    "IONQ"
+   ]
+  },
+  {
+   "sectorId": "ef8c0dc8-1e9b-4021-b86b-f3144bfb2f14",
+   "name": "바이오",
+   "tickers": [
+    "ABBV",
+    "ALNY",
+    "AMGN",
+    "ARWR",
+    "BIIB",
+    "BMY",
+    "DHR",
+    "GILD",
+    "HALO",
+    "IONS",
+    "LLY",
+    "MRK",
+    "MRNA",
+    "PFE",
+    "REGN",
+    "TMO"
+   ]
+  },
+  {
+   "sectorId": "eff50f0b-c7c4-4020-bb17-24fe4aaaa67a",
+   "name": "MLCC",
+   "tickers": [
+    "KN",
+    "VSH"
+   ]
+  },
+  {
+   "sectorId": "f4361070-beb7-4836-964d-f03a1015c6cf",
+   "name": "피팅·밸브",
+   "tickers": [
+    "CR",
+    "CW",
+    "EMR",
+    "FLS",
+    "ITT",
+    "PH"
+   ]
+  },
+  {
+   "sectorId": "f9c7bd33-67f0-4ee2-85fd-703493149efc",
+   "name": "실리콘 음극재",
+   "tickers": [
+    "AMPX",
+    "ENVX",
+    "STI"
+   ]
+  }
+ ]
+}
