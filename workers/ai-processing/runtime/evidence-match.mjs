@@ -83,7 +83,11 @@ export function matchIssues(db, index, now) {
     const receipt = /rcpNo=(\d{4})(\d{2})(\d{2})\d{6}/.exec(job.url);
     let payload = {}; try { payload = JSON.parse(job.payload); } catch {}
     job.seen = receipt ? Date.parse(receipt[1] + '-' + receipt[2] + '-' + receipt[3] + 'T12:00:00+09:00') : Number.isSafeInteger(payload.publishedAt) ? payload.publishedAt : job.seen;
-    if (host === 'dart.fss.or.kr') {
+    const report = payload.report;
+    if (report?.company === 'OK' && report.provenanceVerified && report.companyName) {
+      company = report.companyName; via = 'REPORT';
+      job.seen = Date.parse(report.reportDate ?? report.seenAt) || job.seen;
+    } else if (host === 'dart.fss.or.kr') {
       const title = (() => { try { return String(JSON.parse(job.payload).title ?? ''); } catch { return ''; } })();
       company = index.names.find(n => title.startsWith(n + ' ')) ?? null; via = 'DART';
     } else if (index.hosts.has(host)) { company = index.hosts.get(host); via = 'COMPANY_SITE'; }

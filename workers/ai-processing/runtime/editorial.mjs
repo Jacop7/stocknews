@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { digest, exact, text, list, numericTokens } from './contracts.mjs';
 import { screenArticleOriginality } from '../src/originality-screen.ts';
-import { DISCLAIMER, factProvenance, assertAttributed, assertHedged, assertCompanyRoles, checkCalculations, renderCalculations, stripCalculations, sharesRun } from './writer.mjs';
+import { DISCLAIMER, factProvenance, assertAttributed, assertHedged, assertReportWording, assertHedgedReport, assertCompanyRoles, checkCalculations, renderCalculations, stripCalculations, sharesRun } from './writer.mjs';
 
 const str = { type: 'string' }, bool = { type: 'boolean' }, nullable = { type: ['string', 'null'] };
 const enumeration = values => ({ type: 'string', enum: values });
@@ -409,7 +409,10 @@ export function validateDraft(raw, { facts, documents, triage, catalog, now }) {
     return Boolean(match) && facts.some(fact => plainNumber(fact.value) === plainNumber(match[1]) && unitOf[match[2]].includes(fact.unit.trim().toLowerCase()));
   };
   assert(allText.every(part => numericTokens(stripCalculations(part)).every(number => allowedNumbers.includes(number) || factHasValue(number))), 'DRAFT_NUMBER_MISMATCH');
-  assertHedged(allText);
+  // Over a broker report, a sentence that attributes a rating or target price to the broker and its report is checked by the
+  // report rules; every other sentence keeps the general hedging rules (no target prices of our own).
+  if (documents.some(doc => doc.sources.some(source => source.kind === 'REPORT'))) { assertReportWording(allText); assertHedgedReport(allText); }
+  else assertHedged(allText);
   const provenance = facts.map(fact => ({ id: fact.id, ...factProvenance(fact, documents) }));
   const otherParts = [draft.title, draft.summary, ...impacts.flatMap(item => [item.description, ...item.conditions, ...item.companyRoles.map(role => role.role)]),
     ...draft.scenarios.flatMap(item => [item.title, item.expected_result, ...item.checks]), ...draft.risks.map(item => item.text),
@@ -470,7 +473,7 @@ export function validateDraft(raw, { facts, documents, triage, catalog, now }) {
     angleKey: digest(impacts.map(item => [item.sectorId, item.direction, item.conditionalDirection, item.category]).sort()),
     // PRIMARY: company/regulator/exchange originals. REPORTED: newsroom or research coverage. Both keep their own link.
     source_refs: documents.flatMap(doc => doc.sources.map(source => ({ docId: doc.id, url: source.url, name: source.name ?? source.id,
-      role: source.kind === 'OFFICIAL' ? 'PRIMARY' : 'REPORTED', publishedAt: source.publishedAt }))) };
+      role: source.kind === 'OFFICIAL' ? 'PRIMARY' : 'REPORTED', publishedAt: source.publishedAt, ...(source.report ? { report: source.report } : {}) }))) };
 }
 
 export function validateVerification(raw, facts, hasExistingStory) {

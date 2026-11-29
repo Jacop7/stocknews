@@ -9,6 +9,9 @@ import { canonical, day } from './contracts.mjs';
 import { toIntakePayload } from './publish-map.mjs';
 
 export const TARGET = 'cloud';
+// Delivery of drafts over broker reports (docs/report-plan.md §8, R4''): off until the owner approves — that approval is a
+// separate change (cloud allowlist + this constant). The cloud intake also rejects them on its own allowlist.
+export const REPORT_DELIVERY_APPROVED = false;
 export const SUBMIT_MAX_ATTEMPTS = 10, BATCH = 20, MAX_BACKOFF = 6 * 3600_000, KEEP_RECORDS = 90 * day;
 const sha = text => createHash('sha256').update(text).digest('hex');
 
@@ -42,7 +45,7 @@ export function ensureDeliveries(db, now = Date.now()) {
 export function enqueueSubmit(db, snapshot, now, snapshotExpiresAt = now + 30 * day) {
   // A mapping error never breaks the snapshot transaction: it is recorded like a hold.
   let mapped;
-  try { mapped = toIntakePayload(snapshot); } catch { mapped = { hold: 'MAPPING_FAILED' }; }
+  try { mapped = snapshot?.hasReport === true && !REPORT_DELIVERY_APPROVED ? { hold: 'REPORT_DELIVERY_NOT_APPROVED' } : toIntakePayload(snapshot); } catch { mapped = { hold: 'MAPPING_FAILED' }; }
   const issue = snapshot.issueId, version = snapshot.version;
   const key = `ai:${issue}:${version}`;
   if (mapped.hold) {
@@ -102,6 +105,11 @@ export async function deliver(db, client, now, { submitDue = false, limit = BATC
       out.failed++; continue;
     }
     const request = JSON.parse(row.request);
+    // Never sent while unapproved, whatever queued it (a report draft queued by older code, a backfill, a retry).
+    if (row.operation === 'SUBMIT' && !REPORT_DELIVERY_APPROVED && db.prepare("SELECT 1 FROM draft_exports WHERE issue_id=? AND version=? AND json_extract(payload,'$.hasReport')=1").get(row.ai_issue_id, row.ai_version)) {
+      db.prepare("UPDATE deliveries SET state='FAILED',request=NULL,result=?,updated_at=? WHERE target=? AND effect_key=? AND state='PENDING'").run(canonical({ reason: 'REPORT_DELIVERY_NOT_APPROVED' }), now, row.target, row.effect_key);
+      out.failed++; continue;
+    }
     out.sent++;
     if (row.operation === 'SUBMIT' && row.attempts === 0) firstSubmits++;
     try {

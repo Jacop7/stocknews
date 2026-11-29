@@ -7,6 +7,8 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { isReportHost } from './routing.mjs';
 import { moverStep, gnewsMover, recordSearch, namesCompany, ensureMoverTables } from './movers.mjs';
 import { createSerperClient } from './google.mjs';
+import { createPdfQueue } from './pdf-queue.mjs';
+import { recordMoverDays } from './reports.mjs';
 import { loadForeignTerms, detectCandidates, linkCandidates, nextSearchTerm, reserveTermAttempt, recordTermSearch, cleanupForeign, foreignStatus } from './foreign.mjs';
 import { inWeekendQuiet } from './cadence.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -60,8 +62,12 @@ async function main() {
   // OpenDART: filings are listed and read only through the official API (the DART website disallows robots).
   const dart = existsSync(paths.dartKey) ? createDartClient({ apiKey: readFileSync(paths.dartKey, 'utf8').trim() }) : null;
   const corpCodes = dart ? readCorpCodes(readFileSync(paths.corpCodes, 'utf8')) : new Map();
-  const readOriginal = createDartReader({ client: dart, fallback: createOriginalReader(robots) });
-  const processor = createBacklogProcessor({ store, loadConfig, model, readOriginal, resolveLink: createLinkResolver(robots) });
+  // Telegram broker reports (docs/report-plan.md): PDFs go to the separate extractor container through the shared queue.
+  const extractPdf = createPdfQueue({ dir: env.JUDOJU_PDF_QUEUE ?? '/pdfq' });
+  const readOriginal = createDartReader({ client: dart, fallback: createOriginalReader({ ...robots, extractPdf }) });
+  let reportMaster = null; try { reportMaster = JSON.parse(readFileSync(new URL('../../../data/stock-master.json', import.meta.url), 'utf8')); } catch { reportMaster = null; }
+  const reports = reportMaster ? { master: reportMaster, names: reportMaster.companies.map(c => c.name).sort((a, b) => b.length - a.length || (a < b ? -1 : 1)) } : null;
+  const processor = createBacklogProcessor({ store, loadConfig, model, readOriginal, resolveLink: createLinkResolver(robots), reports });
   const stop = new AbortController(); process.once('SIGTERM', () => stop.abort()); process.once('SIGINT', () => stop.abort());
   log({ event: 'AI_SERVICE_START', execute, readOriginals: initial.readOriginals, callModels: initial.callModels, maxDailyCalls: initial.maxDailyCalls, dart: Boolean(dart), watchedCompanies: corpCodes.size });
   // Company press/newsroom/IR feeds (2026-11-28): a separate background loop (one host per minute, each host once a
@@ -120,6 +126,8 @@ async function main() {
   const moverLoop = kis ? (async () => {
     while (!stop.signal.aborted) {
       const view = kis.current();
+      // Today's movers (company only) and the one-time move of their waiting same-day reports to analysis.
+      if (view) { try { const r = recordMoverDays(store.db, view, Date.now()); if (r.movers || r.requeued) log({ event: 'AI_REPORT_MOVERS', ...r }); } catch { log({ event: 'AI_REPORT_MOVERS_FAILED' }); } }
       if (view?.movers?.length) {
         try { log({ event: 'AI_MOVERS', ...await moverStep({ db: store.db, movers: view.movers, index: companyIndex(), finlight, google,
           record: entries => store.recordNewsSignals(entries, Date.now()), importLinks: links => store.importLinks(links, Date.now()) }) }); }

@@ -4,6 +4,8 @@ import { validateTriage, mergeFacts, evidenceSufficient, validateDraft, validate
 import { writingBrief } from './writer.mjs';
 import { DRAFT_DAYS } from './store.mjs';
 import { routeLink, isReportHost, isBrokerHost } from './routing.mjs';
+import { prose, reportTitle, reportDate, reportCompany, reportAnalyst, MIN_PROSE } from './report-text.mjs';
+import { gateReportTx, kstDay } from './reports.mjs';
 
 // Retryable read outcomes (full review 2026-11-29): a rate limit, a refusal that names a retry time, a server error or a
 // failed read is tried again later (15 min, 1 h, 4 h) instead of being held for good; after three tries it is held.
@@ -33,7 +35,8 @@ export function rankingRecord({ grades, support, facts, documents, triage, draft
   const evidence = documents.filter(doc => cited.has(doc.id)).flatMap(doc => doc.sources.map(source => ({ docId: doc.id, url: source.url, institution: institutionOf(source, doc, config) })));
   return { policy: RANKING_POLICY, assessment, assessmentError, evidence, institutionBasis: { catalogVersion: config.catalog.version, configHash } };
 }
-export function createBacklogProcessor({ store, readOriginal, resolveLink, model, loadConfig, now = Date.now }) {
+// reports: { master, names } for Telegram broker reports (docs/report-plan.md); without it reports stay unread signals.
+export function createBacklogProcessor({ store, readOriginal, resolveLink, model, loadConfig, now = Date.now, reports = null }) {
   async function executeModel(job, stage, input, config, authorize, retentionUntil = job.expires_at, documentIds = [job.payload.docId]) {
     if (!config.callModels) return hold('MODEL_EXECUTION_DISABLED');
     if (!authorize()) return hold('AUTHORITY_CHANGED');
@@ -86,7 +89,7 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
       // A spent daily budget waits for the next KST day (the budget resets at KST midnight) instead of a re-check
       // every minute, so a busy queue does not log an event per job per minute.
       const nextKstMidnight = () => { const kst = now() + 9 * 3600_000; return kst - (kst % 86400000) + 86400000 - 9 * 3600_000; };
-      const modelHold = result => result.reason === 'MODEL_DAILY_BUDGET' ? settle(job.state, job.payload, result.reason, nextKstMidnight())
+      const modelHold = result => ['MODEL_DAILY_BUDGET', 'MODEL_REPORT_BUDGET'].includes(result.reason) ? settle(job.state, job.payload, result.reason, nextKstMidnight())
         : result.reason === 'MODEL_EXECUTION_DISABLED' ? settle(job.state, job.payload, result.reason, now() + 60000)
         : result.reason === 'MODEL_RATE_LIMITED' ? settle(job.state, job.payload, result.reason, now() + 15 * 60000)
           : settle('HOLD_MODEL', job.payload, result.reason);
@@ -108,23 +111,51 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
           if (route === 'IRRELEVANT') return settle('EXCLUDED', job.payload, 'IRRELEVANT_LINK');
           // Broker report links from Telegram are report signals and are not read (decision 2026-11-26, news-match plan §3),
           // even if a REPORT source were enabled.
-          if (route === 'EVIDENCE' && store.viaTelegram(job.id) && isReportHost(new URL(job.payload.fetchUrl).hostname, config))
-            return store.recordReportSignal(job, job.payload.fetchUrl, now());
-          // Broker sites are not accessed (decisions 2026-11-26 / 11-28), whatever the configuration says.
-          if (isBrokerHost(new URL(job.payload.fetchUrl).hostname) || (route && isReportHost(new URL(job.payload.fetchUrl).hostname, config))) return settle('HOLD_ORIGINAL', job.payload, 'BROKER_SITE_NOT_ACCESSED');
+          // Telegram broker report links (owner 2026-11-29, docs/report-plan.md): the linked document itself is read when its
+          // host has a REPORT grant and the link's first Telegram sighting is known; otherwise it stays an unread report signal.
+          const host = new URL(job.payload.fetchUrl).hostname;
+          const telegramReport = route === 'EVIDENCE' && store.viaTelegram(job.id) && isReportHost(host, config);
+          if (telegramReport && !(reports && Number.isSafeInteger(job.payload.telegramFirstSeen))) return store.recordReportSignal(job, job.payload.fetchUrl, now());
+          if (telegramReport && sourceGrant(config, job.payload.fetchUrl, now())?.kind !== 'REPORT') {
+            store.noteReportSignal(job.id, job.payload.fetchUrl, '', now());
+            return settle('HOLD_ORIGINAL', job.payload, 'REPORT_GRANT_REQUIRED');
+          }
+          // Broker sites are otherwise not visited (no list crawling; links not from Telegram), whatever the configuration says.
+          if (!telegramReport && (isBrokerHost(host) || (route && isReportHost(host, config)))) return settle('HOLD_ORIGINAL', job.payload, 'BROKER_SITE_NOT_ACCESSED');
           if (route === 'EXCLUDED') return settle('EXCLUDED', job.payload, 'EXCLUDED_SOURCE');
           // Owner decision 2026-11-28: a news link from Telegram is kept only when its outlet is one the licensed news
           // APIs cover (Finlight's Korean outlets, or an outlet GNews has returned in the last 30 days).
           if (route === 'SIGNAL') return store.newsOutletCovered(job.payload.fetchUrl, FINLIGHT_SOURCES, now())
             ? store.recordSignal(job, job.payload.fetchUrl, now()) : settle('EXCLUDED', job.payload, 'NEWS_OUTLET_NOT_COVERED');
-          const original = await readOriginal({ url: job.payload.fetchUrl, redirects: job.payload.redirects,
+          // A report link may move at most three times (counted from the Telegram link).
+          if (telegramReport && (job.payload.redirects ?? 0) > 3) return settle('HOLD_ORIGINAL', job.payload, 'REDIRECT_LIMIT');
+          const original = await readOriginal({ url: job.payload.fetchUrl, redirects: job.payload.redirects, ...(telegramReport ? { maxRedirects: 3, report: true } : {}),
             loadConfig: () => validateConfig(loadConfig()), expectedConfig, authorize: () => authority(),
             reserveHost: (...args) => store.reserveHost(...args) });
           if (original.state === 'DEFER') return settle('FETCH', { ...job.payload, fetchUrl: original.url, redirects: original.redirects }, 'ORIGINAL_DEFERRED', original.nextAt);
           if (original.state !== 'ORIGINAL') return retryOrHold(original);
           assert(authority(), 'AUTHORITY_CHANGED');
           const grant = sourceGrant(config, original.url, now()); assert(grant, 'AUTHORITY_CHANGED');
-          return store.saveOriginal(job, original, grant, expectedConfig, now());
+          if (!telegramReport) return store.saveOriginal(job, original, grant, expectedConfig, now());
+          // Only a REPORT grant at the document's final host (an OFFICIAL grant there would bypass the report rules).
+          if (grant.kind !== 'REPORT') return settle('HOLD_ORIGINAL', job.payload, 'REPORT_GRANT_REQUIRED');
+          // Report: prose only (no tables, captions or disclaimers), title, date with its basis, one company from the cover.
+          const text = prose(original.text), first = job.payload.telegramFirstSeen;
+          const date = reportDate(original.text, original.pdf?.creationDate, first), company = reportCompany(original.text, reports.master, reports.names);
+          const title = reportTitle(original.text, original.pdf?.title) || original.title;
+          const report = { companyId: company.company?.companyId ?? null, companyName: company.company?.name ?? null, company: company.state, evidence: company.evidence,
+            dateBasis: date.basis, reportDate: date.basis === 'TELEGRAM_FIRST_SEEN' ? null : new Date(date.at).toISOString(), seenAt: new Date(first).toISOString(),
+            analyst: reportAnalyst(original.text), issuer: grant.name, provenanceVerified: grant.provenanceVerified === true, title };
+          if (text.length < 100) return settle('HOLD_ORIGINAL', { ...job.payload, report }, 'HOLD_REPORT_TEXT_TOO_LITTLE');
+          // Saving, the report signal and the gate happen in one transaction (never a report in plain triage).
+          const at = now(), reportSource = { issuer: report.issuer, title, dateBasis: report.dateBasis, reportDate: report.reportDate, seenAt: report.seenAt, analyst: report.analyst };
+          let state = 'TRIAGE';
+          const saved = store.saveOriginal({ ...job, payload: { ...job.payload, report } }, { ...original, title, text, publishedAt: new Date(date.at).toISOString(), report: reportSource,
+            bodyHash: digest(text.normalize('NFKC').replace(/\s+/g, ' ')) }, grant, expectedConfig, at, () => {
+            store.noteReportSignalTx(job.id, job.payload.fetchUrl, title, at);
+            state = gateReportTx(store.db, { jobId: job.id, company, reportDay: kstDay(first), today: kstDay(at), tooLittle: text.length < MIN_PROSE, title, url: job.payload.fetchUrl, now: at });
+          });
+          return { ...saved, state };
         }
         const documents = store.documents([job.payload.docId], config, now());
         assert(documents.length === 1, 'ORIGINAL_EXPIRED_OR_REVOKED');

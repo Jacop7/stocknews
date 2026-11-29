@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { digest, canonical, day, urlKey, sourceGrant } from './contracts.mjs';
 import { ensureDeliveries, enqueueSubmit, enqueueWithdraw } from './delivery.mjs';
+import { ensureReportTables } from './reports.mjs';
 
 const decode = row => row ? { ...row, payload: JSON.parse(row.payload) } : null;
 // Retention (2026-11-26 user decision): an original's title/body is deleted as soon as its analysis is written
@@ -19,6 +20,8 @@ export function outletDomain(host) {
   return value.split('.').filter(Boolean).length >= 2 ? value : null;
 }
 export const OUTLET_DAYS = 30;
+// Model calls over broker reports: at most 30 a KST day inside the overall daily cap (docs/report-plan.md §6).
+export const REPORT_DAILY_CALLS = 30;
 export class BacklogStore {
   constructor(filename) {
     this.db = new DatabaseSync(filename, { timeout: 5000 });
@@ -49,6 +52,8 @@ export class BacklogStore {
       last_seen INTEGER NOT NULL,sources TEXT NOT NULL,expires_at INTEGER NOT NULL) STRICT`);
     // GNews signals keep their headline (2026-11-28); every insert names its columns.
     if (!this.db.prepare('PRAGMA table_info(news_signals)').all().some(column => column.name === 'title')) this.db.exec('ALTER TABLE news_signals ADD COLUMN title TEXT');
+    if (!this.db.prepare('PRAGMA table_info(runs)').all().some(column => column.name === 'budget_class'))
+      this.db.exec("ALTER TABLE runs ADD COLUMN budget_class TEXT NOT NULL DEFAULT 'GENERAL' CHECK(budget_class IN ('GENERAL','REPORT'))");
     // Signal kind (docs/news-match-plan.md §3): REPORT for a broker report link from Telegram (never read). Once REPORT,
     // a later news API arrival of the same URL keeps it REPORT (no insert or upsert below writes kind).
     if (!this.db.prepare('PRAGMA table_info(news_signals)').all().some(column => column.name === 'kind')) this.db.exec("ALTER TABLE news_signals ADD COLUMN kind TEXT NOT NULL DEFAULT 'NEWS'");
@@ -99,6 +104,7 @@ export class BacklogStore {
         if (typeof entry.sourceId !== 'string' || !entry.sourceId.trim() || !Number.isSafeInteger(entry.expiresAt) || entry.expiresAt <= now || !Number.isSafeInteger(entry.lastSeen) || entry.lastSeen > now + 300000) { rejected++; continue; }
         const expires = Math.min(entry.expiresAt, now + 7 * day), id = digest(url);
         const payload = canonical({ fetchUrl: url, redirects: 0, title: typeof entry.title === 'string' ? entry.title.slice(0, 500) : '',
+          ...(entry.via === 'TELEGRAM' ? { telegramFirstSeen: entry.lastSeen } : {}),
           ...(Number.isSafeInteger(entry.publishedAt) && entry.publishedAt <= now + 300000 ? { publishedAt: entry.publishedAt } : {}) });
         added += Number(this.db.prepare("INSERT OR IGNORE INTO jobs(id,url,state,next_at,payload,expires_at) VALUES (?,?,'FETCH',?,?,?)").run(id, url, now, payload, expires).changes);
         this.db.prepare('UPDATE jobs SET expires_at=max(expires_at,?) WHERE id=?').run(expires, id);
@@ -152,7 +158,7 @@ export class BacklogStore {
     this.db.prepare('INSERT INTO robots_rules VALUES (?,?,?) ON CONFLICT(origin) DO UPDATE SET payload=excluded.payload,expires_at=excluded.expires_at')
       .run(origin, canonical(value), value.until);
   }
-  saveOriginal(job, original, grant, configHash, now) {
+  saveOriginal(job, original, grant, configHash, now, inside = null) {
     return this.transaction(() => {
       assert(this.owns(job, now), 'LEASE_STALE');
       const expires = Math.min(job.expires_at, now + grant.retentionDays * day, grant.expiresAt === null ? Infinity : Date.parse(grant.expiresAt));
@@ -162,12 +168,13 @@ export class BacklogStore {
         expires_at=max(expires_at,excluded.expires_at),body_expires_at=max(coalesce(body_expires_at,0),excluded.body_expires_at),
         title=CASE WHEN body='' THEN excluded.title ELSE title END,body=CASE WHEN body='' THEN excluded.body ELSE body END`)
         .run(original.bodyHash, original.title, original.text, original.publishedAt, record, expires);
-      const source = { ...grant, url: original.url, publishedAt: original.publishedAt };
+      const source = { ...grant, url: original.url, publishedAt: original.publishedAt, ...(original.report ? { report: original.report } : {}) };
       this.db.prepare('INSERT INTO document_sources VALUES (?,?,?,?) ON CONFLICT(url) DO UPDATE SET doc_id=excluded.doc_id,payload=excluded.payload,expires_at=excluded.expires_at')
         .run(original.bodyHash, original.url, canonical(source), record);
       const payload = { ...job.payload, docId: original.bodyHash, configHash };
       this.db.prepare("UPDATE jobs SET state='TRIAGE',payload=?,expires_at=?,lease=NULL,lease_until=0,next_at=? WHERE id=? AND lease=?")
         .run(canonical(payload), expires, now, job.id, job.lease);
+      if (inside) { ensureReportTables(this.db); inside(); }
       return { jobId: job.id, state: 'TRIAGE', docId: original.bodyHash };
     });
   }
@@ -181,7 +188,7 @@ export class BacklogStore {
           const origin = config.documentOrigins?.find(item => item.url === source.url && item.bodyHash === id && item.verified && (doc.body === '' || doc.body.includes(item.quote)));
           return { ...sourceGrant(config, source.url, now),
           articleOriginVerified: Boolean(origin), originGroupId: origin?.originGroupId ?? null,
-          url: source.url, publishedAt: JSON.parse(source.payload).publishedAt,
+          url: source.url, publishedAt: JSON.parse(source.payload).publishedAt, ...(JSON.parse(source.payload).report ? { report: JSON.parse(source.payload).report } : {}),
           expiresAt: Math.min(source.expires_at, sourceGrant(config, source.url, now).expiresAt === null ? Infinity : Date.parse(sourceGrant(config, source.url, now).expiresAt)) };
         });
       const dates = sources.map(source => source.publishedAt).filter(value => Number.isFinite(Date.parse(value))).sort();
@@ -235,6 +242,19 @@ export class BacklogStore {
   viaTelegram(jobId) { return Boolean(this.db.prepare("SELECT 1 FROM link_origins WHERE job_id=? AND via='TELEGRAM'").get(jobId)); }
   // A broker report link from Telegram (docs/news-match-plan.md §3): one transaction records the report signal (kind
   // REPORT, sources + report:telegram, no title) and keeps the job held; the report itself is never read here.
+  // A read Telegram report keeps its report signal (kind REPORT) with the report's title; the job state is not touched.
+  noteReportSignal(jobId, url, title, now) { return this.transaction(() => this.noteReportSignalTx(jobId, url, title, now)); }
+  noteReportSignalTx(jobId, url, title, now) {
+    {
+      const job = this.db.prepare('SELECT expires_at FROM jobs WHERE id=?').get(jobId); if (!job) return;
+      const sources = this.db.prepare('SELECT source_id FROM sightings WHERE job_id=?').all(jobId).map(row => row.source_id);
+      const prior = this.db.prepare('SELECT sources FROM news_signals WHERE url=?').get(url);
+      const merged = [...new Set([...(prior ? JSON.parse(prior.sources) : []), ...sources, 'report:telegram'])].sort();
+      this.db.prepare(`INSERT INTO news_signals(url,host,first_seen,last_seen,sources,expires_at,kind,title) VALUES (?,?,?,?,?,?,'REPORT',?) ON CONFLICT(url) DO UPDATE SET
+        last_seen=max(last_seen,excluded.last_seen),sources=excluded.sources,expires_at=max(expires_at,excluded.expires_at),kind='REPORT',title=coalesce(nullif(news_signals.title,''),excluded.title)`)
+        .run(url, new URL(url).hostname.toLowerCase(), now, now, JSON.stringify(merged), job.expires_at, String(title ?? '').slice(0, 300));
+    }
+  }
   recordReportSignal(job, url, now) {
     return this.transaction(() => {
       assert(this.owns(job, now), 'LEASE_STALE');
@@ -346,7 +366,11 @@ export class BacklogStore {
       if (this.db.prepare("SELECT 1 FROM runs WHERE scope=? AND state IN ('INTENT','UNKNOWN')").get(scope)) return { state: 'HOLD', reason: 'MODEL_RESPONSE_UNKNOWN' };
       const midnight = Math.floor((now + 9 * 3600000) / day) * day - 9 * 3600000;
       if (this.db.prepare('SELECT count(*) n FROM runs WHERE created_at>=?').get(midnight).n >= maxDailyCalls) return { state: 'HOLD', reason: 'MODEL_DAILY_BUDGET' };
-      this.db.prepare("INSERT INTO runs VALUES (?,?,?,?,'INTENT',NULL,?,?)").run(key, scope, stage, model, now, expiresAt);
+      // A run over any broker report document is a REPORT run (decided here, before the reservation, and kept).
+      const ids = [...new Set(docIds)], marks = ids.map(() => '?').join(',');
+      const budgetClass = ids.length && this.db.prepare(`SELECT 1 FROM document_sources WHERE doc_id IN (${marks}) AND json_extract(payload,'$.kind')='REPORT' LIMIT 1`).get(...ids) ? 'REPORT' : 'GENERAL';
+      if (budgetClass === 'REPORT' && this.db.prepare("SELECT count(*) n FROM runs WHERE created_at>=? AND budget_class='REPORT'").get(midnight).n >= REPORT_DAILY_CALLS) return { state: 'HOLD', reason: 'MODEL_REPORT_BUDGET' };
+      this.db.prepare("INSERT INTO runs(key,scope,stage,model,state,response,created_at,expires_at,budget_class) VALUES (?,?,?,?,'INTENT',NULL,?,?,?)").run(key, scope, stage, model, now, expiresAt, budgetClass);
       for (const id of new Set(docIds)) this.db.prepare('INSERT INTO run_documents VALUES (?,?)').run(key, id);
       return { state: 'DISPATCH_ONCE' };
     });
@@ -371,7 +395,7 @@ export class BacklogStore {
         const payload = JSON.parse(current.payload), seen = new Set(payload.source_refs.map(source => source.url));
         for (const doc of documents) for (const source of doc.sources) if (!seen.has(source.url) && payload.source_refs.length < 32) {
           payload.source_refs.push({ docId: doc.id, url: source.url, name: source.name ?? source.id,
-            role: source.kind === 'OFFICIAL' ? 'PRIMARY' : 'REPORTED', publishedAt: source.publishedAt }); seen.add(source.url);
+            role: source.kind === 'OFFICIAL' ? 'PRIMARY' : 'REPORTED', publishedAt: source.publishedAt, ...(source.report ? { report: source.report } : {}) }); seen.add(source.url);
         }
         this.db.prepare('UPDATE issues SET payload=? WHERE id=?').run(canonical(payload), current.id);
       }
@@ -395,7 +419,9 @@ export class BacklogStore {
           sources, sourceUrls: sources.map(source => source.url) };
       }),
       // Top level only, never inside draft: the cloud mapper builds AI_DRAFT_V1 from known fields and leaves it out.
-      ...(ranking ? { ranking } : {}) };
+      ...(ranking ? { ranking } : {}),
+      // Drafts over a broker report are marked for good (docs/report-plan.md §8): they are not delivered before approval.
+      ...((draft.source_refs ?? []).some(ref => this.db.prepare("SELECT 1 FROM document_sources WHERE doc_id=? AND json_extract(payload,'$.kind')='REPORT'").get(ref.docId)) ? { hasReport: true } : {}) };
     const inserted = this.db.prepare("INSERT INTO draft_exports(issue_id,version,state,payload,created_at,expires_at) VALUES (?,?,'READY',?,?,?) ON CONFLICT(issue_id,version) DO NOTHING")
       .run(issueId, version, canonical(snapshot), now, now + 30 * day).changes > 0;
     // Stage 2A: the same transaction queues its cloud delivery (stored exactly as it will be sent).
@@ -512,6 +538,14 @@ export class BacklogStore {
       // A link held only because its host had no grant becomes fetchable once an operator registers that host.
       // Remote refusals (robots, 4xx, paywall) keep their own reasons and are never woken here.
       // A Telegram report link kept as a report signal stays held (news-match plan §3: reports are not read in stage 1).
+      // A Telegram report link held for want of a REPORT grant is woken once such a grant exists.
+      if (config?.readOriginals) for (const row of this.db.prepare(`SELECT j.id,j.payload FROM jobs j WHERE j.state='HOLD_ORIGINAL' AND
+          (SELECT e.reason FROM events e WHERE e.job_id=j.id ORDER BY e.id DESC LIMIT 1)='REPORT_GRANT_REQUIRED'`).all()) {
+        const url = JSON.parse(row.payload).fetchUrl;
+        if (sourceGrant(config, url, now)?.kind !== 'REPORT') continue;
+        this.db.prepare("UPDATE jobs SET state='FETCH',next_at=?,lease=NULL,lease_until=0 WHERE id=? AND state='HOLD_ORIGINAL'").run(now, row.id);
+        this.db.prepare("INSERT INTO events(job_id,state,reason,observed_at) VALUES (?,'FETCH','SOURCE_GRANT_AVAILABLE',?)").run(row.id, now);
+      }
       if (config?.readOriginals) for (const held of this.accessHeld()) if (!held.reportSignal && sourceGrant(config, held.url, now)) {
         this.db.prepare("UPDATE jobs SET state='FETCH',next_at=?,lease=NULL,lease_until=0 WHERE id=? AND state='HOLD_ORIGINAL'").run(now, held.id);
         this.db.prepare("INSERT INTO events(job_id,state,reason,observed_at) VALUES (?,'FETCH','SOURCE_GRANT_AVAILABLE',?)").run(held.id, now);

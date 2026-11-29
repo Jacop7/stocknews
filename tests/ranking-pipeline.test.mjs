@@ -134,7 +134,7 @@ test('the verifier receives the writer grades; the V13 cache key is not reused',
   const seeded = async prompt => {
     const g = harness(t); g.add();
     const key = digest({ stage: 'triage', model: g.settings.models.triage, input: triageInput, config: digest(validateConfig(g.settings)), prompt });
-    g.store.db.prepare("INSERT INTO runs VALUES (?,?,?,?,'COMPLETE',?,?,?)").run(key, 'seed:triage', 'triage', g.settings.models.triage,
+    g.store.db.prepare("INSERT INTO runs(key,scope,stage,model,state,response,created_at,expires_at) VALUES (?,?,?,?,'COMPLETE',?,?,?)").run(key, 'seed:triage', 'triage', g.settings.models.triage,
       JSON.stringify(triage(triageInput.document.id)), g.now(), g.now() + day);
     await g.drain(2); return g.requests.filter(r => r.stage === 'triage').length;
   };

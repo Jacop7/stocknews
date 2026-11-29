@@ -20,6 +20,7 @@ function Invoke-Remote([string]$script) {
 }
 $statusScript = @'
 c=judoju-news-ai-processor-1
+sudo -n docker inspect --format 'extractor running={{.State.Running}} restarts={{.RestartCount}} memory={{.HostConfig.Memory}} network={{.HostConfig.NetworkMode}}' judoju-news-ai-pdf-extractor-1 2>/dev/null || echo 'extractor missing'
 sudo -n docker inspect --format 'image={{.Config.Image}} running={{.State.Running}} health={{if .State.Health}}{{.State.Health.Status}}{{end}} restarts={{.RestartCount}}' $c
 sudo -n docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' $c | grep -E '^JUDOJU_AI_EXECUTE='
 sudo -n docker logs --since 15m $c 2>&1 | grep -oE '"event":"[A-Z_]+"|"state":"[A-Z_]+"|"reason":"[A-Z_]+"' | sort | uniq -c | tr -s ' ' | paste -sd ',' -
@@ -27,7 +28,7 @@ sudo -n docker exec $c node -e "const s=JSON.parse(require('node:fs').readFileSy
 sudo -n docker exec $c node -e "let p='off';try{const v=JSON.parse(require('node:fs').readFileSync('/run/config/push/push.json','utf8'));p=v.enabled===true?'on':'off'}catch{};console.log('PUSH='+p)" 2>/dev/null || echo PUSH=unknown
 '@
 if ($Command -eq 'status') { Invoke-Remote $statusScript; return }
-if ($Command -eq 'stop') { Invoke-Remote "cd $base/current && sudo -n docker compose stop processor"; return }
+if ($Command -eq 'stop') { Invoke-Remote "cd $base/current && sudo -n docker compose stop processor pdf-extractor"; return }
 if ($Command -in 'push-on', 'push-off') {
   $push = @'
 set -euo pipefail
@@ -64,6 +65,15 @@ if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }
 $pgDir = Join-Path $stage 'pgdeps'; New-Item -ItemType Directory $pgDir | Out-Null
 npm install --prefix $pgDir --omit=dev --no-audit --no-fund --ignore-scripts --no-package-lock pg@8.13.1 | Out-Null
 if ($LASTEXITCODE -ne 0 -or -not (Test-Path (Join-Path $pgDir 'node_modules\pg\package.json'))) { throw 'pg install failed' }
+# Broker report PDFs (docs/report-plan.md R1'): pdf.js, exact version, the registry integrity pinned here, no optional
+# native packages, no install scripts; its LICENSE and Korean CMaps must be present.
+$pdfjsIntegrity = 'sha512-/Y3fcFrXEAsMjJXeL9J8+ZG9U01LbuWaYypvDW2ycW1jL269L3js3DVBjDJ0Up9Np1uqDXsDrRihHANhZOlwdQ=='
+if ((npm view pdfjs-dist@4.10.38 dist.integrity).Trim() -ne $pdfjsIntegrity) { throw 'pdfjs-dist integrity mismatch' }
+npm install --prefix $pgDir --omit=dev --omit=optional --no-audit --no-fund --ignore-scripts --no-package-lock pg@8.13.1 pdfjs-dist@4.10.38 | Out-Null
+$pdfjs = Join-Path $pgDir 'node_modules\pdfjs-dist'
+if ($LASTEXITCODE -ne 0 -or (Get-Content (Join-Path $pdfjs 'package.json') -Raw | ConvertFrom-Json).version -ne '4.10.38' -or -not (Test-Path (Join-Path $pdfjs 'LICENSE')) -or
+  -not (Test-Path (Join-Path $pdfjs 'cmaps\Adobe-Korea1-UCS2.bcmap')) -or -not (Test-Path (Join-Path $pdfjs 'legacy\build\pdf.mjs'))) { throw 'pdfjs-dist install failed' }
+if (Test-Path (Join-Path $pgDir 'node_modules\@napi-rs')) { throw 'optional native package present' }
 # Windows' own bsdtar: a GNU tar earlier on PATH (Git) reads "C:\..." as a remote host.
 & (Join-Path $env:SystemRoot 'System32\tar.exe') -C $pgDir -cf (Join-Path $stage 'pg.tar') node_modules
 if ($LASTEXITCODE -ne 0) { throw 'pg archive failed' }
@@ -75,7 +85,7 @@ LABEL com.judoju.product="judoju-news" com.judoju.component="ai-processor" com.j
 USER root
 ADD runtime.tar /opt/judoju/
 ADD pg.tar /opt/judoju/workers/ai-processing/
-RUN install -d -o node -g node /ai
+RUN install -d -o node -g node /ai /pdfq /pdfq/in /pdfq/out
 USER node
 CMD ["node", "--experimental-strip-types", "workers/ai-processing/runtime/service.mjs"]
 "@ | Set-Content "$stage\Dockerfile" -Encoding ascii
@@ -107,6 +117,7 @@ services:
       - $base/push:/run/config/push:ro
       - $base/intake:/run/secrets/ai-intake:ro
       - $base/market:/run/market:ro
+      - pdfq:/pdfq
     tmpfs: [/tmp]
     healthcheck:
       test: ["CMD", "node", "-e", "const t=Number(require('node:fs').readFileSync('/ai/heartbeat','utf8')); if(!t||Date.now()-t>180000)process.exit(1)"]
@@ -114,7 +125,29 @@ services:
       timeout: 5s
       retries: 4
     stop_grace_period: 30s
+  # Broker report PDFs are parsed here only: no network, read-only, its own memory/CPU/process limits (docs/report-plan.md R1').
+  pdf-extractor:
+    image: judoju-news-ai-processor:$commit
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+    network_mode: none
+    mem_limit: 768m
+    memswap_limit: 768m
+    pids_limit: 64
+    cpus: 1
+    environment:
+      JUDOJU_PDF_QUEUE: /pdfq
+    command: ["node", "workers/ai-processing/runtime/pdf-extractor.mjs"]
+    volumes:
+      - pdfq:/pdfq
+    tmpfs: [/tmp]
 volumes:
+  pdfq:
+    labels:
+      com.judoju.product: judoju-news
   ai:
     labels:
       com.judoju.product: judoju-news
@@ -163,6 +196,8 @@ sudo -n docker build -q -t "$T" . >/dev/null
 sudo -n docker run --rm --network none --read-only --entrypoint node "$T" --experimental-strip-types --input-type=module -e "await import('/opt/judoju/workers/ai-processing/runtime/service.mjs'); await import('/opt/judoju/workers/ai-processing/runtime/cli.mjs'); console.log('IMPORT_OK')"
 # The bundled intake client resolves from the runtime directory exactly as the service imports it.
 sudo -n docker run --rm --network none --read-only --entrypoint node "$T" --input-type=module -e "const { createRequire } = await import('node:module'); const pg = createRequire('/opt/judoju/workers/ai-processing/runtime/intake-client.mjs')('pg'); if (typeof pg.Client !== 'function') process.exit(1); console.log('PG_OK')"
+# pdf.js loads offline in the image and reads a small PDF (no network); the Korean CMap file is present.
+sudo -n docker run --rm --network none --read-only --entrypoint node "$T" --input-type=module -e "const { extractPdfText } = await import('/opt/judoju/workers/ai-processing/runtime/pdf-extractor.mjs'); const pdfjs = await import('/opt/judoju/workers/ai-processing/node_modules/pdfjs-dist/legacy/build/pdf.mjs'); const fs = await import('node:fs'); if (!fs.existsSync('/opt/judoju/workers/ai-processing/node_modules/pdfjs-dist/cmaps/Adobe-Korea1-UCS2.bcmap')) process.exit(1); const pdf = Buffer.from('JVBERi0xLjQKMSAwIG9iago8PC9UeXBlL0NhdGFsb2cvUGFnZXMgMiAwIFI+PgplbmRvYmoKMiAwIG9iago8PC9UeXBlL1BhZ2VzL0tpZHNbMyAwIFJdL0NvdW50IDE+PgplbmRvYmoKMyAwIG9iago8PC9UeXBlL1BhZ2UvUGFyZW50IDIgMCBSL01lZGlhQm94WzAgMCAyMDAgMjAwXS9Db250ZW50cyA0IDAgUi9SZXNvdXJjZXM8PC9Gb250PDwvRjEgNSAwIFI+Pj4+Pj4KZW5kb2JqCjQgMCBvYmoKPDwvTGVuZ3RoIDQ0Pj4Kc3RyZWFtCkJUIC9GMSAxMiBUZiAxMCAxMDAgVGQgKEp1ZG9qdSBQREYpIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNSAwIG9iago8PC9UeXBlL0ZvbnQvU3VidHlwZS9UeXBlMS9CYXNlRm9udC9IZWx2ZXRpY2E+PgplbmRvYmoKdHJhaWxlcgo8PC9Sb290IDEgMCBSPj4KJSVFT0YK', 'base64'); const r = await extractPdfText(new Uint8Array(pdf), pdfjs); if (!r.text.includes('Judoju PDF')) process.exit(1); console.log('PDF_OK')"
 # The image passed: install config and keys (staged 0600/0644 beside the live files, then renamed into place).
 install -m 644 "$R/config.json" "$B/config/.config.json.new" && mv -f "$B/config/.config.json.new" "$B/config/config.json"
 for k in openai opendart gnews finlight; do install -m 600 "$R/$k.key" "$B/secrets/.$k.key.new" && mv -f "$B/secrets/.$k.key.new" "$B/secrets/$k.key"; done
@@ -175,7 +210,7 @@ if [ -f "$R/serper.key" ] && [ ! -L "$R/serper.key" ] && [ -s "$R/serper.key" ];
 rm -f "$R/serper.key"; chmod 711 "$B/secrets/optional"
 rm -f "$R/config.json" "$R"/openai.key "$R"/opendart.key "$R"/gnews.key "$R"/finlight.key
 ln -sfn "$R" "$B/current"
-cd "$B/current" && sudo -n docker compose up -d --no-build --force-recreate processor
+cd "$B/current" && sudo -n docker compose up -d --no-build --force-recreate processor pdf-extractor
 for i in $(seq 1 24); do sleep 5; h=$(sudo -n docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{end}}' judoju-news-ai-processor-1 2>/dev/null || true); [ "$h" = healthy ] && { echo "HEALTHY image=$T"; exit 0; }; done
 echo NOT_HEALTHY; sudo -n docker logs --tail 20 judoju-news-ai-processor-1 2>&1 | cut -c1-300; exit 3
 '@

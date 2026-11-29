@@ -30,6 +30,11 @@ export function writingBrief({ facts, triage, documents, catalog, existingIssues
     impacts: triage.impacts.map(({ sectorId, companyIds, direction, conditionalDirection, category, path, conditions, factIds }) =>
       ({ sectorId, companyIds, direction, conditionalDirection, category, path, conditions, factIds })),
     catalog, existingIssues,
+    ...(documents.some(doc => doc.sources.some(source => source.kind === 'REPORT')) ? { reportRules: [
+      '증권사 리포트에서는 투자의견·목표주가·실적 추정·핵심 근거만 사실로 쓰고, 나머지는 공시·보도자료·뉴스·시세 흐름과 엮은 독자적 분석으로 쓴다.',
+      '증권사 의견은 "OO증권은 OO일 보고서에서 …" 처럼 작성일 당시 증권사 의견으로 쓰고 사실과 구분한다. 직접 인용은 하지 않는다.',
+      '서비스가 직접 매수·매도·비중 조절을 권하지 않는다. 리포트나 목표주가 변경이 주가를 움직였다는 인과 서술을 하지 않는다.',
+    ] } : {}),
   };
 }
 
@@ -41,8 +46,37 @@ const assertive = [
   // "수령자가 매도해야 매물로 이어진다" is a condition (only if they sell), not advice; "매도해야 한다" is advice.
   /목표\s*주가|목표가(?:를|는|로|\s*\d)/, /(?:급등|폭등|급락|폭락|상한가|하한가)(?:할|한다|하게\s*된다)/, /(?:오를|내릴|상승할|하락할)\s*것이다/,
 ];
+// Drafts over a broker report (docs/report-plan.md R9''): per sentence, after NFKC and space removal —
+// (1) a report-side word, a price-move word and a causal word together, in any order, never;
+// (2) advice wording only inside a sentence that names a broker and its report;
+// (3) a rating or target price only with a broker and its report (or date) named in the same sentence.
+const REPORT_SIDE = /(보고서|리포트|목표주가|투자의견)/, MOVE = /(급등|급락|상승|하락|올랐|내렸|강세|약세|주가)/;
+const CAUSE = /(때문|영향|여파|힘입|덕분|이끌|견인|끌어올|밀어올|촉발|불러)/, AFTER = /(보고서|리포트|목표주가|투자의견)[^.]{0,40}(후|뒤)/;
+const ADVICE = /(매수(해야|하라|하자|할때|할만|기회|추천|권고)|매도(해야|하라|권고)|비중(확대|축소)|사야|팔아야|담아야)/;
+const BROKER = /(증권|투자증권|리서치)[^.]{0,20}(은|는|이|가)/, REPORT = /(보고서|리포트)/, RATING = /(목표주가|투자의견)/;
+// Sentences of a part minus those that attribute a rating or target price to a named broker and its report.
+export function withoutAttributedRatings(part) {
+  return String(part).normalize('NFKC').split(/(?<=[.!?])\s+|\n/).filter(raw => { const s = raw.replace(/\s+/g, ''); return !(RATING.test(s) && BROKER.test(s) && REPORT.test(s)); });
+}
+export function assertReportWording(parts) {
+  for (const part of parts) for (const raw of String(part).normalize('NFKC').split(/(?<=[.!?])\s+|\n/)) {
+    const s = raw.replace(/\s+/g, ''); if (!s) continue;
+    if (REPORT_SIDE.test(s) && MOVE.test(s) && (CAUSE.test(s) || AFTER.test(s))) assert.fail('REPORT_WORDING');
+    if (ADVICE.test(s) && !(BROKER.test(s) && REPORT.test(s))) assert.fail('REPORT_WORDING');
+    if (RATING.test(s) && !(BROKER.test(s) && (REPORT.test(s) || /\d{1,2}일/.test(s)))) assert.fail('REPORT_WORDING');
+  }
+}
 export function assertHedged(parts) {
   for (const part of parts) assert(!assertive.some(pattern => pattern.test(part)), 'ASSERTIVE_INVESTMENT_WORDING');
+}
+// Over a broker report: a sentence that attributes a rating or target price to a named broker and its report is exempt
+// only from the target-price pattern; all other assertive patterns still apply to it.
+const TARGET_PRICE = assertive.find(pattern => pattern.source.includes('목표'));
+export function assertHedgedReport(parts) {
+  for (const part of parts) for (const raw of String(part).normalize('NFKC').split(/(?<=[.!?])\s+|\n/)) {
+    const s = raw.replace(/\s+/g, ''), attributed = RATING.test(s) && BROKER.test(s) && REPORT.test(s);
+    assert(!assertive.some(pattern => (!attributed || pattern !== TARGET_PRICE) && pattern.test(raw)), 'ASSERTIVE_INVESTMENT_WORDING');
+  }
 }
 
 // Key issues and analysis must name the reporter of every REPORTED fact they cite. Anywhere else (title,
