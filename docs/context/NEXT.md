@@ -2,6 +2,11 @@
 
 세션이 끝날 때 갱신한다. 위에서부터 순서대로 진행하고, 사용자 입력이 필요한 항목은 따로 모은다.
 
+## SEC EDGAR (2026-11-30, `aeaefa4`)
+
+- **사용자:** Lightsail 인스턴스가 응답 없음(22·80·443·핑). AWS 콘솔에서 재시작(필요하면 메모리 확인). 재시작 후 `& ./scripts/ops/ai-processor.ps1 deploy -Execute` → `status`에서 `sources.sec`(enabled 326, contact true) 확인, 몇 시간 뒤 `today.links`·`AI_SEC_FILER` 로그 확인.
+- CLOUD18은 이미 적용됨(처리기 배포 전이라 SEC 출처 문서는 아직 나가지 않음).
+
 ## 매칭·급변 검색·전체 검수 이후 (2026-11-29, 처리기·수집기 `21dda87`)
 
 - 월 11-30 08:10부터 확인: `AI_MOVERS`(설명 안 된 급변 종목 수·Finlight 결과), GNews `mover` 슬롯, `issue_matches`에 텔레그램 출처 뉴스 연결, 08:10~09:00 KIS coverage(0.5 기준 통과 여부), `BROKER_SITE_NOT_ACCESSED`·`CRAWL_DELAY_LONG` 발생 수.
