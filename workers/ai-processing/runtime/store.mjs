@@ -5,7 +5,7 @@ import { digest, canonical, day, urlKey, sourceGrant } from './contracts.mjs';
 import { ensureDeliveries, enqueueSubmit, enqueueWithdraw, releaseReportHolds, releaseOverseasHolds } from './delivery.mjs';
 import { ensureReportTables } from './reports.mjs';
 import { marketBasisAt } from './market-basis.mjs';
-import { sectorLinked } from './sector-links.mjs';
+import { sectorLinked, policyLinked } from './sector-links.mjs';
 
 const decode = row => row ? { ...row, payload: JSON.parse(row.payload) } : null;
 // Retention (2026-11-26 user decision): an original's title/body is deleted as soon as its analysis is written
@@ -442,10 +442,10 @@ export class BacklogStore {
     // fact, or the fact's own issuer is linked to that impact's sector. A fact used only outside impacts, or only in impacts
     // with no path, stays unverified and holds the draft (the cloud trusts this flag for every claim).
     const onPath = fact => (draft.impacts ?? []).some(item => (item.factIds ?? []).includes(fact.id)
-      && ((item.factIds ?? []).some(id => anchors.has(id)) || issuersOf(fact).some(issuer => sectorLinked(issuer, item.sectorId))));
+      && ((item.factIds ?? []).some(id => anchors.has(id)) || issuersOf(fact).some(issuer => sectorLinked(issuer, item.sectorId) || policyLinked(issuer, fact.statement, item.sectorId))));
     // And every impact must have a path of its own (an anchor fact, or a cited fact from an issuer linked to its sector):
     // otherwise an overseas fact on one linked impact would also vouch for an unlinked one.
-    const impactPath = item => (item.factIds ?? []).some(id => anchors.has(id) || issuersOf(byId.get(id)).some(issuer => sectorLinked(issuer, item.sectorId)));
+    const impactPath = item => (item.factIds ?? []).some(id => anchors.has(id) || issuersOf(byId.get(id)).some(issuer => sectorLinked(issuer, item.sectorId) || policyLinked(issuer, byId.get(id)?.statement, item.sectorId)));
     const allPaths = (draft.impacts ?? []).length > 0 && draft.impacts.every(impactPath);
     const foreignIssuers = [...new Set((draft.source_refs ?? []).flatMap(ref => docSources(ref.docId).map(row => row.issuer)).filter(Boolean))].sort();
     const snapshot = { format: 'AI_DRAFT_EXPORT_V1', issueId, version, storyKey, angleKey: draft.angleKey, draft, catalogRef, verifiedAt: now,

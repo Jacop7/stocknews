@@ -41,8 +41,8 @@ const DOMESTIC_HOSTS = new Set([...REAL_HOSTS.hosts, ...(REAL_HOSTS.reportHosts 
 // a draft citing one is held like any unknown host.
 // CLOUD16 applied and verified on the dev project 2026-11-29 (version 20261129000111, 508 allowed / 500 official).
 export const OVERSEAS_SOURCES_IN_CLOUD = true;
-const OVERSEAS_ALL = new Map(JSON.parse(readFileSync(new URL('../../../data/overseas-issuers.json', import.meta.url), 'utf8'))
-  .issuers.flatMap(issuer => issuer.hosts.map(h => [h.host, issuer.country])));
+const OVERSEAS_ALL = new Map([...JSON.parse(readFileSync(new URL('../../../data/us-gov-sources.json', import.meta.url), 'utf8')).issuers.flatMap(issuer => issuer.hosts.map(h => [h.host, issuer.country])), ...JSON.parse(readFileSync(new URL('../../../data/overseas-issuers.json', import.meta.url), 'utf8'))
+  .issuers.flatMap(issuer => issuer.hosts.map(h => [h.host, issuer.country]))]);
 // Limits of the intake check (migration 57); a draft beyond them is held, never trimmed.
 const LIMITS = { key_issues: 12, risks: 20, company_refs: 30, impacts: 30, schedule: 20, evidence: 10, conditions: 10, checks: 10, companies: 20 };
 

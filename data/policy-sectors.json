@@ -1,0 +1,275 @@
+{
+ "format": "POLICY_SECTORS_V1",
+ "plan": "docs/us-government-sources-plan.md §4",
+ "decision": "2026-11-29 사용자: 미국 정부 발표의 한국 경로는 정책→섹터 연결표로 인정",
+ "rule": "Hangul terms: contained in the statement with spaces removed. Latin terms: whole words, case folded, spaces or hyphens between words, optional plural s (e.g. NASDAQ never matches NASA, airport fee never matches port fee). Terms are specific (no bare tariff).",
+ "policies": [
+  {
+   "id": "semiconductor-export-controls",
+   "terms": [
+    "반도체수출통제",
+    "반도체수출규제",
+    "첨단반도체수출",
+    "AI칩수출",
+    "인공지능칩수출",
+    "엔티티리스트",
+    "거래제한명단",
+    "거래제한목록",
+    "외국직접제품규칙",
+    "semiconductor export control",
+    "entity list",
+    "foreign direct product rule",
+    "advanced computing chip"
+   ],
+   "sectors": [
+    "반도체 전공정",
+    "메모리 양산",
+    "파운드리",
+    "반도체 팹리스",
+    "반도체 디자인하우스",
+    "반도체 IP",
+    "반도체 OSAT",
+    "반도체 후공정/패키징",
+    "반도체 노광공정(EUV)",
+    "반도체 기판"
+   ]
+  },
+  {
+   "id": "semiconductor-tariffs-subsidies",
+   "terms": [
+    "반도체관세",
+    "반도체법",
+    "반도체보조금",
+    "칩스법",
+    "CHIPS법",
+    "CHIPS Act",
+    "semiconductor tariff",
+    "section 232 semiconductor"
+   ],
+   "sectors": [
+    "반도체 전공정",
+    "메모리 양산",
+    "파운드리",
+    "반도체 팹리스",
+    "반도체 OSAT",
+    "반도체 후공정/패키징",
+    "반도체 기판",
+    "반도체 유리기판"
+   ]
+  },
+  {
+   "id": "steel-aluminum-tariffs",
+   "terms": [
+    "철강관세",
+    "알루미늄관세",
+    "철강·알루미늄관세",
+    "철강수입규제",
+    "steel tariff",
+    "aluminum tariff",
+    "section 232 steel"
+   ],
+   "sectors": [
+    "철강"
+   ]
+  },
+  {
+   "id": "auto-tariffs",
+   "terms": [
+    "자동차관세",
+    "자동차부품관세",
+    "auto tariff",
+    "automobile tariff",
+    "auto parts tariff"
+   ],
+   "sectors": [
+    "전기차",
+    "타이어",
+    "자율주행 sdv"
+   ]
+  },
+  {
+   "id": "ev-battery-clean-energy-credits",
+   "terms": [
+    "인플레이션감축법",
+    "전기차세액공제",
+    "청정차량세액공제",
+    "첨단제조생산세액공제",
+    "45X",
+    "Inflation Reduction Act",
+    "clean vehicle credit",
+    "advanced manufacturing production credit"
+   ],
+   "sectors": [
+    "전기차 배터리",
+    "ESS 배터리",
+    "전기차",
+    "태양광",
+    "해상풍력",
+    "폐배터리",
+    "실리콘 음극재"
+   ]
+  },
+  {
+   "id": "critical-minerals",
+   "terms": [
+    "핵심광물",
+    "희토류",
+    "흑연",
+    "리튬수출",
+    "critical mineral",
+    "rare earth",
+    "graphite"
+   ],
+   "sectors": [
+    "전기차 배터리",
+    "실리콘 음극재",
+    "폐배터리",
+    "ESS 배터리"
+   ]
+  },
+  {
+   "id": "nuclear-power",
+   "terms": [
+    "원자력발전",
+    "원전",
+    "소형모듈원자로",
+    "SMR",
+    "원자력규제",
+    "nuclear reactor",
+    "small modular reactor",
+    "nuclear power"
+   ],
+   "sectors": [
+    "원자력 SMR",
+    "전력"
+   ]
+  },
+  {
+   "id": "grid-data-center-power",
+   "terms": [
+    "전력망",
+    "송전망",
+    "데이터센터전력",
+    "전력수급",
+    "transmission grid",
+    "power grid",
+    "data center power"
+   ],
+   "sectors": [
+    "전력",
+    "ESS 배터리",
+    "SOFC",
+    "액침냉각"
+   ]
+  },
+  {
+   "id": "lng-shipbuilding-shipping",
+   "terms": [
+    "LNG수출",
+    "액화천연가스수출",
+    "조선협력",
+    "함정건조",
+    "선박건조",
+    "항만수수료",
+    "중국선박수수료",
+    "LNG export",
+    "shipbuilding",
+    "port fee"
+   ],
+   "sectors": [
+    "조선",
+    "해운"
+   ]
+  },
+  {
+   "id": "defense",
+   "terms": [
+    "국방예산",
+    "국방수권법",
+    "무기수출",
+    "방산수출",
+    "NDAA",
+    "defense budget",
+    "arms sale"
+   ],
+   "sectors": [
+    "방산",
+    "조선",
+    "우주 · 위성"
+   ]
+  },
+  {
+   "id": "space",
+   "terms": [
+    "NASA",
+    "우주발사",
+    "위성발사",
+    "우주정책",
+    "Space Force",
+    "satellite launch"
+   ],
+   "sectors": [
+    "우주 · 위성"
+   ]
+  },
+  {
+   "id": "monetary-policy",
+   "terms": [
+    "기준금리",
+    "연방기금금리",
+    "금리인상",
+    "금리인하",
+    "통화정책",
+    "FOMC",
+    "federal funds rate",
+    "monetary policy"
+   ],
+   "sectors": [
+    "은행",
+    "증권",
+    "보험"
+   ]
+  },
+  {
+   "id": "bank-regulation",
+   "terms": [
+    "은행자본규제",
+    "자본규제",
+    "스트레스테스트",
+    "은행감독",
+    "capital requirement",
+    "stress test",
+    "bank regulation"
+   ],
+   "sectors": [
+    "은행",
+    "증권"
+   ]
+  },
+  {
+   "id": "drug-pricing-tariffs",
+   "terms": [
+    "의약품관세",
+    "약가인하",
+    "최혜국약가",
+    "의약품가격",
+    "pharmaceutical tariff",
+    "drug pricing"
+   ],
+   "sectors": [
+    "바이오"
+   ]
+  },
+  {
+   "id": "medical-devices",
+   "terms": [
+    "의료기기관세",
+    "의료기기규제",
+    "medical device tariff"
+   ],
+   "sectors": [
+    "의료기기"
+   ]
+  }
+ ]
+}

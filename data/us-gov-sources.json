@@ -1,0 +1,24 @@
+{
+ "format": "US_GOV_SOURCES_V1",
+ "plan": "docs/us-government-sources-plan.md",
+ "decision": "2026-11-29 사용자 \"3번 이야기 한대로 해주고 1번 표 반영되게 개발해줘\" (미국 정부 발표 + 정책→섹터 연결표)",
+ "copyright": "17 U.S.C. §105: works of the U.S. federal government are not subject to copyright protection",
+ "agent": "JudojuNews-OriginalReview/1.0",
+ "issuers": [
+  { "issuerId": "us-gov-federal-reserve", "name": "Federal Reserve", "country": "US", "kind": "GOVERNMENT", "domain": "federalreserve.gov",
+    "hosts": [{ "host": "www.federalreserve.gov", "feeds": ["/feeds/press_all.xml"], "verifiedAt": "2026-11-29", "check": "robots 404 (no rules); feed 200, newest 2026-11-25; article div#article parsed" }] },
+  { "issuerId": "us-gov-ustr", "name": "USTR", "country": "US", "kind": "GOVERNMENT", "domain": "ustr.gov",
+    "hosts": [{ "host": "ustr.gov", "feeds": ["/rss.xml"], "verifiedAt": "2026-11-29", "check": "robots allow; feed 200, newest 2026-11-25; article parsed" }] },
+  { "issuerId": "us-gov-white-house", "name": "The White House", "country": "US", "kind": "GOVERNMENT", "domain": "whitehouse.gov",
+    "hosts": [{ "host": "www.whitehouse.gov", "feeds": ["/presidential-actions/feed/"], "verifiedAt": "2026-11-29", "check": "robots allow; feed 200, newest 2026-11-25; article .entry-content parsed" }] },
+  { "issuerId": "us-gov-energy", "name": "Department of Energy", "country": "US", "kind": "GOVERNMENT", "domain": "energy.gov",
+    "hosts": [{ "host": "www.energy.gov", "feeds": ["/rss/energygov/2193718"], "verifiedAt": "2026-11-29", "check": "robots allow; energy news feed 200, newest 2026-11-20; article parsed" }] }
+ ],
+ "excluded": [
+  { "agency": "Department of Commerce", "host": "www.commerce.gov", "reason": "BOT_CHALLENGE (Cloudflare) on feeds; never bypassed" },
+  { "agency": "Bureau of Industry and Security", "host": "www.bis.gov", "reason": "NO_FEED (press releases by e-mail subscription only)" },
+  { "agency": "Department of the Treasury", "host": "home.treasury.gov", "reason": "NO_PRESS_FEED (general feed last item 2026-07-22; press releases by e-mail subscription)" },
+  { "agency": "Federal Register (BIS, USTR, OFAC documents)", "host": "www.federalregister.gov", "reason": "PAGES_REDIRECT_TO_UNBLOCK (document pages send this agent to unblock.federalregister.gov; the official API is a separate decision)" },
+  { "agency": "SEC", "host": "www.sec.gov", "reason": "REQUIRES_CONTACT_USER_AGENT (not sent without the owner's decision)" }
+ ]
+}

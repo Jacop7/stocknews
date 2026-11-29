@@ -33,9 +33,11 @@ function parseOriginalBody(html, fetchedUrl) {
         /^(?:paywall|subscription-wall|login-required)$/i.test(attr(node, 'id'))) restricted = true;
     if (node.tagName === 'meta') meta.set(attr(node, 'property') || attr(node, 'name'), attr(node, 'content'));
     if (node.tagName === 'h1') headings.push(clean(words(node)));
+    // US government pages (docs/us-government-sources-plan.md): the Federal Reserve uses div#article, WordPress sites such
+    // as whitehouse.gov use .entry-content.
     if (node.tagName === 'article' || attr(node, 'itemprop') === 'articleBody' ||
-        /^(?:articleBody|article-view-content-div|newsct_article)$/.test(attr(node, 'id')) ||
-        classes(node).some(item => /^(?:article-body|article_body|article-content|news_body)$/.test(item))) bodies.push(clean(words(node)));
+        /^(?:articleBody|article-view-content-div|newsct_article|article)$/.test(attr(node, 'id')) ||
+        classes(node).some(item => /^(?:article-body|article_body|article-content|news_body|entry-content)$/.test(item))) bodies.push(clean(words(node)));
     if (node.tagName === 'script' && attr(node, 'type') === 'application/ld+json') {
       try {
         const raw = JSON.parse((node.childNodes ?? []).map(item => item.value ?? '').join(''));
