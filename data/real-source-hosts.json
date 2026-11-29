@@ -371,5 +371,16 @@
   "yuhan.co.kr",
   "yuilrobotics.com",
   "yujinrobot.com"
- ]
+ ],
+ "reportHosts": [
+  "bbn.kiwoom.com",
+  "download.nhqv.com",
+  "home.imeritz.com",
+  "money2.daishin.com",
+  "msg.ls-sec.co.kr",
+  "www.hanwhawm.com",
+  "www.iprovest.com",
+  "www.kiwoom.com"
+ ],
+ "reportDecision": "docs/context/DECISIONS.md 2026-11-29 텔레그램 증권사 리포트 (클라우드 전달 승인 \"진행해줘\")"
 }

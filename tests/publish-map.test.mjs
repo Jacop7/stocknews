@@ -118,3 +118,25 @@ test('a fractional-hour day start is found exactly', () => {
   const abidjan = toIntakePayload(base({ draft: { schedule: [{ title: '아비장', eventAt: '1912-01-01', timezone: 'Africa/Abidjan', factIds: ['f-1'] }] } })).payload;
   assert.equal(abidjan.draft.schedule[0].period_start, '1912-01-01T00:16:08.000Z');
 });
+
+test('a broker report host is an accepted Korean source, always REPORTED (never official)', () => {
+  const url = 'https://download.nhqv.com/r/2.pdf', b = base();
+  b.facts[1] = { ...b.facts[1], sources: [{ url, role: 'REPORTED' }], sourceUrls: [url] };
+  b.draft.source_refs = [{ docId: 'r', url, name: 'NH투자증권', role: 'PRIMARY', publishedAt: '2026-11-26' }, b.draft.source_refs[1]];
+  const out = toIntakePayload(b);
+  assert.ok(!out.hold, JSON.stringify(out));
+  assert.equal(out.payload.draft.sources.find(source => source.url === url)?.role, 'REPORTED');
+  b.draft.source_refs[0] = { ...b.draft.source_refs[0], url: 'https://download.nhqv.co.kr/r/2.pdf' };
+  b.facts[1] = { ...b.facts[1], sources: [{ url: 'https://download.nhqv.co.kr/r/2.pdf', role: 'REPORTED' }], sourceUrls: ['https://download.nhqv.co.kr/r/2.pdf'] };
+  assert.deepEqual(toIntakePayload(b), { hold: 'SOURCE_MARKET_UNKNOWN' }, 'an unlisted look-alike host still holds');
+});
+
+test('report-host migration, cloud SQL and data file match their generator', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { generate, REPORT_HOSTS } = await import('../scripts/tools/report-source-hosts.mjs');
+  const out = generate(), read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
+  assert.equal(read('supabase/migrations/20261129000065_report_source_hosts.sql'), out.local);
+  assert.equal(read('supabase/cloud/real-intake-dev/report-hosts.sql'), out.cloud);
+  assert.equal(read('data/real-source-hosts.json'), out.json);
+  assert.deepEqual(JSON.parse(out.json).reportHosts, REPORT_HOSTS);
+});

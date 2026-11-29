@@ -11,7 +11,7 @@ import { validateConfig } from '../workers/ai-processing/runtime/contracts.mjs';
 import { prose, reportTitle, reportDate, reportCompany } from '../workers/ai-processing/runtime/report-text.mjs';
 import { recordMoverDays, gateReport, ensureReportTables, kstDay } from '../workers/ai-processing/runtime/reports.mjs';
 import { assertReportWording } from '../workers/ai-processing/runtime/writer.mjs';
-import { enqueueSubmit, deliver, REPORT_DELIVERY_APPROVED } from '../workers/ai-processing/runtime/delivery.mjs';
+import { enqueueSubmit, deliver, releaseReportHolds, REPORT_DELIVERY_APPROVED } from '../workers/ai-processing/runtime/delivery.mjs';
 import { createPdfQueue } from '../workers/ai-processing/runtime/pdf-queue.mjs';
 import { config } from './backlog-fixtures.mjs';
 
@@ -201,4 +201,25 @@ test('report attribution travels with the source; attributed target prices pass 
   const r = setup(t); await r.processor.step();
   const src = r.store.documents([JSON.parse(r.store.db.prepare('SELECT payload FROM jobs').get().payload).docId], validateConfig({ ...config(), newsAsSignalOnly: true, sources: [...validateConfig(config()).sources, { ...validateConfig(config()).sources[0], host: 'download.nhqv.com', id: 'nh', kind: 'REPORT', name: 'NH투자증권 리서치', status: 'ENABLED', provenanceVerified: true }] }), NOW)[0]?.sources[0];
   assert.equal(src?.report?.issuer, 'NH투자증권 리서치'); assert.ok(['VISIBLE_REPORT_DATE', 'PDF_METADATA', 'TELEGRAM_FIRST_SEEN'].includes(src?.report?.dateBasis));
+});
+
+test('after approval, held report drafts that are still the ready latest version are queued again, once', async t => {
+  const { base } = await import('./fixtures/ai-snapshot.mjs');
+  const store = new BacklogStore(':memory:'); t.after(() => store.close());
+  const db = store.db, snap = (issueId, version) => ({ ...base(), issueId, version, hasReport: true });
+  const put = (issue, version) => db.prepare("INSERT INTO draft_exports(issue_id,version,state,payload,created_at,expires_at) VALUES (?,?,'READY',?,?,?)")
+    .run(issue, version, JSON.stringify(snap(issue, version)), NOW, NOW + day);
+  const ids = ['aaaaaaaa-1111-4111-8111-000000000001', 'aaaaaaaa-1111-4111-8111-000000000002', 'aaaaaaaa-1111-4111-8111-000000000003', 'aaaaaaaa-1111-4111-8111-000000000004'];
+  for (const id of ids) { put(id, 1); enqueueSubmit(db, snap(id, 1), NOW, NOW + day, false); }
+  // The second form: a SUBMIT the sender refused ({reason}).
+  db.prepare("UPDATE deliveries SET result='{\"reason\":\"REPORT_DELIVERY_NOT_APPROVED\"}' WHERE ai_issue_id=?").run(ids[1]);
+  put(ids[2], 2); db.prepare("UPDATE draft_exports SET state='REVOKED' WHERE issue_id=?").run(ids[3]);
+  assert.equal(releaseReportHolds(db, NOW, false), 0, 'nothing happens before approval');
+  assert.equal(releaseReportHolds(db, NOW + 1, true), 2, 'held and sender-refused; not a superseded or revoked one');
+  for (const id of ids.slice(0, 2)) {
+    const row = db.prepare('SELECT state,request FROM deliveries WHERE ai_issue_id=?').get(id);
+    assert.equal(row.state, 'PENDING'); assert.ok(JSON.parse(row.request).payload.draft.sources.length > 0);
+  }
+  assert.equal(releaseReportHolds(db, NOW + 2, true), 0, 'runs once');
+  assert.equal(db.prepare("SELECT count(*) n FROM deliveries WHERE state='FAILED'").get().n, 2);
 });

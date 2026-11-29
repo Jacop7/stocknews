@@ -40,12 +40,33 @@ export function ensureDeliveries(db, now = Date.now()) {
   return { backfilled };
 }
 
+// Once report delivery is approved: a held report draft whose snapshot is still the issue's ready, unexpired latest version
+// is queued again (its FAILED hold row is replaced by the mapper's outcome). Both refusal forms count: held at enqueue
+// ({hold}) and refused by the sender ({reason}). Runs once; the marker commits with it.
+export function releaseReportHolds(db, now, approved = REPORT_DELIVERY_APPROVED) {
+  if (!approved) return 0;
+  let released = 0;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    if (db.prepare("SELECT 1 FROM delivery_meta WHERE key='report_release_done'").get()) { db.exec('COMMIT'); return 0; }
+    for (const row of db.prepare(`SELECT d.effect_key,e.payload,e.expires_at FROM deliveries d JOIN draft_exports e ON e.issue_id=d.ai_issue_id AND e.version=d.ai_version
+        WHERE d.target=? AND d.operation='SUBMIT' AND d.state='FAILED' AND coalesce(json_extract(d.result,'$.hold'),json_extract(d.result,'$.reason'))='REPORT_DELIVERY_NOT_APPROVED'
+          AND e.state='READY' AND e.expires_at>? AND NOT EXISTS (SELECT 1 FROM draft_exports n WHERE n.issue_id=e.issue_id AND n.version>e.version)`).all(TARGET, now)) {
+      db.prepare('DELETE FROM deliveries WHERE target=? AND effect_key=?').run(TARGET, row.effect_key);
+      released += enqueueSubmit(db, JSON.parse(row.payload), now, row.expires_at, true) ? 1 : 0;
+    }
+    db.prepare("INSERT INTO delivery_meta(key,value) VALUES ('report_release_done',?)").run(now);
+    db.exec('COMMIT');
+  } catch (error) { if (db.isTransaction) db.exec('ROLLBACK'); throw error; }
+  return released;
+}
+
 // SUBMIT for one ready snapshot (called inside the snapshot's transaction). A snapshot the mapper holds is recorded
 // as FAILED with its reason and no content. Older never-sent SUBMITs of the same AI issue are superseded.
-export function enqueueSubmit(db, snapshot, now, snapshotExpiresAt = now + 30 * day) {
+export function enqueueSubmit(db, snapshot, now, snapshotExpiresAt = now + 30 * day, approved = REPORT_DELIVERY_APPROVED) {
   // A mapping error never breaks the snapshot transaction: it is recorded like a hold.
   let mapped;
-  try { mapped = snapshot?.hasReport === true && !REPORT_DELIVERY_APPROVED ? { hold: 'REPORT_DELIVERY_NOT_APPROVED' } : toIntakePayload(snapshot); } catch { mapped = { hold: 'MAPPING_FAILED' }; }
+  try { mapped = snapshot?.hasReport === true && !approved ? { hold: 'REPORT_DELIVERY_NOT_APPROVED' } : toIntakePayload(snapshot); } catch { mapped = { hold: 'MAPPING_FAILED' }; }
   const issue = snapshot.issueId, version = snapshot.version;
   const key = `ai:${issue}:${version}`;
   if (mapped.hold) {

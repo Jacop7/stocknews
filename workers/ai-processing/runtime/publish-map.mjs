@@ -31,9 +31,11 @@ function localDayStart(date, timeZone) {
 }
 // Real-data source hosts the database accepts (data/real-source-hosts.json, shared with migration 63 / CLOUD14): DART,
 // KIND and every enabled company website, all official Korean primary sources. They decide the market (KR) and the
-// source role (PRIMARY), exactly as the database classifies them; any other host holds the draft.
-const DOMESTIC_HOSTS = new Set(JSON.parse(readFileSync(new URL('../../../data/real-source-hosts.json', import.meta.url), 'utf8')).hosts);
-const OFFICIAL_HOSTS = DOMESTIC_HOSTS;
+// source role (PRIMARY), exactly as the database classifies them. Broker report hosts (reportHosts, migration 65 /
+// CLOUD15) are accepted Korean sources too but never official: their sources are REPORTED. Any other host holds the draft.
+const REAL_HOSTS = JSON.parse(readFileSync(new URL('../../../data/real-source-hosts.json', import.meta.url), 'utf8'));
+const OFFICIAL_HOSTS = new Set(REAL_HOSTS.hosts);
+const DOMESTIC_HOSTS = new Set([...REAL_HOSTS.hosts, ...(REAL_HOSTS.reportHosts ?? [])]);
 // Limits of the intake check (migration 57); a draft beyond them is held, never trimmed.
 const LIMITS = { key_issues: 12, risks: 20, company_refs: 30, impacts: 30, schedule: 20, evidence: 10, conditions: 10, checks: 10, companies: 20 };
 

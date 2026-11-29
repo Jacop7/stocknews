@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { digest, canonical, day, urlKey, sourceGrant } from './contracts.mjs';
-import { ensureDeliveries, enqueueSubmit, enqueueWithdraw } from './delivery.mjs';
+import { ensureDeliveries, enqueueSubmit, enqueueWithdraw, releaseReportHolds } from './delivery.mjs';
 import { ensureReportTables } from './reports.mjs';
 
 const decode = row => row ? { ...row, payload: JSON.parse(row.payload) } : null;
@@ -88,6 +88,8 @@ export class BacklogStore {
     }
     // Publish stage 2A: the cloud delivery queue (created and back-filled from existing snapshots on first open).
     ensureDeliveries(this.db);
+    // Report drafts held before the owner approved their delivery are queued once after approval.
+    releaseReportHolds(this.db, Date.now());
   }
   close() { this.db.close(); }
   transaction(callback) {
