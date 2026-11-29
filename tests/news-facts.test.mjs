@@ -293,3 +293,18 @@ test('the API author is named in the source', async t => {
   const exp = JSON.parse(h.store.db.prepare('SELECT payload FROM draft_exports').get().payload);
   assert.equal(exp.draft.source_refs.find(s => s.url === NEWS_URL).name, '연합뉴스 홍길동 기자');
 });
+
+test('lede length without the dateline; confirmation dates are Korean calendar days', async () => {
+  const { lede } = await import('../workers/ai-processing/runtime/news-facts.mjs');
+  assert.equal(lede('(마드리드=연합뉴스) 김지연 특파원 = 29일 치러진 총선에서 우파 진영이 승리했다.'), '29일 치러진 총선에서 우파 진영이 승리했다.');
+  assert.equal(lede('업계에 따르면 = 그대로'), '업계에 따르면 = 그대로');
+  const store = new BacklogStore(':memory:');
+  try {
+    const entry = summary => ({ sourceId: 'finlight:kr', url: 'https://www.yna.co.kr/view/' + summary.length, title: '제목', summary, lastSeen: stamp });
+    assert.equal(saveSnapshot(store.db, entry('(서울=연합뉴스) 홍길동 기자 = 짧은 문장이다.'), stamp, plan), false, 'under 40 characters without the dateline');
+    assert.equal(saveSnapshot(store.db, entry('(서울=연합뉴스) 홍길동 기자 = 오리온전자는 국내 협력사 두 곳과 내년 상반기 장비 납품 물량을 조율하고 있다.'), stamp, plan), true);
+  } finally { store.close(); }
+  const p = { outlets: new Map(), subscriptions: [{ provider: 'gnews', confirmedAt: '2026-11-30', validThrough: '2027-01-04' }] };
+  assert.ok(subscriptionActive(p, 'gnews', Date.parse('2026-11-29T16:00:00Z')), 'KST 2026-11-30 01:00 is on the confirmation day');
+  assert.ok(!subscriptionActive(p, 'gnews', Date.parse('2026-11-29T14:00:00Z')), 'KST 2026-11-29 23:00 is before it');
+});

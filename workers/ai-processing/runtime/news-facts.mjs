@@ -9,7 +9,7 @@ import { digest, urlKey, canonical, day } from './contracts.mjs';
 import { sharesRun } from './writer.mjs';
 
 export const NEWS_OUTLETS_SHA256 = '766ffb33b3b523a65dea95a4afe59d28a6cb98bef355895f900bc49968b4bccd';
-export const NEWS_DAYS = 7, MAX_PER_TRIAGE = 3, MAX_PER_STORY = 3, MIN_SUMMARY = 80, MAX_TEXT = 1000;
+export const NEWS_DAYS = 7, MAX_PER_TRIAGE = 3, MAX_PER_STORY = 3, MIN_SUMMARY = 40, MAX_TEXT = 1000;
 export const COPY_CHARS = 15, COPY_WORDS = 8;
 const PROVIDERS = new Set(['gnews', 'finlight']);
 
@@ -28,7 +28,7 @@ export const currentPlan = () => (cachedPlan ??= newsPlan());
 // A provider may be used while a paid subscription confirmation is on record and not past its validThrough date.
 export function subscriptionActive(plan, provider, now) {
   return plan.subscriptions.some(s => s.provider === provider && /^\d{4}-\d{2}-\d{2}$/.test(s.validThrough ?? '') && now < Date.parse(s.validThrough + 'T23:59:59+09:00') + 1000
-    && /^\d{4}-\d{2}-\d{2}$/.test(s.confirmedAt ?? '') && Date.parse(s.confirmedAt) <= now);
+    && /^\d{4}-\d{2}-\d{2}$/.test(s.confirmedAt ?? '') && Date.parse(s.confirmedAt + 'T00:00:00+09:00') <= now);
 }
 // One canonical form for storage, hashing and the copy checks: tags and entities removed, controls removed, NFKC, one
 // space, then cut at 1,000 characters.
@@ -58,6 +58,7 @@ export function countNews(db, key, n = 1, now = Date.now()) {
 
 // A licensed API item of a listed outlet: its first title and summary per URL and provider are kept for 7 days (a later
 // different text for the same URL and provider is ignored). Returns true when stored.
+export const lede = value => String(value).replace(/^\([^()]{1,40}=[^()]{1,30}\)\s*(?:[^=]{0,30}=\s*)?/, '').trim();
 export function saveSnapshot(db, entry, now, plan = currentPlan()) {
   const provider = String(entry.sourceId ?? '').split(':')[0];
   if (!PROVIDERS.has(provider) || !subscriptionActive(plan, provider, now)) return false;
@@ -65,7 +66,9 @@ export function saveSnapshot(db, entry, now, plan = currentPlan()) {
   const u = new URL(url);
   if (u.protocol !== 'https:' || u.port || !plan.outlets.has(u.hostname)) return false;
   const title = normalizeNews(entry.title), summary = normalizeNews(entry.summary);
-  if (!title || summary.length < MIN_SUMMARY) return false;
+  // Finlight summaries are the article lede (measured 2026-11-30: 65–85 characters with a dateline such as
+  // "(마드리드=연합뉴스) 김지연 특파원 ="); the length is counted without that dateline.
+  if (!title || lede(summary).length < MIN_SUMMARY) return false;
   const published = Number.isSafeInteger(entry.lastSeen) ? Math.min(entry.lastSeen, now) : now;
   const author = typeof entry.author === 'string' && entry.author.trim() ? normalizeNews(entry.author).slice(0, 80) : null;
   ensureNewsTables(db);

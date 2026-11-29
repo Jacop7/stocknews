@@ -22,8 +22,10 @@
 ## 1. 쓰는 텍스트 (페이지는 열지 않음)
 - 유료 API가 준 **제목과 요약만**: Finlight `title`+`summary`, GNews `title`+`description`. 기사 페이지는 계속 열지 않는다.
 - 정규화: HTML 태그·엔티티 제거, 제어문자 제거, NFKC, 공백 하나로, 그 뒤 1,000자에서 자름. 저장·해시·복제 검사에 같은 결과를 쓴다.
+- 요약 기준(구현 실측 2026-11-30): Finlight 요약은 기사 첫 문장(65~85자, "(지명=연합뉴스) 기자 =" 머리 포함)이라, 머리를 뺀 길이 40자 이상이면 쓴다
+  (rev 4의 80자에서 조정). 구독 확인일은 한국 날짜 0시부터 유효.
 - 제공자별 스냅샷: `news_snapshots(url, provider, title, summary, author, published_at, sha256, fetched_at, expires_at)`(URL·제공자별
-  첫 값 고정, 뒤에 온 다른 값은 새 행이 아니라 무시). 같은 URL을 두 제공자가 주면 Finlight를 쓴다. 요약 80자 미만은 쓰지 않는다.
+  첫 값 고정, 뒤에 온 다른 값은 새 행이 아니라 무시). 같은 URL을 두 제공자가 주면 Finlight를 쓴다. 요약(머리 제외) 40자 미만은 쓰지 않는다.
 - 보관 7일(신호와 같음).
 
 ## 2. 언론사 목록 (`data/news-outlets.json`, 해시 고정)
