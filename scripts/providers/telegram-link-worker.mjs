@@ -313,7 +313,11 @@ export async function runTelegramPageCycle(db, { load, watch, now = Date.now, ra
     post > prior.latest_post).sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0], 'en'));
   const taken = candidates.slice(0, 100);
   const more = candidates.length > taken.length;
-  const cursor = !more ? latestPost : candidates[taken.length][1] === taken.at(-1)[1] ? taken.at(-1)[1] - 1 : taken.at(-1)[1];
+  // When the next link belongs to the last taken post, the cursor stops before that post so the rest is read next time —
+  // unless that one post alone has more than 100 links: then the cursor moves past it (its extra links are dropped)
+  // so the channel never stalls on it (full review 2026-11-29).
+  const splitPost = more && candidates[taken.length][1] === taken.at(-1)[1];
+  const cursor = !more ? latestPost : splitPost ? (taken[0][1] === taken.at(-1)[1] ? taken.at(-1)[1] : taken.at(-1)[1] - 1) : taken.at(-1)[1];
   const urls = [...new Set(taken.map(([link]) => externalUrl(link)).filter(url => url && !excludedTelegramLink(url, exclusions)))];
   const insert = db.prepare(`INSERT INTO telegram_page_links VALUES (?,?,?,?,?) ON CONFLICT(endpoint_id,url)
     DO UPDATE SET binding=excluded.binding,last_seen=excluded.last_seen,expires_at=excluded.expires_at`);

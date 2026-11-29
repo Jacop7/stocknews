@@ -128,12 +128,15 @@ $remote = (ssh.exe @ssh $server "[ `$(id -u ubuntu):`$(id -g ubuntu) = 1000:1000
 if ($remote -notmatch "^$([regex]::Escape($base))/release-$commit\.[A-Za-z0-9]{8}$") { throw "Unexpected remote dir: $remote" }
 scp.exe @ssh "$stage\runtime.tar" "$stage\pg.tar" "$stage\Dockerfile" "$stage\compose.yaml" "${server}:$remote/"
 if ($LASTEXITCODE -ne 0) { throw 'Upload failed' }
-# Config and key go to fixed private paths (mode 600); the key is copied as a file and never printed.
-scp.exe @ssh $config "${server}:$base/config/config.json"; if ($LASTEXITCODE -ne 0) { throw 'Config upload failed' }
-scp.exe @ssh $key "${server}:$base/secrets/openai.key"; if ($LASTEXITCODE -ne 0) { throw 'Key upload failed' }
-scp.exe @ssh $dartKey "${server}:$base/secrets/opendart.key"; if ($LASTEXITCODE -ne 0) { throw 'DART key upload failed' }
-scp.exe @ssh $gnewsKey "${server}:$base/secrets/gnews.key"; if ($LASTEXITCODE -ne 0) { throw 'GNews key upload failed' }
-scp.exe @ssh $finlightKey "${server}:$base/secrets/finlight.key"; if ($LASTEXITCODE -ne 0) { throw 'Finlight key upload failed' }
+# Config and keys go into the private release folder (0700, mktemp) first and are installed only after the new image has
+# passed its checks (full review 2026-11-29): a failed build never leaves the running service on new settings, and no
+# live file is ever partly written. Keys are copied as files and never printed.
+try {
+scp.exe @ssh $config "${server}:$remote/config.json"; if ($LASTEXITCODE -ne 0) { throw 'Config upload failed' }
+scp.exe @ssh $key "${server}:$remote/openai.key"; if ($LASTEXITCODE -ne 0) { throw 'Key upload failed' }
+scp.exe @ssh $dartKey "${server}:$remote/opendart.key"; if ($LASTEXITCODE -ne 0) { throw 'DART key upload failed' }
+scp.exe @ssh $gnewsKey "${server}:$remote/gnews.key"; if ($LASTEXITCODE -ne 0) { throw 'GNews key upload failed' }
+scp.exe @ssh $finlightKey "${server}:$remote/finlight.key"; if ($LASTEXITCODE -ne 0) { throw 'Finlight key upload failed' }
 # KIS key and secret go into the private release folder (0700, mktemp) first; the deploy step installs them 0600 and
 # moves them into place atomically, so the live files are never partly written or readable by others.
 scp.exe @ssh $kisAppkey "${server}:$remote/kis-appkey.key"; if ($LASTEXITCODE -ne 0) { throw 'KIS key upload failed' }
@@ -141,13 +144,28 @@ scp.exe @ssh $kisAppsecret "${server}:$remote/kis-appsecret.key"; if ($LASTEXITC
 # Optional Google (Serper) key: only when the owner saved one locally; it goes the same private way into secrets/optional.
 $serperKey = Join-Path $repo '.local-data\serper\serper.key'
 if (Test-Path $serperKey) { scp.exe @ssh $serperKey "${server}:$remote/serper.key"; if ($LASTEXITCODE -ne 0) { throw 'Serper key upload failed' } }
+} catch {
+  # A failed or stopped upload leaves no key or config in the release folder.
+  ssh.exe @ssh $server "rm -f $remote/*.key $remote/config.json" | Out-Null; throw
+}
 $deploy = @'
 set -euo pipefail
 R=__REMOTE__; B=__BASE__; T=judoju-news-ai-processor:__COMMIT__
-chmod 600 "$B/secrets/openai.key" "$B/secrets/opendart.key" "$B/secrets/gnews.key" "$B/secrets/finlight.key"; chmod 644 "$B/config/config.json"; chmod 711 "$B" "$B/config"; chmod 711 "$B/secrets"
+# Uploaded keys and config never stay in a release folder, whether the deploy succeeds or fails.
+trap 'rm -f "$R"/*.key "$R"/config.json' EXIT
+for k in config.json openai.key opendart.key gnews.key finlight.key kis-appkey.key kis-appsecret.key; do [ -f "$R/$k" ] && [ ! -L "$R/$k" ] && [ -s "$R/$k" ] || { echo "UPLOAD_INVALID $k"; exit 8; }; done
+chmod 711 "$B" "$B/config"; chmod 711 "$B/secrets"
 # Cloud delivery stays off unless push-on switched it on (a missing file is off).
 [ -f "$B/push/push.json" ] || { printf '{"enabled":false,"target":"cloud"}' > "$B/push/push.json"; chmod 600 "$B/push/push.json"; }
 chmod 711 "$B/push" "$B/intake"
+cd "$R"
+sudo -n docker build -q -t "$T" . >/dev/null
+sudo -n docker run --rm --network none --read-only --entrypoint node "$T" --experimental-strip-types --input-type=module -e "await import('/opt/judoju/workers/ai-processing/runtime/service.mjs'); await import('/opt/judoju/workers/ai-processing/runtime/cli.mjs'); console.log('IMPORT_OK')"
+# The bundled intake client resolves from the runtime directory exactly as the service imports it.
+sudo -n docker run --rm --network none --read-only --entrypoint node "$T" --input-type=module -e "const { createRequire } = await import('node:module'); const pg = createRequire('/opt/judoju/workers/ai-processing/runtime/intake-client.mjs')('pg'); if (typeof pg.Client !== 'function') process.exit(1); console.log('PG_OK')"
+# The image passed: install config and keys (staged 0600/0644 beside the live files, then renamed into place).
+install -m 644 "$R/config.json" "$B/config/.config.json.new" && mv -f "$B/config/.config.json.new" "$B/config/config.json"
+for k in openai opendart gnews finlight; do install -m 600 "$R/$k.key" "$B/secrets/.$k.key.new" && mv -f "$B/secrets/.$k.key.new" "$B/secrets/$k.key"; done
 # Both KIS files are checked and staged before either live file changes, so the key and secret are replaced as a pair.
 for k in kis-appkey kis-appsecret; do [ -f "$R/$k.key" ] && [ ! -L "$R/$k.key" ] && [ -s "$R/$k.key" ] || { echo KIS_KEY_UPLOAD_INVALID; exit 8; }; done
 for k in kis-appkey kis-appsecret; do install -m 600 "$R/$k.key" "$B/secrets/.$k.key.new" || { rm -f "$B/secrets/".kis-*.key.new; echo KIS_KEY_STAGE_FAILED; exit 8; }; done
@@ -155,13 +173,9 @@ mv -f "$B/secrets/.kis-appkey.key.new" "$B/secrets/kis-appkey.key" && mv -f "$B/
 rm -f "$R/kis-appkey.key" "$R/kis-appsecret.key"
 if [ -f "$R/serper.key" ] && [ ! -L "$R/serper.key" ] && [ -s "$R/serper.key" ]; then install -m 600 "$R/serper.key" "$B/secrets/optional/.serper.key.new" && mv -f "$B/secrets/optional/.serper.key.new" "$B/secrets/optional/serper.key"; fi
 rm -f "$R/serper.key"; chmod 711 "$B/secrets/optional"
-cd "$R"
-sudo -n docker build -q -t "$T" . >/dev/null
-sudo -n docker run --rm --network none --read-only --entrypoint node "$T" --experimental-strip-types --input-type=module -e "await import('/opt/judoju/workers/ai-processing/runtime/service.mjs'); await import('/opt/judoju/workers/ai-processing/runtime/cli.mjs'); console.log('IMPORT_OK')"
-# The bundled intake client resolves from the runtime directory exactly as the service imports it.
-sudo -n docker run --rm --network none --read-only --entrypoint node "$T" --input-type=module -e "const { createRequire } = await import('node:module'); const pg = createRequire('/opt/judoju/workers/ai-processing/runtime/intake-client.mjs')('pg'); if (typeof pg.Client !== 'function') process.exit(1); console.log('PG_OK')"
+rm -f "$R/config.json" "$R"/openai.key "$R"/opendart.key "$R"/gnews.key "$R"/finlight.key
 ln -sfn "$R" "$B/current"
-cd "$B/current" && sudo -n docker compose up -d --no-build processor
+cd "$B/current" && sudo -n docker compose up -d --no-build --force-recreate processor
 for i in $(seq 1 24); do sleep 5; h=$(sudo -n docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{end}}' judoju-news-ai-processor-1 2>/dev/null || true); [ "$h" = healthy ] && { echo "HEALTHY image=$T"; exit 0; }; done
 echo NOT_HEALTHY; sudo -n docker logs --tail 20 judoju-news-ai-processor-1 2>&1 | cut -c1-300; exit 3
 '@

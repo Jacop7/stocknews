@@ -98,9 +98,12 @@ export class BacklogStore {
         let url; try { url = urlKey(entry.url); } catch { rejected++; continue; }
         if (typeof entry.sourceId !== 'string' || !entry.sourceId.trim() || !Number.isSafeInteger(entry.expiresAt) || entry.expiresAt <= now || !Number.isSafeInteger(entry.lastSeen) || entry.lastSeen > now + 300000) { rejected++; continue; }
         const expires = Math.min(entry.expiresAt, now + 7 * day), id = digest(url);
-        const payload = canonical({ fetchUrl: url, redirects: 0, title: typeof entry.title === 'string' ? entry.title.slice(0, 500) : '' });
+        const payload = canonical({ fetchUrl: url, redirects: 0, title: typeof entry.title === 'string' ? entry.title.slice(0, 500) : '',
+          ...(Number.isSafeInteger(entry.publishedAt) && entry.publishedAt <= now + 300000 ? { publishedAt: entry.publishedAt } : {}) });
         added += Number(this.db.prepare("INSERT OR IGNORE INTO jobs(id,url,state,next_at,payload,expires_at) VALUES (?,?,'FETCH',?,?,?)").run(id, url, now, payload, expires).changes);
         this.db.prepare('UPDATE jobs SET expires_at=max(expires_at,?) WHERE id=?').run(expires, id);
+        if (Number.isSafeInteger(entry.publishedAt) && entry.publishedAt <= now + 300000)
+          this.db.prepare("UPDATE jobs SET payload=json_set(payload,'$.publishedAt',?) WHERE id=? AND json_extract(payload,'$.publishedAt') IS NULL").run(entry.publishedAt, id);
         this.db.prepare('INSERT INTO sightings VALUES (?,?,?,?) ON CONFLICT(job_id,source_id) DO UPDATE SET last_seen=max(last_seen,excluded.last_seen),expires_at=max(expires_at,excluded.expires_at)')
           .run(id, String(entry.sourceId).slice(0, 150), entry.lastSeen, expires);
         if (entry.via === 'TELEGRAM') this.db.prepare("INSERT OR IGNORE INTO link_origins VALUES (?,'TELEGRAM')").run(id);
@@ -482,6 +485,10 @@ export class BacklogStore {
       this.db.prepare('DELETE FROM news_outlets WHERE gnews_seen<=?').run(now - OUTLET_DAYS * day);
       // INTENT/UNKNOWN tombstones remain text-free: they must still prevent an uncertain redispatch.
       this.db.prepare('UPDATE runs SET response=NULL WHERE expires_at<=?').run(now);
+      // Finished runs 30 days past expiry are removed with their document links (tombstones stay; the daily count only
+      // looks at today's runs).
+      this.db.prepare("DELETE FROM run_documents WHERE run_key IN (SELECT key FROM runs WHERE state IN ('COMPLETE','REJECTED') AND expires_at<=?)").run(now - 30 * day);
+      this.db.prepare("DELETE FROM runs WHERE state IN ('COMPLETE','REJECTED') AND expires_at<=?").run(now - 30 * day);
       // Unpublished drafts expire on their own 30-day clock, not with their originals.
       this.db.prepare('DELETE FROM issues WHERE expires_at<=?').run(now);
       this.db.prepare('DELETE FROM draft_exports WHERE expires_at<=?').run(now);

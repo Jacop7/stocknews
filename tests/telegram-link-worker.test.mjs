@@ -365,3 +365,23 @@ test('without post numbers nothing is stored, and links beyond 100 are taken on 
   assert.equal(db.prepare('SELECT latest_post FROM telegram_page_activity').get().latest_post, 150);
   assert.equal(db.prepare('SELECT count(DISTINCT url) n FROM telegram_page_links').get().n, 150);
 });
+
+test('one post with more than 100 links never stalls the channel: the cursor moves past it and newer posts follow', async t => {
+  const db = openTelegramPageStore(':memory:');
+  t.after(() => db.close());
+  const config = operatorFixture(); let time = stamp; seedAll(db, config, stamp);
+  const run = observation => runTelegramPageCycle(db, { load: () => config, now: () => time,
+    watch: () => ({ status: 'WATCH_INSPECTED', httpStatus: 200, observation }) });
+  // Post 1 has 120 links; post 2 has one link.
+  const big = Array.from({ length: 120 }, (_, index) => `https://publisher.co.kr/news/big${index + 1}`);
+  const next = 'https://publisher.co.kr/news/after';
+  const page = { valid: true, links: [...big.slice(0, 99), next], truncated: true, latestPost: 2,
+    linkPosts: { ...Object.fromEntries(big.map(item => [item, 1])), [next]: 2 } };
+  time += 11 * minute;
+  await run(page);
+  assert.equal(db.prepare('SELECT latest_post FROM telegram_page_activity').get().latest_post, 1, 'past the oversized post');
+  time += 11 * minute;
+  await run(page);
+  assert.equal(db.prepare('SELECT count(*) n FROM telegram_page_links WHERE url=?').get(next).n, 1, 'the newer post is taken');
+  assert.equal(db.prepare('SELECT latest_post FROM telegram_page_activity').get().latest_post, 2);
+});

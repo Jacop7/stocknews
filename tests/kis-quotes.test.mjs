@@ -63,7 +63,7 @@ test('an open round: one token, one holiday check, batches of 30, KR view with s
   assert.equal(quotes.length, Math.ceil(master.companies.length / BATCH));
   const asked = quotes.flatMap(c => { const out = []; for (let i = 1; c.u.searchParams.has('FID_INPUT_ISCD_' + i); i++) { assert.equal(c.u.searchParams.get('FID_COND_MRKT_DIV_CODE_' + i), 'UN', 'combined KRX+NXT quote for every company'); out.push(c.u.searchParams.get('FID_INPUT_ISCD_' + i)); } return out; });
   assert.deepEqual([...asked].sort(), master.companies.map(c => c.stockCode).sort(), 'every company asked exactly once');
-  assert.deepEqual(h.pauses, quotes.map(() => 1000), '1 s between quote calls');
+  assert.deepEqual(h.pauses, [1000, 1000, ...quotes.map(() => 1000)], '1 s after the token, after the holiday lookup and between quote calls');
   assert.ok(quotes.every(c => c.init.headers.tr_id === 'FHKST11300006' && c.init.headers.authorization === 'Bearer tok1'));
   assert.ok(h.calls.every(c => !c.u.href.includes(SECRET) && !c.u.href.includes(APPKEY)), 'keys never in a URL');
   assert.ok(quotes.every(c => c.init.headers.appsecret === SECRET && !('body' in c.init)), 'quote calls carry the keys as headers');
@@ -345,4 +345,10 @@ test('movers (|change| >= 5%) are kept in the KR view in memory only, never in s
   assert.ok(movers.every(m => m.pct === -6.5 && typeof m.name === 'string'));
   const status = JSON.stringify(h.client.status());
   for (const m of movers) for (const v of ['6.5', m.name, m.stockCode, m.companyId]) assert.ok(!status.includes(v), 'status has ' + v);
+});
+
+test('on a holiday the token and the holiday lookup are each followed by a pause before any further call', async t => {
+  const h = harness(t, { opnd: 'N' });
+  assert.equal((await h.client.round()).state, 'HOLIDAY');
+  assert.deepEqual(h.pauses, [1000, 1000]);
 });

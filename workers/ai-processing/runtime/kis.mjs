@@ -9,7 +9,7 @@
 import { readFileSync, writeFileSync, renameSync, lstatSync, rmSync } from 'node:fs';
 import { FRESH_MS } from './market.mjs';
 
-export const BASE = 'https://openapi.koreainvestment.com:9443', EVERY = 5 * 60_000, BATCH = 30, MIN_COVERAGE = 0.8;
+export const BASE = 'https://openapi.koreainvestment.com:9443', EVERY = 5 * 60_000, BATCH = 30, MIN_COVERAGE = 0.8, PRE_OPEN_MIN_COVERAGE = 0.5;
 export const REQUEST_TIMEOUT_MS = 20_000;
 export const MARKET_CODE = 'UN', CALL_GAP_MS = 1000, RATE_RETRY_MS = 1000;
 // US basis (홈순위-운영개정안 v1.0 §2: outside the KR window and all day on a Korean holiday). Each related US company of
@@ -120,6 +120,7 @@ export function createKisClient({ appkey, appsecret, tokenFile, master, members,
     const temp = tokenFile + '.tmp-' + process.pid;
     // KIS requires the key and secret in this one JSON body (official OAuth flow); everywhere else they are headers.
     try { writeFileSync(temp, JSON.stringify(token), { mode: 0o600 }); renameSync(temp, tokenFile); tokenPersisted = true; } catch { rmSync(temp, { force: true }); tokenPersisted = false; }
+    await pause(CALL_GAP_MS); // the token call counts toward the per-second limit
     return token.token;
   }
   async function get(path, tr, params, retried = false) {
@@ -138,6 +139,7 @@ export function createKisClient({ appkey, appsecret, tokenFile, master, members,
     const row = Array.isArray(j.output) ? j.output.find(o => o?.bass_dt === day) : null;
     if (!row || !['Y', 'N'].includes(row.opnd_yn)) throw new Error('KIS_HOLIDAY_FORMAT');
     openDays.clear(); openDays.set(day, row.opnd_yn === 'Y');
+    await pause(CALL_GAP_MS); // a fresh lookup counts toward the per-second limit
     return row.opnd_yn === 'Y';
   }
   async function attempt() {
@@ -152,7 +154,9 @@ export function createKisClient({ appkey, appsecret, tokenFile, master, members,
       await pause(CALL_GAP_MS);
     }
     const finishedAt = now(), { moves, coverage } = computeMoves(pct, master, members);
-    if (coverage < MIN_COVERAGE) return (last = { state: 'COVERAGE_LOW', at: finishedAt, coverage });
+    // 08:10–09:00 only NXT trades: a lower bar (50%) so the KR basis can start at 08:10 (full review 2026-11-29).
+    const minute = (finishedAt + 9 * 3600_000) % 86400000 / 60000;
+    if (coverage < (minute < 9 * 60 ? PRE_OPEN_MIN_COVERAGE : MIN_COVERAGE)) return (last = { state: 'COVERAGE_LOW', at: finishedAt, coverage });
     // Movers (|change| >= 5%) for the unexplained-mover search: company, name, code and change, in memory only.
     const movers = master.companies.filter(c => pct.has(c.stockCode) && Math.abs(pct.get(c.stockCode)) >= 5)
       .map(c => ({ companyId: c.companyId, name: c.name, stockCode: c.stockCode, pct: pct.get(c.stockCode) }));
@@ -203,6 +207,7 @@ export function createKisClient({ appkey, appsecret, tokenFile, master, members,
   async function usRound() {
     try { return await usAttempt(); }
     catch (error) { usLast = { state: 'FAILED', at: now(), reason: /^KIS_[A-Z_0-9]+$/.test(error?.message ?? '') ? error.message : 'KIS_FAILED' }; throw error; }
+    finally { saveVenues(); } // exchanges learned so far survive a failed round
   }
   async function round() {
     try { return await attempt(); }

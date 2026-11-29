@@ -59,6 +59,7 @@ const checks = [
     'tests/kis-quotes.test.mjs',
     'tests/news-cadence.test.mjs',
     'tests/movers.test.mjs',
+    'tests/review-fixes.test.mjs',
     'tests/market-moves.test.mjs',
     'tests/naver-watch.test.mjs',
     'tests/naver-watch-files.test.mjs',

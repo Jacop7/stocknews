@@ -96,7 +96,7 @@ export function createDartClient({ apiKey, transport = createOriginalTransport()
       const begin = new Date(at + 9 * 3600000 - day).toISOString().slice(0, 10).replace(/-/g, '');
       const found = [];
       for (let page = 1; page <= 10; page++) {
-        const response = await call('list.json', { bgn_de: begin, end_de: end, page_no: String(page), page_count: '100' }, 2 * 1024 * 1024);
+        const response = await call('list.json', { bgn_de: begin, end_de: end, page_no: String(page), page_count: '100', sort: 'date', sort_mth: 'desc' }, 2 * 1024 * 1024);
         assert(response.status === 200, 'DART_LIST_HTTP_' + response.status);
         const body = JSON.parse(response.body.toString('utf8'));
         if (body.status === '013') break; // no data

@@ -22,6 +22,8 @@ export function ensureMatchTables(db) {
     CREATE INDEX IF NOT EXISTS issue_matches_expiry ON issue_matches(expires_at);
     -- Removed 2026-11-29 (owner: link news to filings and press/IR, not filings to press/IR directly).
     DROP TABLE IF EXISTS filing_site_links`);
+  // Matches written before the 7-day rule: their news URL expires with the signal.
+  db.prepare('UPDATE issue_matches SET expires_at=min(expires_at,matched_at+?) WHERE expires_at>matched_at+?').run(7 * day, 7 * day);
 }
 
 // Stock code → filer, learned from DART list.json items of the watched companies (no extra request).
@@ -76,6 +78,11 @@ export function matchIssues(db, index, now) {
       WHERE j.expires_at>? GROUP BY j.id`).all(now)) {
     let host; try { host = new URL(job.url).hostname.toLowerCase().replace(/^www\./, ''); } catch { continue; }
     let company = null, via = null;
+    // When the document appeared: a DART filing's receipt date (noon KST), a company page's feed date; otherwise when it
+    // was first queued is unknown, so its latest sighting is used (it is re-sighted while it stays in the source).
+    const receipt = /rcpNo=(\d{4})(\d{2})(\d{2})\d{6}/.exec(job.url);
+    let payload = {}; try { payload = JSON.parse(job.payload); } catch {}
+    job.seen = receipt ? Date.parse(receipt[1] + '-' + receipt[2] + '-' + receipt[3] + 'T12:00:00+09:00') : Number.isSafeInteger(payload.publishedAt) ? payload.publishedAt : job.seen;
     if (host === 'dart.fss.or.kr') {
       const title = (() => { try { return String(JSON.parse(job.payload).title ?? ''); } catch { return ''; } })();
       company = index.names.find(n => title.startsWith(n + ' ')) ?? null; via = 'DART';
@@ -105,7 +112,8 @@ export function matchIssues(db, index, now) {
       for (const company of named) {
         for (const job of evidence.get(company) ?? []) {
           if (job.seen < s.published - BEFORE || job.seen > s.published + AFTER) continue;
-          const r = insert.run(s.url, company, job.id, job.via, now, now + 30 * day);
+          // A news URL is kept no longer than news signals are (7 days).
+          const r = insert.run(s.url, company, job.id, job.via, now, now + 7 * day);
           if (r.changes) { added++; companies.add(company); }
         }
       }

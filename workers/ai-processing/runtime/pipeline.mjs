@@ -3,7 +3,15 @@ import { canonical, digest, validateConfig, sourceGrant, day } from './contracts
 import { validateTriage, mergeFacts, evidenceSufficient, validateDraft, validateVerification } from './editorial.mjs';
 import { writingBrief } from './writer.mjs';
 import { DRAFT_DAYS } from './store.mjs';
-import { routeLink, isReportHost } from './routing.mjs';
+import { routeLink, isReportHost, isBrokerHost } from './routing.mjs';
+
+// Retryable read outcomes (full review 2026-11-29): a rate limit, a refusal that names a retry time, a server error or a
+// failed read is tried again later (15 min, 1 h, 4 h) instead of being held for good; after three tries it is held.
+export const RETRY_DELAYS = [15 * 60_000, 60 * 60_000, 4 * 60 * 60_000];
+export function retryable(result) {
+  return (Number.isFinite(result?.nextAt) && result?.reason !== 'ACCESS_DENIED') || ['ORIGINAL_READ_FAILED', 'ROBOTS_UNAVAILABLE'].includes(result?.reason) ||
+    /^(ORIGINAL_HTTP_|SHORT_LINK_HTTP_|DART_DOCUMENT_HTTP_)(5\d\d|408)$/.test(result?.reason ?? '');
+}
 import { SOURCES as FINLIGHT_SOURCES } from './finlight.mjs';
 import { assessImpact, institutionOf, GOV_HOSTS, RANKING_POLICY } from './ranking.mjs';
 
@@ -69,29 +77,41 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
         } catch { return false; }
       };
       const settle = (state, payload = job.payload, reason = null, nextAt = now()) => store.settle(job, state, payload, now(), reason, nextAt);
-      const modelHold = result => ['MODEL_EXECUTION_DISABLED', 'MODEL_DAILY_BUDGET'].includes(result.reason)
-        ? settle(job.state, job.payload, result.reason, now() + 60000)
+      // A retryable failure goes back to FETCH at its retry time (or the next backoff step); the third failure is held.
+      const retryOrHold = (result, payload = job.payload) => {
+        const tries = Number.isInteger(payload.retries) ? payload.retries : 0;
+        if (!retryable(result) || tries >= RETRY_DELAYS.length) return settle('HOLD_ORIGINAL', payload, result.reason);
+        return settle('FETCH', { ...payload, retries: tries + 1 }, result.reason, Math.max(result.nextAt ?? 0, now() + RETRY_DELAYS[tries]));
+      };
+      // A spent daily budget waits for the next KST day (the budget resets at KST midnight) instead of a re-check
+      // every minute, so a busy queue does not log an event per job per minute.
+      const nextKstMidnight = () => { const kst = now() + 9 * 3600_000; return kst - (kst % 86400000) + 86400000 - 9 * 3600_000; };
+      const modelHold = result => result.reason === 'MODEL_DAILY_BUDGET' ? settle(job.state, job.payload, result.reason, nextKstMidnight())
+        : result.reason === 'MODEL_EXECUTION_DISABLED' ? settle(job.state, job.payload, result.reason, now() + 60000)
         : result.reason === 'MODEL_RATE_LIMITED' ? settle(job.state, job.payload, result.reason, now() + 15 * 60000)
           : settle('HOLD_MODEL', job.payload, result.reason);
       try {
         if (job.state === 'FETCH') {
           if (!config.readOriginals) return settle('FETCH', job.payload, 'ORIGINAL_EXECUTION_DISABLED', now() + 60000);
           // Decision B: short links are resolved first; news stays a signal and is never read.
+          // The service always runs with newsAsSignalOnly (effectiveConfig forces it: decision B is policy, not a setting).
           const route = config.newsAsSignalOnly ? routeLink(job.payload.fetchUrl, config) : null;
           if (route === 'REDIRECT') {
             if (!resolveLink) return settle('HOLD_ORIGINAL', job.payload, 'LINK_RESOLVER_UNAVAILABLE');
             const link = await resolveLink({ url: job.payload.fetchUrl, hops: job.payload.redirects ?? 0, enabled: config.readOriginals,
               authorize: () => authority(), reserveHost: (...args) => store.reserveHost(...args) });
             if (link.state === 'DEFER') return settle('FETCH', { ...job.payload, fetchUrl: link.url, redirects: link.hops }, 'LINK_DEFERRED', link.nextAt);
-            if (link.state === 'RESOLVED') return settle('FETCH', { ...job.payload, fetchUrl: link.url, redirects: link.hops,
+            if (link.state === 'RESOLVED') return settle('FETCH', { ...job.payload, retries: 0, fetchUrl: link.url, redirects: link.hops,
               shortLink: job.payload.shortLink ?? job.payload.fetchUrl }, 'LINK_RESOLVED', now());
-            return settle('HOLD_ORIGINAL', job.payload, link.reason);
+            return retryOrHold(link);
           }
           if (route === 'IRRELEVANT') return settle('EXCLUDED', job.payload, 'IRRELEVANT_LINK');
           // Broker report links from Telegram are report signals and are not read (decision 2026-11-26, news-match plan §3),
           // even if a REPORT source were enabled.
           if (route === 'EVIDENCE' && store.viaTelegram(job.id) && isReportHost(new URL(job.payload.fetchUrl).hostname, config))
             return store.recordReportSignal(job, job.payload.fetchUrl, now());
+          // Broker sites are not accessed (decisions 2026-11-26 / 11-28), whatever the configuration says.
+          if (isBrokerHost(new URL(job.payload.fetchUrl).hostname) || (route && isReportHost(new URL(job.payload.fetchUrl).hostname, config))) return settle('HOLD_ORIGINAL', job.payload, 'BROKER_SITE_NOT_ACCESSED');
           if (route === 'EXCLUDED') return settle('EXCLUDED', job.payload, 'EXCLUDED_SOURCE');
           // Owner decision 2026-11-28: a news link from Telegram is kept only when its outlet is one the licensed news
           // APIs cover (Finlight's Korean outlets, or an outlet GNews has returned in the last 30 days).
@@ -101,7 +121,7 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
             loadConfig: () => validateConfig(loadConfig()), expectedConfig, authorize: () => authority(),
             reserveHost: (...args) => store.reserveHost(...args) });
           if (original.state === 'DEFER') return settle('FETCH', { ...job.payload, fetchUrl: original.url, redirects: original.redirects }, 'ORIGINAL_DEFERRED', original.nextAt);
-          if (original.state !== 'ORIGINAL') return settle('HOLD_ORIGINAL', job.payload, original.reason);
+          if (original.state !== 'ORIGINAL') return retryOrHold(original);
           assert(authority(), 'AUTHORITY_CHANGED');
           const grant = sourceGrant(config, original.url, now()); assert(grant, 'AUTHORITY_CHANGED');
           return store.saveOriginal(job, original, grant, expectedConfig, now());

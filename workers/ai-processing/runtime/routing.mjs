@@ -6,7 +6,7 @@
 // Kept in one place so the candidate generator and the processing pipeline agree.
 export const REDIRECT_HOSTS = new Set(['buly.kr', 'tinyurl.com', 'han.gl', 'vo.la', 'naver.me', 'bit.ly', 'alie.kr', 't.co',
   'url.kr', 'me2.do', 'goo.gl', 'lrl.kr', 'abit.ly', 'vvd.bz', 'buff.ly', 'ow.ly', 'is.gd', 'rb.gy', 'cutt.ly', 'shorturl.at',
-  'news.google.com', 'lnkd.in', 'flip.it', 'apple.news', 'msn.com', 'feedproxy.google.com', 'da.gd', 'zrr.kr', 'muz.so', 'c11.kr', 'wo.to']);
+  'news.google.com', 'lnkd.in', 'flip.it', 'apple.news', 'feedproxy.google.com', 'da.gd', 'zrr.kr', 'muz.so', 'c11.kr', 'wo.to']);
 export const IRRELEVANT = [/^amazon\./, /\.amazon\./, /coupang\.com$/, /youtube\.com$/, /^youtu\.be$/, /instagram\.com$/, /facebook\.com$/,
   /^x\.com$/, /twitter\.com$/, /apps\.apple\.com$/, /play\.google\.com$/, /aliexpress\.com$/];
 export const REPORT_HOSTS = new Set(['report.jayjoai.com', 'r.jayjoai.com', 'bbn.kiwoom.com', 'iprovest.com', 'securities.miraeasset.com',
@@ -17,8 +17,15 @@ export const OFFICIAL_PATTERNS = [/^dart\.fss\.or\.kr$/, /^kind\.krx\.co\.kr$/, 
 export const bareHost = host => host.toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
 export const isRedirectHost = host => REDIRECT_HOSTS.has(bareHost(host));
 export const isIrrelevantHost = host => IRRELEVANT.some(pattern => pattern.test(bareHost(host)));
+// Securities firms' domains (full review 2026-11-29): no page on them is visited — not their research sites and not
+// their corporate/IR sites (their filings come through the DART API). Decision 2026-11-26/28 "증권사 사이트는 접속하지 않는다".
+export const BROKER_DOMAINS = ['daishin.com', 'hmsec.com', 'nhsec.com', 'nhqv.com', 'samsungsecurities.co.kr', 'samsungpop.com', 'kiwoom.com', 'securities.miraeasset.com',
+  'ls-sec.co.kr', 'imeritz.com', 'hanwhawm.com', 'iprovest.com', 'myasset.com', 'ibks.com', 'yuantakorea.com', 'shinhansec.com', 'shinhaninvest.com',
+  'kbsec.com', 'truefriend.com', 'eugenefn.com', 'hi-ib.com', 'ebestsec.co.kr', 'db-fi.com', 'kyobosec.co.kr', 'hanaw.com',
+  'skss.co.kr', 'sks.co.kr', 'shinyoung.com', 'heungkuksec.co.kr', 'bookook.co.kr', 'daolfn.com', 'sangsanginib.com', 'jayjoai.com'];
+export const isBrokerHost = host => BROKER_DOMAINS.some(domain => bareHost(host) === domain || bareHost(host).endsWith('.' + domain));
 // Broker research hosts: a registered REPORT source or a known report host (docs/news-match-plan.md §3).
-export const isReportHost = (host, config) => REPORT_HOSTS.has(bareHost(host)) ||
+export const isReportHost = (host, config) => REPORT_HOSTS.has(bareHost(host)) || isBrokerHost(host) ||
   (config?.sources ?? []).some(source => source?.kind === 'REPORT' && typeof source.host === 'string' && bareHost(source.host) === bareHost(host));
 
 // Pipeline routing for a URL under the signal-only news policy.

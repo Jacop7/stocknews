@@ -44,7 +44,8 @@ const importEvery = 10 * 60_000;
 const log = event => console.log(JSON.stringify({ at: new Date().toISOString(), ...event }));
 export function effectiveConfig(raw, executeAllowed) {
   const value = validateConfig(raw);
-  return { ...value, readOriginals: value.readOriginals && executeAllowed, callModels: value.callModels && executeAllowed };
+  // Decision B (news is a signal, never read; broker sites are not accessed) is policy: the running service always has it on.
+  return { ...value, newsAsSignalOnly: true, readOriginals: value.readOriginals && executeAllowed, callModels: value.callModels && executeAllowed };
 }
 
 async function main() {
@@ -75,7 +76,8 @@ async function main() {
   let marketData = null; try { marketData = loadMarketData(readText(paths.sectorMembers) ?? '', readText(paths.stockMaster) ?? ''); } catch { marketData = null; }
   // KIS quotes (owner 2026-11-28): sector averages in memory only; used while fresh, otherwise the mounted upload (US when absent).
   let kis = null;
-  if (marketData && existsSync(paths.kisAppkey) && existsSync(paths.kisAppsecret)) {
+  // Execution off (JUDOJU_AI_EXECUTE≠1) means no external paid/quote API at all: KIS, GNews, Finlight, Google stay off.
+  if (execute && marketData && existsSync(paths.kisAppkey) && existsSync(paths.kisAppsecret)) {
     try { kis = createKisClient({ appkey: readFileSync(paths.kisAppkey, 'utf8').trim(), appsecret: readFileSync(paths.kisAppsecret, 'utf8').trim(), tokenFile: paths.kisToken,
       master: JSON.parse(readText(paths.stockMaster)), members: JSON.parse(readText(paths.sectorMembers)), signal: stop.signal, pause,
       // US sector members only when the deployed file matches the pinned hash (otherwise no US moves; US mode stays oldest-first).
@@ -95,12 +97,12 @@ async function main() {
   const moverFor = () => { const view = kis?.current(); return view?.movers?.length ? gnewsMover(store.db, view.movers, companyIndex().names, Date.now()) : null; };
   const moverResult = (company, found) => recordSearch(store.db, company.companyId, 'gnews', found === null ? 'FAILED' : namesCompany(found, company, companyIndex().names) ? 'FOUND' : 'NONE', Date.now());
   let google = null;
-  if (existsSync(paths.googleKey)) { try { google = createSerperClient({ apiKey: readFileSync(paths.googleKey, 'utf8').trim(), signal: stop.signal }); } catch { log({ event: 'AI_GOOGLE_FAILED', reason: 'GOOGLE_KEY_INVALID' }); } }
-  const gnews = existsSync(paths.gnewsKey) ? createGnewsClient({ apiKey: readFileSync(paths.gnewsKey, 'utf8').trim(), db: store.db, signal: stop.signal,
+  if (execute && existsSync(paths.googleKey)) { try { google = createSerperClient({ apiKey: readFileSync(paths.googleKey, 'utf8').trim(), signal: stop.signal }); } catch { log({ event: 'AI_GOOGLE_FAILED', reason: 'GOOGLE_KEY_INVALID' }); } }
+  const gnews = execute && existsSync(paths.gnewsKey) ? createGnewsClient({ apiKey: readFileSync(paths.gnewsKey, 'utf8').trim(), db: store.db, signal: stop.signal,
     queries: sectorQueries, market, mover: () => moverFor(), onMover: (company, found) => moverResult(company, found) }) : null;
   const gnewsLoop = gnews ? startGnewsLoop({ client: gnews, record: (entries, topic) => store.recordNewsSignals(entries, Date.now(), topic), log, signal: stop.signal, sleep: pause, every: () => gnewsEvery(Date.now()) }) : Promise.resolve();
   // Finlight Pro Light (2026-11-28): Korean news signals with tickers, every 10 minutes, its own background loop.
-  const finlight = existsSync(paths.finlightKey) ? createFinlightClient({ apiKey: readFileSync(paths.finlightKey, 'utf8').trim(), db: store.db, signal: stop.signal }) : null;
+  const finlight = execute && existsSync(paths.finlightKey) ? createFinlightClient({ apiKey: readFileSync(paths.finlightKey, 'utf8').trim(), db: store.db, signal: stop.signal }) : null;
   const finlightLoop = finlight ? startFinlightLoop({ client: finlight, record: entries => store.recordNewsSignals(entries, Date.now()), log, signal: stop.signal, sleep: pause, every: () => finlightEvery(Date.now()) }) : Promise.resolve();
   // Mover searches every 15 minutes while a fresh KR view exists (08:10–20:00 KST, open day): Finlight, then Google.
   const moverLoop = kis ? (async () => {
@@ -123,12 +125,17 @@ async function main() {
         for (const [file, kind] of [[paths.telegram, 'telegram'], [paths.web, 'web']]) {
           try { if (existsSync(file)) entries.push(...readSavedLinks(file, kind, now)); } catch { log({ event: 'AI_IMPORT_SOURCE_FAILED', kind }); }
         }
-        log({ event: 'AI_IMPORT', ...store.importLinks(entries, now) });
+        // Import in batches of 20,000 (the importer's limit), each in its own try: one bad batch or a busy database never stops the service.
+        for (let i = 0; i < entries.length || i === 0; i += 20000) {
+          try { log({ event: 'AI_IMPORT', ...store.importLinks(entries.slice(i, i + 20000), now) }); } catch { log({ event: 'AI_IMPORT_FAILED' }); }
+          if (!entries.length) break;
+        }
         try { const config = loadConfig(), reports = store.recordHeldReportSignals(host => isReportHost(host, config), now); if (reports) log({ event: 'AI_REPORT_SIGNALS', recorded: reports }); }
         catch { log({ event: 'AI_REPORT_SIGNALS_FAILED' }); }
         nextImport = now + importEvery;
       }
-      if (dart && loadConfig().readOriginals && now >= nextDart) {
+      let readOriginals = false; try { readOriginals = loadConfig().readOriginals; } catch { log({ event: 'AI_CONFIG_READ_FAILED' }); }
+      if (dart && readOriginals && now >= nextDart) {
         try { const filings = await dart.newFilings(corpCodes, now); log({ event: 'AI_DART_LIST', filings: filings.length, stockCodes: learnStockCodes(store.db, filings, now), ...store.importLinks(filings, now) }); }
         catch (error) { log({ event: 'AI_DART_LIST_FAILED', reason: /^DART_[A-Z_0-9]+$/.test(error.message) ? error.message : 'DART_LIST_FAILED' }); }
         nextDart = now + dartEvery(now);
@@ -149,15 +156,17 @@ async function main() {
         const delivery = await deliveryCycle({ db: store.db });
         if (!['OFF', 'IDLE'].includes(delivery.state)) log({ event: 'AI_DELIVERY', ...delivery });
       } catch { log({ event: 'AI_DELIVERY_FAILED' }); }
-      writeFileSync(paths.heartbeat, String(Date.now()));
+      try { writeFileSync(paths.heartbeat, String(Date.now())); } catch { log({ event: 'AI_HEARTBEAT_FAILED' }); }
       // Per-source status (24 hours), refreshed once a minute.
       if (Date.now() >= nextSources) {
         try { const m = market(); sources = { ...sourceStatus(store.db, Date.now()), market: { mode: m.mode, reason: m.reason, source: m.source ?? (m.mode === 'KR' ? 'UPLOAD' : null), kis: kis ? kis.status() : null, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
         try { matches = matchStatus(store.db, Date.now()); } catch { matches = null; }
         nextSources = Date.now() + 60_000;
       }
-      writeFileSync(paths.status + '.pending', JSON.stringify({ at: Date.now(), execute, ...store.status(), issueMatches: matches, sources, delivery: deliveryStatus(store.db, Date.now()) }));
-      renameSync(paths.status + '.pending', paths.status);
+      try {
+        writeFileSync(paths.status + '.pending', JSON.stringify({ at: Date.now(), execute, ...store.status(), issueMatches: matches, sources, delivery: deliveryStatus(store.db, Date.now()) }));
+        renameSync(paths.status + '.pending', paths.status);
+      } catch { log({ event: 'AI_STATUS_WRITE_FAILED' }); }
       const idle = result.state === 'IDLE' || result.state === 'PAUSED';
       await sleep(idle ? 30_000 : 1000, undefined, { signal: stop.signal }).catch(error => { if (!stop.signal.aborted) throw error; });
     }

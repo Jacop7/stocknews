@@ -12,6 +12,9 @@
 import robotsParser from 'robots-parser';
 import { parse } from 'parse5';
 import { urlKey, sourceGrant, day } from './contracts.mjs';
+import { isBrokerHost } from './routing.mjs';
+// A host whose crawl delay or current wait is over a minute is skipped this pass (full review 2026-11-29).
+export const MAX_WAIT = 60_000;
 
 export const AGENT = 'JudojuNews-OriginalReview/1.0';
 const WINDOW = 7 * day, SKEW = 3600_000, MAX_REQUESTS = 6, MAX_LINKS = 20, MAX_FEEDS = 3;
@@ -97,7 +100,7 @@ export function createCompanyFeedDiscovery({ transport, store, now = Date.now, s
   store.db.exec(`CREATE TABLE IF NOT EXISTS company_feeds(host TEXT PRIMARY KEY,next_at INTEGER NOT NULL,state TEXT NOT NULL,found INTEGER NOT NULL,updated_at INTEGER NOT NULL) STRICT`);
   // Hosts due for discovery: enabled OFFICIAL grants that are not DART (DART is read through its API).
   function dueHost(config, at) {
-    const hosts = config.sources.filter(s => s.kind === 'OFFICIAL' && s.status === 'ENABLED' && !s.revokedAt && !/(^|\.)dart\.fss\.or\.kr$/.test(s.host) && sourceGrant(config, `https://${s.host}/`, at)).map(s => s.host);
+    const hosts = config.sources.filter(s => s.kind === 'OFFICIAL' && s.status === 'ENABLED' && !s.revokedAt && !/(^|\.)dart\.fss\.or\.kr$/.test(s.host) && !isBrokerHost(s.host) && sourceGrant(config, `https://${s.host}/`, at)).map(s => s.host);
     const next = new Map(store.db.prepare('SELECT host,next_at FROM company_feeds').all().map(r => [r.host, r.next_at]));
     return hosts.filter(h => (next.get(h) ?? 0) <= at).sort((a, b) => (next.get(a) ?? 0) - (next.get(b) ?? 0) || a.localeCompare(b))[0] ?? null;
   }
@@ -123,6 +126,7 @@ export function createCompanyFeedDiscovery({ transport, store, now = Date.now, s
       if (requests >= MAX_REQUESTS || signal?.aborted || !allowed(url)) return null;
       let slot = store.reserveHost(host, now(), gap);
       if (!slot.allowed) {
+        if (slot.nextAt - now() > MAX_WAIT) return null;
         await sleep(Math.max(0, slot.nextAt - now()));
         if (signal?.aborted) return null;
         slot = store.reserveHost(host, now(), gap);
@@ -139,7 +143,10 @@ export function createCompanyFeedDiscovery({ transport, store, now = Date.now, s
     try {
       // robots.txt first (shared with the original reader's cache).
       const stored = store.loadRobots(origin, at);
-      if (stored && stored.until > at) { rules = robotsParser(origin + '/robots.txt', stored.body); gap = Math.max(5000, stored.delay ?? 0); }
+      if (stored && stored.until > at) {
+        rules = robotsParser(origin + '/robots.txt', stored.body); gap = Math.max(5000, stored.delay ?? 0);
+        if (gap > MAX_WAIT) { record(host, at, 'CRAWL_DELAY_LONG', 0); return { host, state: 'CRAWL_DELAY_LONG', requests, links: [] }; }
+      }
       else {
         const r = await get(origin + '/robots.txt', 65536);
         if (!r) { record(host, at, 'NOT_REACHED', 0); return { host, state: 'NOT_REACHED', requests, links: [] }; }
@@ -149,6 +156,7 @@ export function createCompanyFeedDiscovery({ transport, store, now = Date.now, s
         const body = r.body ? r.body.toString('utf8') : '';
         rules = robotsParser(origin + '/robots.txt', body);
         const delay = (rules.getCrawlDelay(AGENT) ?? 0) * 1000;
+        if (delay > MAX_WAIT) { store.saveRobots(origin, { body, delay, until: at + day }); record(host, at, 'CRAWL_DELAY_LONG', 0); return { host, state: 'CRAWL_DELAY_LONG', requests, links: [] }; }
         gap = Math.max(5000, delay);
         // The site's crawl delay applies from this request on (the reservation made for robots.txt used 5 s).
         store.reserveHost(host, now(), gap, true);
@@ -167,7 +175,7 @@ export function createCompanyFeedDiscovery({ transport, store, now = Date.now, s
         // Every entry needs a real date inside the window (no undated, stale or future items).
         if (item.at === null || item.at < since || item.at > until) return;
         if (requireNewsy && !NEWSY.test(path)) return;
-        if (found.size < MAX_LINKS && !found.has(u)) found.set(u, item.title ?? '');
+        if (found.size < MAX_LINKS && !found.has(u)) found.set(u, { title: item.title ?? '', at: item.at });
       };
       for (let i = 0; i < feeds.length && requests < MAX_REQUESTS && found.size < MAX_LINKS; i++) {
         const r = await get(feeds[i], 4 * 1024 * 1024);
@@ -180,7 +188,7 @@ export function createCompanyFeedDiscovery({ transport, store, now = Date.now, s
           for (const k of kids.slice(0, 2)) if (feeds.length < MAX_FEEDS + 4) feeds.push(k.url);
         } else if (feed.kind !== 'UNKNOWN') for (const item of feed.items) take(item, feed.kind === 'URLSET');
       }
-      const links = [...found].map(([url, title]) => ({ sourceId: 'company:' + host, url, title: String(title).slice(0, 300), lastSeen: at, expiresAt: at + WINDOW }));
+      const links = [...found].map(([url, item]) => ({ sourceId: 'company:' + host, url, title: String(item.title).slice(0, 300), publishedAt: item.at, lastSeen: at, expiresAt: at + WINDOW }));
       record(host, at, links.length ? 'FOUND' : 'NO_RECENT', links.length);
       return { host, state: links.length ? 'FOUND' : 'NO_RECENT', requests, links };
     } catch {
