@@ -164,3 +164,20 @@ test('config: tickers are validated even without the other overseas fields', asy
   assert.throws(() => validateConfig(cfg([{ ...grant, tickers: ['bad!'] }])));
   assert.doesNotThrow(() => validateConfig(cfg([{ ...grant, feeds: ['/rss.xml'], issuerId: 'us-x', country: 'US', tickers: ['AMD', 'BF.B'] }])));
 });
+
+test('a draft without impacts never verifies overseas-only facts that are not anchors themselves', () => {
+  const s = new BacklogStore(':memory:');
+  try {
+    const snap = exportWith(s, { facts: [fact('f-ov', ['d-ov']), fact('f-kr', ['d-kr'])], impacts: [] });
+    assert.deepEqual(snap.facts.map(f => f.koreaPathVerified), [false, true]);
+  } finally { s.close(); }
+});
+
+test('a cited document with no source rows counts as overseas (fail closed)', () => {
+  const s = new BacklogStore(':memory:');
+  try {
+    s.db.prepare("INSERT INTO documents(id,title,body,published_at,expires_at) VALUES ('d-none','t','b',NULL,?)").run(kst('2026-12-01', '10:00'));
+    const snap = exportWith(s, { facts: [fact('f-none', ['d-none']), fact('f-ov', ['d-ov'])], impacts: [{ ...base().draft.impacts[1], factIds: ['f-none', 'f-ov'] }] });
+    assert.deepEqual(snap.facts.map(f => f.koreaPathVerified), [false, false]);
+  } finally { s.close(); }
+});

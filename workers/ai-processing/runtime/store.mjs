@@ -427,11 +427,13 @@ export class BacklogStore {
     // every impact cites one; otherwise its overseas-only facts stay unverified and the draft is held before delivery
     // (the cloud intake requires every claim to be Korea-path verified).
     const docSources = docId => this.db.prepare("SELECT json_extract(payload,'$.country') country,json_extract(payload,'$.issuerId') issuer FROM document_sources WHERE doc_id=?").all(docId);
-    const overseasDoc = docId => { const rows = docSources(docId); return rows.length > 0 && rows.every(row => row.country !== null); };
+    // Fail closed: a document whose source rows are missing counts as overseas (never as a domestic anchor).
+    const overseasDoc = docId => { const rows = docSources(docId); return rows.length === 0 || rows.every(row => row.country !== null); };
     const overseasOnly = fact => fact.refs.length > 0 && fact.refs.every(ref => overseasDoc(ref.docId));
     const anchor = fact => !overseasOnly(fact) || fact.subjectId !== null;
     const anchors = new Set(facts.filter(anchor).map(fact => fact.id));
-    const anchored = anchors.size > 0 && (draft.impacts ?? []).every(item => (item.factIds ?? []).some(id => anchors.has(id)));
+    // Only a draft with impacts can carry overseas facts on its anchors (a draft without impacts has no path to ride on).
+    const anchored = anchors.size > 0 && (draft.impacts ?? []).length > 0 && draft.impacts.every(item => (item.factIds ?? []).some(id => anchors.has(id)));
     const foreignIssuers = [...new Set((draft.source_refs ?? []).flatMap(ref => docSources(ref.docId).map(row => row.issuer)).filter(Boolean))].sort();
     const snapshot = { format: 'AI_DRAFT_EXPORT_V1', issueId, version, storyKey, angleKey: draft.angleKey, draft, catalogRef, verifiedAt: now,
       facts: facts.map(fact => {
