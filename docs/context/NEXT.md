@@ -4,8 +4,9 @@
 
 ## SEC EDGAR (2026-11-30, `aeaefa4`)
 
-- **사용자:** Lightsail 인스턴스가 응답 없음(22·80·443·핑). AWS 콘솔에서 재시작(필요하면 메모리 확인). 재시작 후 `& ./scripts/ops/ai-processor.ps1 deploy -Execute` → `status`에서 `sources.sec`(enabled 326, contact true) 확인, 몇 시간 뒤 `today.links`·`AI_SEC_FILER` 로그 확인.
-- CLOUD18은 이미 적용됨(처리기 배포 전이라 SEC 출처 문서는 아직 나가지 않음).
+- 처리기 `9791011` 배포됨(SEC 337곳·관보·스왑). 다음 확인: `status.json`의 `sources.sec.today`(links), `sources.federalRegister`(found·seen), 해외 모델 예산(하루 20) 소진 속도 — 6-K 일상 공시·관보가 예산을 많이 쓰면 6-K 항목 필터나 관보 선택 규칙 조정.
+- 스왑 사용량 확인(`free -m`), 다시 OOM이면 처리기 메모리 상한 검토.
+- **사용자:** Serper 키(serper.dev 가입, 무료 2,500회; 하루 최대 50회 사용), 유료 원문 구독 결정.
 
 ## 매칭·급변 검색·전체 검수 이후 (2026-11-29, 처리기·수집기 `21dda87`)
 
