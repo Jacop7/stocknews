@@ -1,0 +1,4651 @@
+{
+ "format": "OVERSEAS_ISSUERS_V1",
+ "plan": "docs/overseas-company-plan.md rev 3",
+ "decision": "2026-11-29 사용자 \"시작해줘\" (기업 사이트 목록 방식)",
+ "agent": "JudojuNews-OriginalReview/1.0",
+ "issuers": [
+  {
+   "issuerId": "us-abbvie",
+   "name": "AbbVie",
+   "country": "US",
+   "tickers": [
+    "ABBV"
+   ],
+   "domain": "abbvie.com",
+   "hosts": [
+    {
+     "host": "news.abbvie.com",
+     "feeds": [
+      "/index.php?s=2429&pagetemplate=rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "e3c19f386ba569224e6f8e66943fb949a0d9bda9aa2b96a8b54ad7a1c3311e59",
+     "samples": [
+      "https://news.abbvie.com/2026-11-23-AbbVies-RINVOQ-R-upadacitinib-Approved-as-the-First-Systemic-Therapy-in-the-U-S-to-Treat-Adult-and-Pediatric-Patients-With-Nonsegmental-Vitiligo",
+      "https://news.abbvie.com/2026-11-20-AbbVie-to-Present-at-the-Piper-Sandler-38th-Annual-Healthcare-Conference",
+      "https://news.abbvie.com/2026-11-19-AbbVie-to-Invest-More-than-200-Million-in-Puerto-Rico-to-Modernize-Barceloneta-Manufacturing-Campus"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-aecom",
+   "name": "AECOM",
+   "country": "US",
+   "tickers": [
+    "ACM"
+   ],
+   "domain": "aecom.com",
+   "hosts": [
+    {
+     "host": "investors.aecom.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "9a160139a067a95d95e620ecd401e1c611d32d14d9df5a8ad94a262db316b0c0",
+     "samples": [
+      "https://investors.aecom.com/news-releases/news-release-details/aecom-appointed-provide-program-management-services-support-15",
+      "https://investors.aecom.com/news-releases/news-release-details/aecom-selected-provide-programmatic-geotechnical-exploration-and",
+      "https://investors.aecom.com/news-releases/news-release-details/aecom-reports-fourth-quarter-and-full-year-fiscal-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-aerovironment",
+   "name": "AeroVironment",
+   "country": "US",
+   "tickers": [
+    "AVAV"
+   ],
+   "domain": "avinc.com",
+   "hosts": [
+    {
+     "host": "investor.avinc.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "7f7bde7f9f666b7a0dd261ba705daface783698de420fa760c36b0323a5bbcb0",
+     "samples": [
+      "https://investor.avinc.com/news-releases/news-release-details/aerovironment-inc-announce-second-quarter-fiscal-year-2027",
+      "https://investor.avinc.com/news-releases/news-release-details/av-awarded-landmark-405-million-international-order-locust-x3",
+      "https://investor.avinc.com/news-releases/news-release-details/av-secures-approximately-315-million-award-under-940-million"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-aeva",
+   "name": "Aeva",
+   "country": "US",
+   "tickers": [
+    "AEVA"
+   ],
+   "domain": "aeva.com",
+   "hosts": [
+    {
+     "host": "investors.aeva.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "3d8e3941293a4defaaff45a74f92dc13dfaa08e968807f1efdb958792143e46d",
+     "samples": [
+      "https://investors.aeva.com/news-releases/news-release-details/aeva-participate-upcoming-investor-events-9",
+      "https://investors.aeva.com/news-releases/news-release-details/aeva-reports-third-quarter-2026-results",
+      "https://investors.aeva.com/news-releases/news-release-details/aeva-expands-product-portfolio-optical-connectivity-market"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-aflac",
+   "name": "Aflac",
+   "country": "US",
+   "tickers": [
+    "AFL"
+   ],
+   "domain": "aflac.com",
+   "hosts": [
+    {
+     "host": "investors.aflac.com",
+     "feeds": [
+      "/rss/pressrelease.aspx"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "2930688a30ad7105f77f3263120e4281993c0f5cd87e5c07290e9f18041c2724",
+     "feedSha256": "6769dbaa492567273754e8b014a0d6910deeb5c9517a2c1c64374480be1c33e6",
+     "samples": [
+      "https://investors.aflac.com/press-releases/press-release-details/2026/Aflac-Incorporated-Announces-4-9-Increase-in-the-First-Quarter-2027-Dividend/default.aspx",
+      "https://investors.aflac.com/press-releases/press-release-details/2026/Aflac-Incorporated-Announces-Third-Quarter-2026-Results-Declares-Fourth-Quarter-Dividend/default.aspx",
+      "https://investors.aflac.com/press-releases/press-release-details/2026/For-Aflac-25-years-of-holiday-giving-is-just-ducky/default.aspx"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-alaska-air",
+   "name": "Alaska Air",
+   "country": "US",
+   "tickers": [
+    "ALK"
+   ],
+   "domain": "alaskaair.com",
+   "hosts": [
+    {
+     "host": "news.alaskaair.com",
+     "feeds": [
+      "/feed/"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "1f201f273e0a90441be6943baa7e6b729af70354fce88a004ed437cec9bd24ca",
+     "feedSha256": "739fdd42f62a962798ff0874e02f85a752ad66dbdf87f3b57a46945ffc14ba0a",
+     "samples": [
+      "https://news.alaskaair.com/company/alaska-and-hawaiian-unwrap-their-biggest-holiday-sale-ever/#utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=alaska-and-hawaiian-unwrap-their-biggest-holiday-sale-ever",
+      "https://news.alaskaair.com/community/alaska-and-hawaiian-air-cargo-teams-help-transport-200-kauai-pets-displaced-by-hurricane-lowell/#utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=alaska-and-hawaiian-air-cargo-teams-help-transport-200-kauai-pets-displaced-by-hurricane-lowell",
+      "https://news.alaskaair.com/company/alaska-airlines-statement-regarding-todays-law-enforcement-activity-at-sea/#utm_source=rss&#038;utm_medium=rss&#038;utm_campaign=alaska-airlines-statement-regarding-todays-law-enforcement-activity-at-sea"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-allison-transmission",
+   "name": "Allison Transmission",
+   "country": "US",
+   "tickers": [
+    "ALSN"
+   ],
+   "domain": "allisontransmission.com",
+   "hosts": [
+    {
+     "host": "ir.allisontransmission.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "f05d062ae25b53dd6dd20fb9d867f198f3aa865f902c98214af7550ee70d8d32",
+     "samples": [
+      "https://ir.allisontransmission.com/news-releases/news-release-details/allison-transmission-secures-67-million-contract-deliver",
+      "https://ir.allisontransmission.com/news-releases/news-release-details/allison-declares-quarterly-dividend-1",
+      "https://ir.allisontransmission.com/news-releases/news-release-details/allison-announces-third-quarter-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-ambarella",
+   "name": "Ambarella",
+   "country": "US",
+   "tickers": [
+    "AMBA"
+   ],
+   "domain": "ambarella.com",
+   "hosts": [
+    {
+     "host": "investor.ambarella.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "53803fba1885801c279bac921e5fde9fa54161d07a69b83787c921f72b4d31f6",
+     "samples": [
+      "https://investor.ambarella.com/news-releases/news-release-details/ambarella-inc-announces-third-quarter-fiscal-year-2027-financial",
+      "https://investor.ambarella.com/news-releases/news-release-details/ambarella-and-liquid-ai-partner-accelerate-device-native-agentic",
+      "https://investor.ambarella.com/news-releases/news-release-details/ambarella-and-sigma-connectivity-announce-strategic"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-amd",
+   "name": "AMD",
+   "country": "US",
+   "tickers": [
+    "AMD"
+   ],
+   "domain": "amd.com",
+   "hosts": [
+    {
+     "host": "newsroom.amd.com",
+     "feeds": [
+      "/rss.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "0c0020a0ea3cc84f01fc7e25a2da0fa1caaa55f1d30beb344ba52fd0ea09e928",
+     "feedSha256": "7aa84cfd7271e5b944bce19adb6191a8c507559b32861b90ff55199225174a36",
+     "samples": [
+      "https://newsroom.amd.com/news/microsoft-running-workload-validation-amd-helios-rackscale-solution/",
+      "https://newsroom.amd.com/news/amd-unsloth-bring-npu-support-agentic-ai-applications/",
+      "https://newsroom.amd.com/news/is-your-enterprise-data-infrastructure-ready-for-agentic-ai/"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-american-superconductor",
+   "name": "American Superconductor",
+   "country": "US",
+   "tickers": [
+    "AMSC"
+   ],
+   "domain": "amsc.com",
+   "hosts": [
+    {
+     "host": "ir.amsc.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "ca5312ee6672c03109070f7934782f2c603814d72f44f3373efaed8e650cee9c",
+     "samples": [
+      "https://ir.amsc.com/news-releases/news-release-details/amsc-reports-second-quarter-fiscal-year-2026-financial-results",
+      "https://ir.amsc.com/news-releases/news-release-details/amsc-report-second-quarter-fiscal-year-2026-financial-results",
+      "https://ir.amsc.com/news-releases/news-release-details/amsc-reports-first-quarter-fiscal-year-2026-financial-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-amgen",
+   "name": "Amgen",
+   "country": "US",
+   "tickers": [
+    "AMGN"
+   ],
+   "domain": "amgen.com",
+   "hosts": [
+    {
+     "host": "investors.amgen.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "688098ca29d3963b36e83a8ca15f658a15475e2d2034621f80180111bde0e64c",
+     "samples": [
+      "https://investors.amgen.com/news-releases/news-release-details/amgen-secures-pathway-us-launch-biosimilar-opdivor-following",
+      "https://investors.amgen.com/news-releases/news-release-details/amgen-present-citis-2026-global-healthcare-conference",
+      "https://investors.amgen.com/news-releases/news-release-details/amgen-present-9th-annual-evercore-isi-healthconx-conference"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-amkor-technology",
+   "name": "Amkor Technology",
+   "country": "US",
+   "tickers": [
+    "AMKR"
+   ],
+   "domain": "amkor.com",
+   "hosts": [
+    {
+     "host": "ir.amkor.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "9ddc917d415f40237251b2c20839da71cc3a63cb8a7ead9c55b282acff4ad01a",
+     "feedSha256": "73477bc308142347df82fbfe50d27c28d04e27388953ba9b9b575c32dbc793fe",
+     "samples": [
+      "https://ir.amkor.com/news-releases/news-release-details/amkor-technology-announces-increases-quarterly-dividend",
+      "https://ir.amkor.com/news-releases/news-release-details/amkor-technology-present-upcoming-conferences-20",
+      "https://ir.amkor.com/news-releases/news-release-details/amkor-technology-reports-financial-results-third-quarter-2026"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-amprius",
+   "name": "Amprius",
+   "country": "US",
+   "tickers": [
+    "AMPX"
+   ],
+   "domain": "amprius.com",
+   "hosts": [
+    {
+     "host": "ir.amprius.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "0f4e3f52cc47efd86299014847f8434430a6949f25cdbff4ba940f50558a4077",
+     "feedSha256": "d2835d7dcd4c383aa3b2631d284c9fe1c699bf01dad91e47533849ab92fe3390",
+     "samples": [
+      "https://ir.amprius.com/news-events/press-releases/detail/177/amprius-technologies-reports-third-quarter-2026-financial-results-and-recent-business-highlights",
+      "https://ir.amprius.com/news-events/press-releases/detail/176/amprius-technologies-announces-date-for-third-quarter-2026-results-and-business-updates",
+      "https://ir.amprius.com/news-events/press-releases/detail/175/amprius-secures-75-million-grant-for-american-high-energy-density-battery-production"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-applied-materials",
+   "name": "Applied Materials",
+   "country": "US",
+   "tickers": [
+    "AMAT"
+   ],
+   "domain": "appliedmaterials.com",
+   "hosts": [
+    {
+     "host": "investors.appliedmaterials.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "7e2b625619399ee2b1d3ee42cf34c1b98d64bdfb37716e55d2e9b7c98b411b0b",
+     "samples": [
+      "https://investors.appliedmaterials.com/news-releases/news-release-details/applied-materials-participate-upcoming-investor-conferences-16",
+      "https://investors.appliedmaterials.com/news-releases/news-release-details/applied-materials-announces-fourth-quarter-and-fiscal-year-2026",
+      "https://investors.appliedmaterials.com/news-releases/news-release-details/applied-materials-increase-its-strategic-investment-be"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-applied-optoelectronics",
+   "name": "Applied Optoelectronics",
+   "country": "US",
+   "tickers": [
+    "AAOI"
+   ],
+   "domain": "ao-inc.com",
+   "hosts": [
+    {
+     "host": "investors.ao-inc.com",
+     "feeds": [
+      "/news-releases?pagetemplate=rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "cbbcfb95de667c366b37477c80e8201378871741b1e9b7bfe79236262bd60c1b",
+     "samples": [
+      "https://investors.ao-inc.com/2026-11-25-Applied-Optoelectronics-to-Present-at-the-Raymond-James-TMT-Consumer-Conference",
+      "https://investors.ao-inc.com/2026-11-24-AOI-Announces-Multi-Year-Long-Term-Agreement-with-Tier-1-Hyperscale-Datacenter-Customer",
+      "https://investors.ao-inc.com/2026-11-06-Applied-Optoelectronics-Announces-Equity-Grants-To-Employees-Under-Inducement-Plan"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-array-technologies",
+   "name": "Array Technologies",
+   "country": "US",
+   "tickers": [
+    "ARRY"
+   ],
+   "domain": "arraytechinc.com",
+   "hosts": [
+    {
+     "host": "ir.arraytechinc.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "c95f25161fe3a7120b68c8cc6992d8b3dbc79130d5733cfa1b2facb694dbe078",
+     "samples": [
+      "https://ir.arraytechinc.com/news-releases/news-release-details/array-technologies-participate-upcoming-investor-conference",
+      "https://ir.arraytechinc.com/news-releases/news-release-details/array-technologies-reports-financial-results-third-quarter-2026",
+      "https://ir.arraytechinc.com/news-releases/news-release-details/array-technologies-and-shoals-technologies-group-announce"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-arrowhead",
+   "name": "Arrowhead",
+   "country": "US",
+   "tickers": [
+    "ARWR"
+   ],
+   "domain": "arrowheadpharma.com",
+   "hosts": [
+    {
+     "host": "ir.arrowheadpharma.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "95448b47697a4ab7ce0907a6c830f782da5c3f84c5326338a40da48b46dcc9d8",
+     "samples": [
+      "https://ir.arrowheadpharma.com/news-releases/news-release-details/arrowhead-pharmaceuticals-reports-inducement-grants-under-33",
+      "https://ir.arrowheadpharma.com/news-releases/news-release-details/arrowhead-pharmaceuticals-reports-2026-fiscal-year-end-results",
+      "https://ir.arrowheadpharma.com/news-releases/news-release-details/arrowhead-pharmaceuticals-participate-upcoming-investor-1"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-aurora-innovation",
+   "name": "Aurora Innovation",
+   "country": "US",
+   "tickers": [
+    "AUR"
+   ],
+   "domain": "aurora.tech",
+   "hosts": [
+    {
+     "host": "ir.aurora.tech",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "0f9e7968d0f7f49dde602903d30d5b2559f9bb6cce9945dab16d8f0e916c12a0",
+     "feedSha256": "42edb73382925c751c928c4174a4f55c400376adc405376453a360998ab4b4f4",
+     "samples": [
+      "https://ir.aurora.tech/news-events/press-releases/detail/155/aurora-announces-third-quarter-2026-results",
+      "https://ir.aurora.tech/news-events/press-releases/detail/154/charger-logistics-and-aurora-to-begin-scaling-autonomous-fleet-to-500-trucks",
+      "https://ir.aurora.tech/news-events/press-releases/detail/153/aurora-to-host-third-quarter-2026-business-review-conference-call-on-october-28-2026"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-axcelis",
+   "name": "Axcelis",
+   "country": "US",
+   "tickers": [
+    "ACLS"
+   ],
+   "domain": "axcelis.com",
+   "hosts": [
+    {
+     "host": "investor.axcelis.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "ebc7c7440a63e2174b45c809bae3fe3cd757bb98bd9d2da1dd2093c48ae00249",
+     "samples": [
+      "https://investor.axcelis.com/news-releases/news-release-details/axcelis-announces-participation-upcoming-investor-conference",
+      "https://investor.axcelis.com/news-releases/news-release-details/axcelis-announces-financial-results-third-quarter-2026",
+      "https://investor.axcelis.com/news-releases/news-release-details/axcelis-technologies-and-veeco-instruments-provide-update"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-biogen",
+   "name": "Biogen",
+   "country": "US",
+   "tickers": [
+    "BIIB"
+   ],
+   "domain": "biogen.com",
+   "hosts": [
+    {
+     "host": "investors.biogen.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "8e6ef7c583bdcd0683c40dac36636051bc6f8d973471e4659a90c044512fe061",
+     "samples": [
+      "https://investors.biogen.com/news-releases/news-release-details/stoke-therapeutics-and-biogen-announce-presentations-long-term",
+      "https://investors.biogen.com/news-releases/news-release-details/biogen-participate-december-healthcare-conferences",
+      "https://investors.biogen.com/news-releases/news-release-details/clarity-ad-csf-substudy-findings-lecanemab-treatment-and"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-boeing",
+   "name": "Boeing",
+   "country": "US",
+   "tickers": [
+    "BA"
+   ],
+   "domain": "boeing.com",
+   "hosts": [
+    {
+     "host": "investors.boeing.com",
+     "feeds": [
+      "/rss/pressrelease.aspx"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "480c2e4bb45a1d6f6aa1fe8f4456f7bdc5aac112350fb05457727149e549f8f3",
+     "feedSha256": "50568f9722df9302d03e884e4dbeddf512a379958679369d6e0380197a6a0a9b",
+     "samples": [
+      "https://investors.boeing.com/investors/news/press-release-details/2026/Malaysia-Aviation-Group-Commits-to-Order-up-to-16-Boeing-787-Dreamliner-Jets/default.aspx",
+      "https://investors.boeing.com/investors/news/press-release-details/2026/Avolon-Finalizes-Order-for-140-Boeing-737-10-Jets/default.aspx",
+      "https://investors.boeing.com/investors/news/press-release-details/2026/Boeing-and-Icelease-Sign-Agreement-for-up-to-Three-767-300-Boeing-Converted-Freighters/default.aspx"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-boston-beer",
+   "name": "Boston Beer",
+   "country": "US",
+   "tickers": [
+    "SAM"
+   ],
+   "domain": "bostonbeer.com",
+   "hosts": [
+    {
+     "host": "investors.bostonbeer.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "5048a4ddf579f2a3f5259b3669a460c87d8fd284fb0812d22a4613d64060566e",
+     "samples": [
+      "https://investors.bostonbeer.com/news-releases/news-release-details/boston-beer-company-names-phil-hodges-president-and-chief",
+      "https://investors.bostonbeer.com/news-releases/news-release-details/boston-beer-reports-third-quarter-financial-results-3",
+      "https://investors.bostonbeer.com/news-releases/news-release-details/boston-beer-appoints-allison-stransky-chief-marketing-officer"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-boston-scientific",
+   "name": "Boston Scientific",
+   "country": "US",
+   "tickers": [
+    "BSX"
+   ],
+   "domain": "bostonscientific.com",
+   "hosts": [
+    {
+     "host": "news.bostonscientific.com",
+     "feeds": [
+      "/news-releases?pagetemplate=rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "5b52b2e736a06592807c6a93dc609698121ce70f38871d3a2553d3fd31730bda",
+     "feedSha256": "99866b3515f578396ee18be68c634c7965d2080973bfc4e3c57e0d8eb1028c7a",
+     "samples": [
+      "https://news.bostonscientific.com/2026-11-19-Boston-Scientific-announces-pricing-of-3-0-billion-and-EUR4-25-billion-offerings-of-senior-notes",
+      "https://news.bostonscientific.com/2026-11-02-SIMPLAAFY-study-of-the-WATCHMAN-FLX-TM-Pro-Left-Atrial-Appendage-Closure-Device-meets-primary-endpoints",
+      "https://news.bostonscientific.com/2026-10-28-Boston-Scientific-announces-results-for-third-quarter-2026"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-boyd-gaming",
+   "name": "Boyd Gaming",
+   "country": "US",
+   "tickers": [
+    "BYD"
+   ],
+   "domain": "boydgaming.com",
+   "hosts": [
+    {
+     "host": "media.boydgaming.com",
+     "feeds": [
+      "/press-releases?pagetemplate=rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "d37b58e136060c92019b26cdc03a00afb3c2caae4493d7ec4c8bd35134b9ae14",
+     "samples": [
+      "https://media.boydgaming.com/press-releases?item=123140",
+      "https://media.boydgaming.com/press-releases?item=123139",
+      "https://media.boydgaming.com/press-releases?item=123138"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-broadcom",
+   "name": "Broadcom",
+   "country": "US",
+   "tickers": [
+    "AVGO"
+   ],
+   "domain": "broadcom.com",
+   "hosts": [
+    {
+     "host": "investors.broadcom.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "a585b5222e04c1191434276d054852fe3e5d097f0bfd3d49a416a38988d75ff1",
+     "samples": [
+      "https://investors.broadcom.com/news-releases/news-release-details/broadcom-contributes-vm-api-open-source-project-cloud-native",
+      "https://investors.broadcom.com/news-releases/news-release-details/broadcom-inc-announce-fourth-quarter-and-fiscal-year-2026",
+      "https://investors.broadcom.com/news-releases/news-release-details/new-broadcom-enhancements-truesource-spring-enterprise-hub-and"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-bwx-technologies",
+   "name": "BWX Technologies",
+   "country": "US",
+   "tickers": [
+    "BWXT"
+   ],
+   "domain": "bwxt.com",
+   "hosts": [
+    {
+     "host": "www.bwxt.com",
+     "feeds": [
+      "/feed/"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "b8c14612b98d7c60015592739e382ab9ea1a509b586f265075e02e777856b32e",
+     "feedSha256": "74bfeb171357db30855c3fda9b2120d4f8c7034163c60debb2fefbcc0eff72d1",
+     "samples": [
+      "https://www.bwxt.com/westinghouse-canada-awards-bwxt-ap1000-manufacturing-qualification-contracts/",
+      "https://www.bwxt.com/bwxt-completes-cambridge-facility-expansion-prepares-for-future-nuclear-new-build/",
+      "https://www.bwxt.com/read-our-november-community-update-2/"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-campbell-s",
+   "name": "Campbell's",
+   "country": "US",
+   "tickers": [
+    "CPB"
+   ],
+   "domain": "thecampbellscompany.com",
+   "hosts": [
+    {
+     "host": "investor.thecampbellscompany.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "446a6dba3685a698289e32424e56ae96e956698302192e2d2876c8def8b1b35b",
+     "samples": [
+      "https://investor.thecampbellscompany.com/news-releases/news-release-details/campbells-company-report-first-quarter-fiscal-2027-results",
+      "https://investor.thecampbellscompany.com/news-releases/news-release-details/campbells-company-declares-quarterly-dividend-5",
+      "https://investor.thecampbellscompany.com/news-releases/news-release-details/campbells-company-participate-fireside-chat-barclays-global"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-capital-one",
+   "name": "Capital One",
+   "country": "US",
+   "tickers": [
+    "COF"
+   ],
+   "domain": "capitalone.com",
+   "hosts": [
+    {
+     "host": "investor.capitalone.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "07905b276a4bd58a2e506243a9fb4a69a209f21b8e8b426fd18f113aeced612d",
+     "samples": [
+      "https://investor.capitalone.com/news-releases/news-release-details/capital-one-announces-quarterly-dividend-88",
+      "https://investor.capitalone.com/news-releases/news-release-details/capital-one-reports-third-quarter-2026-net-income-35-billion-or",
+      "https://investor.capitalone.com/news-releases/news-release-details/capital-one-financial-corporation-webcast-conference-call-85"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-charter-communications",
+   "name": "Charter Communications",
+   "country": "US",
+   "tickers": [
+    "CHTR"
+   ],
+   "domain": "charter.com",
+   "hosts": [
+    {
+     "host": "ir.charter.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "176eb5243ef7a5aab81d81d9ce9022c12f7c4fb5a7fd392f03abb92fc1ac3fbd",
+     "samples": [
+      "https://ir.charter.com/news-releases/news-release-details/charter-announces-expiration-and-results-tender-offers-eight",
+      "https://ir.charter.com/news-releases/news-release-details/charter-announces-pricing-terms-tender-offers-eight-series-notes",
+      "https://ir.charter.com/news-releases/news-release-details/charter-announces-tender-offers-eight-series-notes"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-chemours",
+   "name": "Chemours",
+   "country": "US",
+   "tickers": [
+    "CC"
+   ],
+   "domain": "chemours.com",
+   "hosts": [
+    {
+     "host": "investors.chemours.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "9fee274c8ef6a9c1aed9d637b5f981606268d92e4d130da3fb5ba243d85130b9",
+     "samples": [
+      "https://investors.chemours.com/news-releases/news-release-details/chemours-company-announces-retirement-kristine-wellman-and",
+      "https://investors.chemours.com/news-releases/news-release-details/chemours-launches-faizeontm-two-phase-liquid-cooling-solutions",
+      "https://investors.chemours.com/news-releases/news-release-details/chemours-company-reports-third-quarter-results-0"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-cleveland-cliffs",
+   "name": "Cleveland-Cliffs",
+   "country": "US",
+   "tickers": [
+    "CLF"
+   ],
+   "domain": "clevelandcliffs.com",
+   "hosts": [
+    {
+     "host": "www.clevelandcliffs.com",
+     "feeds": [
+      "/news/news-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "cebe53d725e85f1b00fa8c46acd9fbe8b5f82903316c9a45e657dc7d2d642956",
+     "feedSha256": "f98249e7d4f3f1606da8f8941ede4e71067b16378e0efdad18b063ed920e10e1",
+     "samples": [
+      "https://www.clevelandcliffs.com/news/news-releases/detail/708/stelco-to-recall-hamilton-workforce-in-response-to-improved",
+      "https://www.clevelandcliffs.com/news/news-releases/detail/707/cleveland-cliffs-reaches-new-four-year-labor-agreements",
+      "https://www.clevelandcliffs.com/news/news-releases/detail/706/cleveland-cliffs-confirms-full-compliance-with-stelco"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-coca-cola",
+   "name": "Coca-Cola",
+   "country": "US",
+   "tickers": [
+    "KO"
+   ],
+   "domain": "coca-colacompany.com",
+   "hosts": [
+    {
+     "host": "investors.coca-colacompany.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "73a16b4b9892cfe928c01f8968fa57bcf00ed61e9685df60480cca4e8e2282eb",
+     "feedSha256": "cb502818d6a98dd2b4a56785f7db4cdc21807c7603cf8e197c29d46999b2ad9f",
+     "samples": [
+      "https://investors.coca-colacompany.com/news-events/press-releases/detail/1179/the-coca-cola-company-and-gutsche-family-investments-close-on-sale-of-controlling-interest-in-coca-cola-beverages-africa-to-coca-cola-hbc-ag",
+      "https://investors.coca-colacompany.com/news-events/press-releases/detail/1178/the-coca-cola-company-names-david-elkins-as-incoming-chief-financial-officer",
+      "https://investors.coca-colacompany.com/news-events/press-releases/detail/1177/the-coca-cola-company-announces-participation-in-morgan-stanley-global-consumer-retail-conference"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-coherent",
+   "name": "Coherent",
+   "country": "US",
+   "tickers": [
+    "COHR"
+   ],
+   "domain": "coherent.com",
+   "hosts": [
+    {
+     "host": "ir.coherent.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "ef819bb0cac5e3a7e55f0c05eca511a54603b80d4154e4f5647c0dd8f983f129",
+     "samples": [
+      "https://ir.coherent.com/news-releases/news-release-details/coherent-ranks-33-times-americas-top-manufacturers-2027-list",
+      "https://ir.coherent.com/news-releases/news-release-details/coherent-named-forbes-americas-best-companies-list-second",
+      "https://ir.coherent.com/news-releases/news-release-details/coherent-corp-reports-first-quarter-fiscal-2027-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-cohu",
+   "name": "Cohu",
+   "country": "US",
+   "tickers": [
+    "COHU"
+   ],
+   "domain": "cohu.com",
+   "hosts": [
+    {
+     "host": "ir.cohu.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "ac74779fb4479f295cb7e87878f8ff0bd3f63f7624e90f557b1a72fa122ecb1a",
+     "samples": [
+      "https://ir.cohu.com/news-releases/news-release-details/cohu-eclipsetm-handler-selected-production-test-next-generation",
+      "https://ir.cohu.com/news-releases/news-release-details/cohu-present-upcoming-investor-conference-2",
+      "https://ir.cohu.com/news-releases/news-release-details/cohu-reports-third-quarter-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-columbia-sportswear",
+   "name": "Columbia Sportswear",
+   "country": "US",
+   "tickers": [
+    "COLM"
+   ],
+   "domain": "columbia.com",
+   "hosts": [
+    {
+     "host": "investor.columbia.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "41a207f3f0a34b911b5f06692aa38f3d3ec9af7c46cc14dc2296c6ce53a80295",
+     "samples": [
+      "https://investor.columbia.com/news-events/press-releases/detail/393/columbia-sportswear-company-reports-third-quarter-2026",
+      "https://investor.columbia.com/news-events/press-releases/detail/392/columbia-sportswear-to-give-away-survival-bunker-with",
+      "https://investor.columbia.com/news-events/press-releases/detail/391/columbia-sportswear-company-to-announce-third-quarter-2026"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-comcast",
+   "name": "Comcast",
+   "country": "US",
+   "tickers": [
+    "CMCSA"
+   ],
+   "domain": "cmcsa.com",
+   "hosts": [
+    {
+     "host": "www.cmcsa.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "f94d503cd98c703c06c43d5f12f9fd9840b6267fb4b7a0f2deaa5bc6cb93978f",
+     "samples": [
+      "https://www.cmcsa.com/news-releases/news-release-details/comcast-participate-ubs-investor-conference-9",
+      "https://www.cmcsa.com/news-releases/news-release-details/comcast-declares-quarterly-dividend-57",
+      "https://www.cmcsa.com/news-releases/news-release-details/comcast-reports-3rd-quarter-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-comfort-systems-usa",
+   "name": "Comfort Systems USA",
+   "country": "US",
+   "tickers": [
+    "FIX"
+   ],
+   "domain": "comfortsystemsusa.com",
+   "hosts": [
+    {
+     "host": "investors.comfortsystemsusa.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "dd8ed7dbdca5d3eac0551cfa27d34e020635caa130cb4869cef39b5d8d83f233",
+     "samples": [
+      "https://investors.comfortsystemsusa.com/news-releases/news-release-details/comfort-systems-usa-increases-stock-repurchase-program-8",
+      "https://investors.comfortsystemsusa.com/news-releases/news-release-details/comfort-systems-usa-increases-quarterly-dividend-31",
+      "https://investors.comfortsystemsusa.com/news-releases/news-release-details/comfort-systems-usa-reports-third-quarter-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-commercial-metals",
+   "name": "Commercial Metals",
+   "country": "US",
+   "tickers": [
+    "CMC"
+   ],
+   "domain": "cmc.com",
+   "hosts": [
+    {
+     "host": "ir.cmc.com",
+     "feeds": [
+      "/feed/"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "30497910e90ce0b3a59905928fc12d43aec10b8aa5c3f0facdbf1d4ac09dcb6e",
+     "feedSha256": "418426aa271e2798dc60cb6ce92a07bcc5aa0a947b8ef3ba85f310b555d8b643",
+     "samples": [
+      "https://ir.cmc.com/cmc-announces-cfo-retirement-and-succession-plan-appoints-kenji-hashimoto-as-deputy-cfo/",
+      "https://ir.cmc.com/cmc-reports-fourth-quarter-and-full-year-fiscal-2026-results/",
+      "https://ir.cmc.com/cmc-announces-quarterly-dividend-of-0-20-per-share-2/"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-constellation-brands",
+   "name": "Constellation Brands",
+   "country": "US",
+   "tickers": [
+    "STZ"
+   ],
+   "domain": "cbrands.com",
+   "hosts": [
+    {
+     "host": "ir.cbrands.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "1fd953598422d29b0acb16acc18d20494533305eb744c28c4b0d50208d6ababc",
+     "feedSha256": "5df58c9f1d4e4d8c0fc5c51abd2ac463a6438f6b7b24afdd67e889a8cecf3ddd",
+     "samples": [
+      "https://ir.cbrands.com/news-events/press-releases/detail/348/constellation-brands-to-present-at-the-2026-morgan-stanley-global-consumer-retail-conference-on-december-1-2026",
+      "https://ir.cbrands.com/news-events/press-releases/detail/347/constellation-brands-announces-acquisition-of-spirit-based-ready-to-drink-brand-spikedade",
+      "https://ir.cbrands.com/news-events/press-releases/detail/346/constellation-brands-reports-second-quarter-fiscal-2027-financial-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-danaher",
+   "name": "Danaher",
+   "country": "US",
+   "tickers": [
+    "DHR"
+   ],
+   "domain": "danaher.com",
+   "hosts": [
+    {
+     "host": "investors.danaher.com",
+     "feeds": [
+      "/press-releases?pagetemplate=rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "3773aff195b1e6aae3916f54f9c30e7534bf5db3c380e7e64bf72cec43e1bcfd",
+     "samples": [
+      "https://investors.danaher.com/2026-11-20-Danaher-Collaborates-with-Microsoft-to-Make-Scientific-Instruments-Agentically-Connected-and-Laboratories-More-Intelligent",
+      "https://investors.danaher.com/2026-11-02-Danaher-to-Present-at-UBS-Global-and-Jefferies-Global-Healthcare-Conferences",
+      "https://investors.danaher.com/2026-10-21-Danaher-Reports-Third-Quarter-2026-Results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-deckers-outdoor",
+   "name": "Deckers Outdoor",
+   "country": "US",
+   "tickers": [
+    "DECK"
+   ],
+   "domain": "deckers.com",
+   "hosts": [
+    {
+     "host": "ir.deckers.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "b670bd62b4d625ca722bd6d2f3ef6752e296df33f477f04ff7796a8ecc2acb1a",
+     "feedSha256": "75d68d9a28fe5077520e4f8ef438cde7a28a277467bd524f34941e161f7f251a",
+     "samples": [
+      "https://ir.deckers.com/news-events/press-releases/detail/669/ugg-bloomingdales-bring-fashion-food-self-expression-to-the-holidays-with-ugg-parlor-at-forty-carrots",
+      "https://ir.deckers.com/news-events/press-releases/detail/668/ugg-gifts-the-feeling-this-holiday-with-jt-lunay-megan-skiendiel-yeat-in-star-studded-gift-exchange",
+      "https://ir.deckers.com/news-events/press-releases/detail/667/deckers-brands-appoints-rati-sahi-levesque-to-board-of-directors"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-delta-air-lines",
+   "name": "Delta Air Lines",
+   "country": "US",
+   "tickers": [
+    "DAL"
+   ],
+   "domain": "delta.com",
+   "hosts": [
+    {
+     "host": "news.delta.com",
+     "feeds": [
+      "/rss.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "f9ef6f22de94b715f85d19e2e9f10bbe23cfca4c6f856ba1d61954f1a3172bce",
+     "feedSha256": "7393eb03a1d82885565d2a32b0ef201018da30226e31b7c9c75f9237ad8cb822",
+     "samples": [
+      "https://news.delta.com/flight-attendant-day-84-joyce-olson-earns-her-wings",
+      "https://news.delta.com/delta-air-lines-and-fundacion-patagonia-azul-helped-shape-next-generation-juan-fernandez-guardians",
+      "https://news.delta.com/10-ways-make-holiday-travel-easier-delta-app-and-delta-concierge"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-dillard-s",
+   "name": "Dillard's",
+   "country": "US",
+   "tickers": [
+    "DDS"
+   ],
+   "domain": "dillards.com",
+   "hosts": [
+    {
+     "host": "investor.dillards.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "fd410c8c48f96be9d5e6fa0b449970bbe730b5934391962d1907da4b4434b349",
+     "samples": [
+      "https://investor.dillards.com/news-releases/news-release-details/dillards-inc-announces-special-dividend-3500-share-and-quarterly",
+      "https://investor.dillards.com/news-releases/news-release-details/dillards-inc-reports-third-quarter-and-year-date-results-3",
+      "https://investor.dillards.com/news-releases/news-release-details/correction-dillards-inc-report-third-quarter-and-year-date"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-echostar",
+   "name": "EchoStar",
+   "country": "US",
+   "tickers": [
+    "ECHO"
+   ],
+   "domain": "echostar.com",
+   "hosts": [
+    {
+     "host": "ir.echostar.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "57a05f4f6a1c8e108430f3df07607018b6af1305d7219af9e8525fa9a2594615",
+     "samples": [
+      "https://ir.echostar.com/news-releases/news-release-details/boost-mobile-brings-back-12-days-boostmas-sweepstakes-part-its",
+      "https://ir.echostar.com/news-releases/news-release-details/boost-mobile-teams-mike-tyson-knock-out-wireless-hidden-fees-new",
+      "https://ir.echostar.com/news-releases/news-release-details/dish-teams-united-airlines-provide-live-football-35000-feet"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-eli-lilly",
+   "name": "Eli Lilly",
+   "country": "US",
+   "tickers": [
+    "LLY"
+   ],
+   "domain": "lilly.com",
+   "hosts": [
+    {
+     "host": "investor.lilly.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "a4ca3c79568db3dc5bf16b62866727cee6a4753dcb1c6254b365c0f6ff2c1485",
+     "samples": [
+      "https://investor.lilly.com/news-releases/news-release-details/lilly-highlights-strength-breast-cancer-portfolio-new-data",
+      "https://investor.lilly.com/news-releases/news-release-details/lilly-host-innovation-day-2026",
+      "https://investor.lilly.com/news-releases/news-release-details/lilly-present-new-data-across-zepbound-foundayo-eloratzp-and"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-emerson",
+   "name": "Emerson",
+   "country": "US",
+   "tickers": [
+    "EMR"
+   ],
+   "domain": "emerson.com",
+   "hosts": [
+    {
+     "host": "ir.emerson.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "9519983219cdf1cb264dd69fecb36864e90c9c07fec1e0bd8f19118d911a3461",
+     "feedSha256": "aef3e096a73eb3aec9da048c477a1de1d198b6f410e4edeeab300b831073f298",
+     "samples": [
+      "https://ir.emerson.com/news-events/press-releases/detail/651/emerson-to-present-at-the-2026-ubs-global-industrials-transportation-conference",
+      "https://ir.emerson.com/news-events/press-releases/detail/649/emerson-reports-fourth-quarter-and-full-year-2026-results-provides-initial-2027-outlook",
+      "https://ir.emerson.com/news-events/press-releases/detail/648/emerson-schedules-fourth-quarter-and-full-year-2026-earnings-release-and-conference-call"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-enovix",
+   "name": "Enovix",
+   "country": "US",
+   "tickers": [
+    "ENVX"
+   ],
+   "domain": "enovix.com",
+   "hosts": [
+    {
+     "host": "ir.enovix.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "7e6879fe02973ab1b454e9744c44ce326c7f2faa18a0016d056ba32172aa5e0f",
+     "samples": [
+      "https://ir.enovix.com/news-releases/news-release-details/enovix-announces-design-win-next-generation-smart-eyewear",
+      "https://ir.enovix.com/news-releases/news-release-details/enovix-distributes-dividend-warrants-stockholders-0",
+      "https://ir.enovix.com/news-releases/news-release-details/drones-drive-strong-envx-revenue-growth"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-enphase-energy",
+   "name": "Enphase Energy",
+   "country": "US",
+   "tickers": [
+    "ENPH"
+   ],
+   "domain": "enphase.com",
+   "hosts": [
+    {
+     "host": "investor.enphase.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "defa0f81b3177b543481e1b3b5bcc02382c9bb7950e85ae62c83d7b6e57b25de",
+     "samples": [
+      "https://investor.enphase.com/news-releases/news-release-details/enphase-energy-showcase-product-innovations-re-2026",
+      "https://investor.enphase.com/news-releases/news-release-details/enphase-energy-announces-more-8-million-iq-microinverters-and",
+      "https://investor.enphase.com/news-releases/news-release-details/enphase-energy-reports-financial-results-third-quarter-2026"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-eos-energy",
+   "name": "Eos Energy",
+   "country": "US",
+   "tickers": [
+    "EOSE"
+   ],
+   "domain": "eose.com",
+   "hosts": [
+    {
+     "host": "investors.eose.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "aecba56fb9f46d92ef92b7b675b28800f431d86710818122e882a7ed06327945",
+     "samples": [
+      "https://investors.eose.com/news-releases/news-release-details/eos-energy-enterprises-reports-third-quarter-2026-revenue-827",
+      "https://investors.eose.com/news-releases/news-release-details/eos-energy-enterprises-announces-preliminary-third-quarter-2026",
+      "https://investors.eose.com/news-releases/news-release-details/eos-energy-enterprises-receives-87-million-advance-under-us"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-evercore",
+   "name": "Evercore",
+   "country": "US",
+   "tickers": [
+    "EVR"
+   ],
+   "domain": "evercore.com",
+   "hosts": [
+    {
+     "host": "investors.evercore.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "0ff9b0c378718548677b56416e7881034f1fcb03f4e06ad688e049319036bfd3",
+     "samples": [
+      "https://investors.evercore.com/news-releases/news-release-details/alex-tracy-joins-evercore-senior-managing-director-liability",
+      "https://investors.evercore.com/news-releases/news-release-details/evercore-reports-third-quarter-2026-results-quarterly-dividend",
+      "https://investors.evercore.com/news-releases/news-release-details/evercore-isi-ranked-no-1-weighted-basis-2026-extel-all-america"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-everspin",
+   "name": "Everspin",
+   "country": "US",
+   "tickers": [
+    "MRAM"
+   ],
+   "domain": "everspin.com",
+   "hosts": [
+    {
+     "host": "investor.everspin.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "38f640924696dc8991bf099672fee50047c3f3fed33976bd9191a4756dbc28e8",
+     "samples": [
+      "https://investor.everspin.com/news-releases/news-release-details/everspin-reports-unaudited-third-quarter-2026-financial-results",
+      "https://investor.everspin.com/news-releases/news-release-details/everspin-technologies-chair-new-jedecr-task-group-exploring",
+      "https://investor.everspin.com/news-releases/news-release-details/everspin-announces-date-third-quarter-2026-financial-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-exxonmobil",
+   "name": "ExxonMobil",
+   "country": "US",
+   "tickers": [
+    "XOM"
+   ],
+   "domain": "exxonmobil.com",
+   "hosts": [
+    {
+     "host": "investor.exxonmobil.com",
+     "feeds": [
+      "/company-information/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "c9ad839a49b37174b504de298a0a52de1740d024ad8b67cb2a20f69a2838e97f",
+     "feedSha256": "7bd8b5a41036668e465b4ba40bc1f42be956197f0048d2bbe21763c42471706b",
+     "samples": [
+      "https://investor.exxonmobil.com/company-information/press-releases/detail/1217/exxonmobil-announces-pricing-terms-expiration-and-results",
+      "https://investor.exxonmobil.com/company-information/press-releases/detail/1216/exxonmobil-starts-production-at-uaru-raising-guyanas",
+      "https://investor.exxonmobil.com/company-information/press-releases/detail/1215/exxonmobil-cash-tender-offers-to-purchase-certain"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-fluence-energy",
+   "name": "Fluence Energy",
+   "country": "US",
+   "tickers": [
+    "FLNC"
+   ],
+   "domain": "fluenceenergy.com",
+   "hosts": [
+    {
+     "host": "ir.fluenceenergy.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "4c51c738ebb93e7027c15179c996c3ca37496c362d58e9bbb9b8d204effeb585",
+     "samples": [
+      "https://ir.fluenceenergy.com/news-releases/news-release-details/fluence-energy-inc-reports-2026-financial-results",
+      "https://ir.fluenceenergy.com/news-releases/news-release-details/fluence-unveils-pace-partner-program-launching-linxon-agreement",
+      "https://ir.fluenceenergy.com/news-releases/news-release-details/fluence-strengthens-executive-leadership-team-accelerate"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-formfactor",
+   "name": "FormFactor",
+   "country": "US",
+   "tickers": [
+    "FORM"
+   ],
+   "domain": "formfactor.com",
+   "hosts": [
+    {
+     "host": "investors.formfactor.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "52437bfee32091a1c28b698016ed10d870ef485d6f1069f184ffc21249b50a84",
+     "samples": [
+      "https://investors.formfactor.com/news-releases/news-release-details/formfactor-announces-participation-upcoming-conferences-26",
+      "https://investors.formfactor.com/news-releases/news-release-details/formfactor-publishes-comprehensive-sustainability-report",
+      "https://investors.formfactor.com/news-releases/news-release-details/formfactor-inc-reports-2026-third-quarter-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-ftc-solar",
+   "name": "FTC Solar",
+   "country": "US",
+   "tickers": [
+    "FTCI"
+   ],
+   "domain": "ftcsolar.com",
+   "hosts": [
+    {
+     "host": "investor.ftcsolar.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "d8f226fd7431389ee135c6b3f8bce20d95fb8447c26f4969a28c38089f1fea4d",
+     "samples": [
+      "https://investor.ftcsolar.com/news-releases/news-release-details/dnv-study-highlights-ftc-solar-pioneer-constructability-and",
+      "https://investor.ftcsolar.com/news-releases/news-release-details/ftc-solar-launches-fieldiq-give-epcs-greater-visibility",
+      "https://investor.ftcsolar.com/news-releases/news-release-details/ftc-solar-introduces-suncaretm-preventive-maintenance-program"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-g-iii-apparel",
+   "name": "G-III Apparel",
+   "country": "US",
+   "tickers": [
+    "GIII"
+   ],
+   "domain": "giii.com",
+   "hosts": [
+    {
+     "host": "ir.giii.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "1c39c0a760d2c9616a3ee670b6cd9b483ab28740bc4febff49bca303b95d4cbd",
+     "samples": [
+      "https://ir.giii.com/news-releases/news-release-details/g-iii-apparel-group-declares-quarterly-dividend-2",
+      "https://ir.giii.com/news-releases/news-release-details/g-iii-apparel-group-announces-date-third-quarter-fiscal-2027",
+      "https://ir.giii.com/news-releases/news-release-details/irina-shayk-returns-new-light-donna-karan-new-yorks-fallwinter"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-ge-healthcare",
+   "name": "GE HealthCare",
+   "country": "US",
+   "tickers": [
+    "GEHC"
+   ],
+   "domain": "gehealthcare.com",
+   "hosts": [
+    {
+     "host": "investor.gehealthcare.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "44e54acd5a28b3a0a32d6d7a755e3a0e47d533ef3ae1b33c740a0e4ac63e86b4",
+     "samples": [
+      "https://investor.gehealthcare.com/news-releases/news-release-details/ge-healthcare-advances-total-body-petct-innovation-omni-128-cm",
+      "https://investor.gehealthcare.com/news-releases/news-release-details/ge-healthcare-expands-ct-portfolio-new-imaging-systems-and-ai",
+      "https://investor.gehealthcare.com/news-releases/news-release-details/ge-healthcare-introduces-new-capability-seamless-reading-and"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-generac",
+   "name": "Generac",
+   "country": "US",
+   "tickers": [
+    "GNRC"
+   ],
+   "domain": "generac.com",
+   "hosts": [
+    {
+     "host": "investors.generac.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "bc1a3eadf0b1023e4f74511d11cedb9c115dec2c40d8a627868fa40aa4637e58",
+     "samples": [
+      "https://investors.generac.com/news-releases/news-release-details/generac-pwrmicro-named-best-show-2026-solar-power-world-top",
+      "https://investors.generac.com/news-releases/news-release-details/generac-encourages-homeowners-prepare-unpredictable-and",
+      "https://investors.generac.com/news-releases/news-release-details/ecobee-introduces-home-summary-simplify-connected-home"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-general-motors",
+   "name": "General Motors",
+   "country": "US",
+   "tickers": [
+    "GM"
+   ],
+   "domain": "gm.com",
+   "hosts": [
+    {
+     "host": "investors.gm.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "9d485372d53b92ac025d06f672367b05ba78351d06f97f95ae082ed642bc0a66",
+     "samples": [
+      "https://investors.gm.com/news-releases/news-release-details/gm-announces-transfer-stock-exchange-listing-nasdaq",
+      "https://investors.gm.com/news-releases/news-release-details/q3-2026-letter-shareholders",
+      "https://investors.gm.com/news-releases/news-release-details/gm-releases-2026-third-quarter-results-and-updates-full-year"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-globalfoundries",
+   "name": "GlobalFoundries",
+   "country": "US",
+   "tickers": [
+    "GFS"
+   ],
+   "domain": "gf.com",
+   "hosts": [
+    {
+     "host": "investors.gf.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "16818d4a52de4d4baa038e73490e145e6758910f334e0db4570a3654feba62f9",
+     "samples": [
+      "https://investors.gf.com/news-releases/news-release-details/globalfoundries-breaks-ground-first-new-semiconductor-fab-under",
+      "https://investors.gf.com/news-releases/news-release-details/globalfoundries-reports-third-quarter-2026-financial-results",
+      "https://investors.gf.com/news-releases/news-release-details/globalfoundries-selected-operate-two-new-semiconductor-fabs-new"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-globalstar",
+   "name": "Globalstar",
+   "country": "US",
+   "tickers": [
+    "GSAT"
+   ],
+   "domain": "globalstar.com",
+   "hosts": [
+    {
+     "host": "investors.globalstar.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "649839334a94244d303b7bd418e1b4155de8eda19d00b7ac577115e7491eddc4",
+     "samples": [
+      "https://investors.globalstar.com/news-releases/news-release-details/france-authorizes-globalstars-third-generation-c-3-system",
+      "https://investors.globalstar.com/news-releases/news-release-details/globalstar-announces-third-quarter-2026-financial-results",
+      "https://investors.globalstar.com/news-releases/news-release-details/xcom-ran-wins-gold-stevier-2026-award-technology-excellence"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-halozyme",
+   "name": "Halozyme",
+   "country": "US",
+   "tickers": [
+    "HALO"
+   ],
+   "domain": "halozyme.com",
+   "hosts": [
+    {
+     "host": "ir.halozyme.com",
+     "feeds": [
+      "/rss/pressrelease.aspx"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "23179b29f0121cced775f6ada1873983bba5c439eba337cecd0e57a78320d72c",
+     "feedSha256": "0227ddef7611bc3f47f8485db97cbcd9713f22db9d3898e246b2afa85a7864ed",
+     "samples": [
+      "https://ir.halozyme.com/news/news-details/2026/Halozyme-to-Participate-in-the-9th-Annual-Evercore-Healthcare-Conference/default.aspx",
+      "https://ir.halozyme.com/news/news-details/2026/Halozyme-Provides-Update-on-German-Preliminary-Injunction-Hearing/default.aspx",
+      "https://ir.halozyme.com/news/news-details/2026/Halozyme-Reaffirms-It-Projects-Zero-to-Minimal-Impact-to-Royalty-Revenue-Through-At-Least-2035-Based-on-Medicare-Drug-Price-Negotiation-Program-Final-Rule-for-IPAY-2029/default.aspx"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-hilton",
+   "name": "Hilton",
+   "country": "US",
+   "tickers": [
+    "HLT"
+   ],
+   "domain": "hilton.com",
+   "hosts": [
+    {
+     "host": "ir.hilton.com",
+     "feeds": [
+      "/news-events/investor-news/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "600fb43f03a192d1b764237496715ccab44c72f5e83c7aaed7c690f5f4b7dcc4",
+     "feedSha256": "1f71a9327a250f1236d34eb2c9878fd492f5cc9edd8a4fc2a8cbd0003bf18507",
+     "samples": [
+      "https://ir.hilton.com/news-events/investor-news/detail/421/hilton-named-no-1-on-worlds-best-workplaces-list-for-second-consecutive-year-remains-only-hospitality-company-ever-to-top-the-prestigious-list",
+      "https://ir.hilton.com/news-events/investor-news/detail/419/hilton-reports-third-quarter-results",
+      "https://ir.hilton.com/news-events/investor-news/detail/417/hilton-announces-planned-transfer-of-stock-listing-to-nasdaq"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-huntington-bancshares",
+   "name": "Huntington Bancshares",
+   "country": "US",
+   "tickers": [
+    "HBAN"
+   ],
+   "domain": "huntington.com",
+   "hosts": [
+    {
+     "host": "ir.huntington.com",
+     "feeds": [
+      "/news-presentations/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "64728281274ed387e5f6734855831cc2d91a218771c83d0e3d3ddb44828455f8",
+     "feedSha256": "04af2458a32dd5a8395d5e7d3140203657ca2234de4aa2097e45d9c008544137",
+     "samples": [
+      "https://ir.huntington.com/news-presentations/press-releases/detail/1034/huntington-bank-announces-treasury-solution-that-turns-multi-bank-complexity-into-improved-liquidity-management",
+      "https://ir.huntington.com/news-presentations/press-releases/detail/1033/huntington-bank-names-scott-colcombe-regional-president-for-tristate-region-following-susie-shipleys-promotion",
+      "https://ir.huntington.com/news-presentations/press-releases/detail/1032/huntington-bank-announces-1-million-in-support-for-westside-future-fund"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-hyatt",
+   "name": "Hyatt",
+   "country": "US",
+   "tickers": [
+    "H"
+   ],
+   "domain": "hyatt.com",
+   "hosts": [
+    {
+     "host": "newsroom.hyatt.com",
+     "feeds": [
+      "/news-releases?pagetemplate=rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "0868f712877e08da68113380a35e0455c69dcb3355c49f408a44e707acabc286",
+     "samples": [
+      "https://newsroom.hyatt.com/By_Meixi_Lake_The_NANU_Changsha_Joins_The_Unbound_Collection_by_Hyatt",
+      "https://newsroom.hyatt.com/Oct-22-2026-MeAndAll-10Years",
+      "https://newsroom.hyatt.com/Hyatt_Announces_Plans_For_A_Hyatt_Regency_Hotel_On_Australias_Gold_Coast"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-illumina",
+   "name": "Illumina",
+   "country": "US",
+   "tickers": [
+    "ILMN"
+   ],
+   "domain": "illumina.com",
+   "hosts": [
+    {
+     "host": "investor.illumina.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "62064107c46b8f4d1ae1dfe84868017c6cfacce4e5bb392efa809bd4480fb816",
+     "samples": [
+      "https://investor.illumina.com/news-releases/news-release-details/illumina-wins-virtual-cell-challenge-powered-billion-cell-atlas",
+      "https://investor.illumina.com/news-releases/news-release-details/illumina-advances-mrd-research-portfolio-ultrasensitive-duplex",
+      "https://investor.illumina.com/news-releases/news-release-details/illumina-selected-help-bring-precision-medicine-everyday"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-ionis",
+   "name": "Ionis",
+   "country": "US",
+   "tickers": [
+    "IONS"
+   ],
+   "domain": "ionis.com",
+   "hosts": [
+    {
+     "host": "ir.ionis.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "128ae487c0598b0e84d8fad7ada440a91d3bb82c865ed0ae0a29335bac9b5f4d",
+     "samples": [
+      "https://ir.ionis.com/news-releases/news-release-details/diranersen-demonstrates-increasing-clinical-benefit-two-years",
+      "https://ir.ionis.com/news-releases/news-release-details/tryngolzatm-olezarsen-approved-eu-severe-hypertriglyceridemia",
+      "https://ir.ionis.com/news-releases/news-release-details/ionis-presents-new-long-term-data-supporting-durable-efficacy"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-itt",
+   "name": "ITT",
+   "country": "US",
+   "tickers": [
+    "ITT"
+   ],
+   "domain": "itt.com",
+   "hosts": [
+    {
+     "host": "investors.itt.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "ae52ea26f43b216d3d6a5c460e6292e9f14cdd43e08b76bec7d90b26f0b65bd7",
+     "samples": [
+      "https://investors.itt.com/news-releases/news-release-details/itt-announces-participation-goldman-sachs-industrials-and",
+      "https://investors.itt.com/news-releases/news-release-details/itt-appoints-blaine-browers-chief-financial-officer",
+      "https://investors.itt.com/news-releases/news-release-details/itt-releases-2026-sustainability-update"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-jefferies",
+   "name": "Jefferies",
+   "country": "US",
+   "tickers": [
+    "JEF"
+   ],
+   "domain": "jefferies.com",
+   "hosts": [
+    {
+     "host": "www.jefferies.com",
+     "feeds": [
+      "/feed/"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "5cc254035a3e4a491312e52772a0ed06c1710e6abe8018225b0449d87fa3a2eb",
+     "feedSha256": "f050dc8f26c4054c9e9cd725d7a9713c5bb4cddab6e365ceefe87f7c8f9f2ecf",
+     "samples": [
+      "https://www.jefferies.com/insights/markets/qa-philip-ross-and-chris-roop-on-the-defining-trends-shaping-healthcare-dealmaking-in-2026/",
+      "https://www.jefferies.com/insights/markets/oman-vision-2040-at-five/",
+      "https://www.jefferies.com/insights/markets/gems-returns-to-dubai/"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-kaiser-aluminum",
+   "name": "Kaiser Aluminum",
+   "country": "US",
+   "tickers": [
+    "KALU"
+   ],
+   "domain": "kaiseraluminum.com",
+   "hosts": [
+    {
+     "host": "investors.kaiseraluminum.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "9dad5254498ea9954b592bc727d08fcf6b01e1a4cd678c7408d2fd020590f480",
+     "feedSha256": "00548b8d2f47f81fe741f807f1a98cbf8a14c96e96bc4fb766c5023383376d8c",
+     "samples": [
+      "https://investors.kaiseraluminum.com/news-events/press-releases/detail/444/kaiser-aluminum-corporation-reports-third-quarter-2026-financial-results",
+      "https://investors.kaiseraluminum.com/news-events/press-releases/detail/443/kaiser-aluminum-corporation-announces-quarterly-dividend-payment",
+      "https://investors.kaiseraluminum.com/news-events/press-releases/detail/442/kaiser-aluminum-corporation-announces-third-quarter-2026-earnings-release-and-conference-call"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-kbr",
+   "name": "KBR",
+   "country": "US",
+   "tickers": [
+    "KBR"
+   ],
+   "domain": "kbr.com",
+   "hosts": [
+    {
+     "host": "investors.kbr.com",
+     "feeds": [
+      "/rss/pressrelease.aspx"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "4188b0f2a19d58f18d78bf7129a529c321b5d6fa509d7a388e7a9e5dd2508118",
+     "feedSha256": "a3d0872546f26b41c202d65d84630066f42e9f9a1092195a64c5d549843eb530",
+     "samples": [
+      "https://investors.kbr.com/news-and-events/news/news-details/2026/KBR-Announces-Pricing-of-Trinzics-Senior-Notes-Offering/default.aspx",
+      "https://investors.kbr.com/news-and-events/news/news-details/2026/KBR-Appoints-Claudia-Jaramillo-to-Board-of-Directors/default.aspx",
+      "https://investors.kbr.com/news-and-events/news/news-details/2026/KBR-Announces-Launch-of-Trinzics-Senior-Notes-Offering/default.aspx"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-kirby",
+   "name": "Kirby",
+   "country": "US",
+   "tickers": [
+    "KEX"
+   ],
+   "domain": "kirbycorp.com",
+   "hosts": [
+    {
+     "host": "investors.kirbycorp.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "e4ffde9a4f5641521cd8b574dae4b07973d2249a72083e1a5607601448ea7abb",
+     "samples": [
+      "https://investors.kirbycorp.com/news-releases/news-release-details/kirby-corporation-announces-third-quarter-2026-results",
+      "https://investors.kirbycorp.com/news-releases/news-release-details/kirby-corporation-announces-date-2026-third-quarter-earnings",
+      "https://investors.kirbycorp.com/news-releases/news-release-details/kirby-corporation-announces-second-quarter-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-kla",
+   "name": "KLA",
+   "country": "US",
+   "tickers": [
+    "KLAC"
+   ],
+   "domain": "kla.com",
+   "hosts": [
+    {
+     "host": "ir.kla.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "d009d701cf5912018652d9d49bbc3e5bf7a93b7ceb817eefd9a88db9623c4217",
+     "samples": [
+      "https://ir.kla.com/news-events/press-releases/detail/525/kla-announces-upcoming-investor-webcasts",
+      "https://ir.kla.com/news-events/press-releases/detail/524/kla-declares-regular-cash-dividend",
+      "https://ir.kla.com/news-events/press-releases/detail/523/kla-corporation-reports-fiscal-2027-first-quarter-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-kopin",
+   "name": "Kopin",
+   "country": "US",
+   "tickers": [
+    "KOPN"
+   ],
+   "domain": "kopin.com",
+   "hosts": [
+    {
+     "host": "www.kopin.com",
+     "feeds": [
+      "/feed/"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3f73f73e609bf31f5e54f8a3d21a18528a571f5d3c85a379f1956c8b1d3c608c",
+     "feedSha256": "e0d875105c5192d0be1b642935cc9c9549ba13bffda4d0564fb96165c639663c",
+     "samples": [
+      "https://www.kopin.com/press-releases/kopin-to-showcase-advanced-soldier-vision-and-training-solutions-at-i-itsec-2026/",
+      "https://www.kopin.com/insights/made-in-america-is-becoming-mission-critical/",
+      "https://www.kopin.com/news/ceo-michael-murray-focuses-manufacturer-kopins-sights-and-boosts-its-local-workforce/"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-kratos",
+   "name": "Kratos",
+   "country": "US",
+   "tickers": [
+    "KTOS"
+   ],
+   "domain": "kratosdefense.com",
+   "hosts": [
+    {
+     "host": "ir.kratosdefense.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "723d3143c4ea306c8dde04122dfc0486dae450e09b03db1569cdf2fa340578be",
+     "samples": [
+      "https://ir.kratosdefense.com/news-releases/news-release-details/kratos-introduces-knownspacer-recontm-portable-terminal-space",
+      "https://ir.kratosdefense.com/news-releases/news-release-details/kratos-completes-srr-supporting-ussf-sscs-rmwt-ground-management",
+      "https://ir.kratosdefense.com/news-releases/news-release-details/kratos-and-seagate-space-partner-advance-mobile-offshore-launch"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-lamb-weston",
+   "name": "Lamb Weston",
+   "country": "US",
+   "tickers": [
+    "LW"
+   ],
+   "domain": "lambweston.com",
+   "hosts": [
+    {
+     "host": "investors.lambweston.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "2ac290e8d4967f7db9a7a8ef65a7eda1fd98e409c0b7ea5dbc37688b1ddc9a72",
+     "samples": [
+      "https://investors.lambweston.com/news-releases/news-release-details/lamb-weston-announces-participation-upcoming-investor-events",
+      "https://investors.lambweston.com/news-releases/news-release-details/lamb-weston-announces-first-quarter-fiscal-2027-results-above",
+      "https://investors.lambweston.com/news-releases/news-release-details/lamb-weston-holdings-announces-quarterly-dividend-6"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-lattice-semiconductor",
+   "name": "Lattice Semiconductor",
+   "country": "US",
+   "tickers": [
+    "LSCC"
+   ],
+   "domain": "latticesemi.com",
+   "hosts": [
+    {
+     "host": "ir.latticesemi.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "c822d8ae6003828ea8089a50baf2d66a5f72d9fe616ef8c161f5ee1171997113",
+     "samples": [
+      "https://ir.latticesemi.com/news-releases/news-release-details/lattice-extends-space-heritage-orbit-milestone-tesat-optical",
+      "https://ir.latticesemi.com/news-releases/news-release-details/lattice-and-nxp-deliver-flexible-secure-computing-solution",
+      "https://ir.latticesemi.com/news-releases/news-release-details/lattice-semiconductor-reports-record-3q26-revenue-118-yoy"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-lockheed-martin",
+   "name": "Lockheed Martin",
+   "country": "US",
+   "tickers": [
+    "LMT"
+   ],
+   "domain": "lockheedmartin.com",
+   "hosts": [
+    {
+     "host": "investors.lockheedmartin.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "6306f8ad88fdeb524a47687e5e090e692f02b1c8659ca48decc7e8bfdd5e0eec",
+     "samples": [
+      "https://investors.lockheedmartin.com/news-releases/news-release-details/lockheed-martin-ceo-and-cfo-speak-2026-ubs-global-industrials",
+      "https://investors.lockheedmartin.com/news-releases/news-release-details/more-rockets-faster-lockheed-martin-reaches-major-gmlrs",
+      "https://investors.lockheedmartin.com/news-releases/news-release-details/lockheed-martin-add-air-launched-hypersonic-missile-american"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-lpl-financial",
+   "name": "LPL Financial",
+   "country": "US",
+   "tickers": [
+    "LPLA"
+   ],
+   "domain": "lpl.com",
+   "hosts": [
+    {
+     "host": "investor.lpl.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "98076a0081734eff60763e0ff9d464c420a9397f9ebaac222a55b5b64a15505c",
+     "samples": [
+      "https://investor.lpl.com/news-releases/news-release-details/lpl-financial-welcomes-high-ridge-wealth-management",
+      "https://investor.lpl.com/news-releases/news-release-details/lpl-financial-reports-monthly-activity-october-2026",
+      "https://investor.lpl.com/news-releases/news-release-details/lpl-financials-2026-advisor-growth-study-reveals-how-top"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-lucid",
+   "name": "Lucid",
+   "country": "US",
+   "tickers": [
+    "LCID"
+   ],
+   "domain": "lucidmotors.com",
+   "hosts": [
+    {
+     "host": "ir.lucidmotors.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "e7a1473e1a9979f63912f9a26c2b4f360f4acc70d0e9333094753d6eae4fb164",
+     "samples": [
+      "https://ir.lucidmotors.com/news-releases/news-release-details/lucid-expands-service-network-q3-wait-times-decline-20-percent",
+      "https://ir.lucidmotors.com/news-releases/news-release-details/lucid-announces-third-quarter-2026-results-reduces-cash",
+      "https://ir.lucidmotors.com/news-releases/news-release-details/lucid-announces-q3-production-and-deliveries-sets-date-third"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-lumentum",
+   "name": "Lumentum",
+   "country": "US",
+   "tickers": [
+    "LITE"
+   ],
+   "domain": "lumentum.com",
+   "hosts": [
+    {
+     "host": "investor.lumentum.com",
+     "feeds": [
+      "/rss/pressrelease.aspx"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "19e0d139b8de656e5b7f1ae7276b7f8fa6dcaa622eed533e17acc7fb2a1585e1",
+     "feedSha256": "fb77e745b7c2e628e2c929f2f5c6afdb052cd0c514354b61d2ede868a75be791",
+     "samples": [
+      "https://investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-named-to-TIMEs-2027-Americas-Top-Manufacturers/default.aspx",
+      "https://investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-named-to-Forbes-Americas-Best-Companies-2027-and-Americas-Most-Innovative-Large-Companies-2026/default.aspx",
+      "https://investor.lumentum.com/financial-news-releases/news-details/2026/Marvell-and-Lumentum-to-Combine-Creating-a-Category-Leader-in-AI-Connectivity/default.aspx"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-m-t-bank",
+   "name": "M&T Bank",
+   "country": "US",
+   "tickers": [
+    "MTB"
+   ],
+   "domain": "mtb.com",
+   "hosts": [
+    {
+     "host": "newsroom.mtb.com",
+     "feeds": [
+      "/press-releases?pagetemplate=rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "0b25bea0188a76779212e6bcc7f4829dc7dde3faf3d0f9b5a057a20b1fff3331",
+     "samples": [
+      "https://newsroom.mtb.com/2026-11-19-The-M-T-Charitable-Foundation-Contributes-425,000",
+      "https://newsroom.mtb.com/2026-11-18-M-T-Bank-Corporation-to-Participate-in-the-Goldman-Sachs-Financial-Services-Conference",
+      "https://newsroom.mtb.com/2026-11-16-M-T-Bank-Corporation-Announces-Increased-Common-Stock-Dividend"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-marvell",
+   "name": "Marvell",
+   "country": "US",
+   "tickers": [
+    "MRVL"
+   ],
+   "domain": "marvell.com",
+   "hosts": [
+    {
+     "host": "investor.marvell.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3709700b15bfc9cd4ddbe422ec3eedebc3a7d8b0979a54d1ed5bb33634be1945",
+     "feedSha256": "28d9f098917b90f8dfe21cd8f8c29f7c5c180898c89b4b078e551f05689db668",
+     "samples": [
+      "https://investor.marvell.com/news-events/press-releases/detail/1044/marvell-and-penguin-solutions-collaborate-to-address-data-center-ai-memory-and-accelerate-inference-at-scale",
+      "https://investor.marvell.com/news-events/press-releases/detail/1043/marvell-scales-connectivity-to-address-ai-infrastructures-next-bottleneck-at-supercomputing-2026",
+      "https://investor.marvell.com/news-events/press-releases/detail/1042/marvell-appoints-three-new-independent-directors-to-its-board"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-mastec",
+   "name": "MasTec",
+   "country": "US",
+   "tickers": [
+    "MTZ"
+   ],
+   "domain": "mastec.com",
+   "hosts": [
+    {
+     "host": "investors.mastec.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "83ee3665bb51f06bba26deb3182ba8b664b334254d202b4cfeb08f2a95940a04",
+     "samples": [
+      "https://investors.mastec.com/news-releases/news-release-details/mastec-management-present-ubs-global-industrials-and",
+      "https://investors.mastec.com/news-releases/news-release-details/mastec-completes-previously-announced-acquisition-murphy",
+      "https://investors.mastec.com/news-releases/news-release-details/mastec-enters-definitive-agreement-acquire-murphy-corporation"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-matson",
+   "name": "Matson",
+   "country": "US",
+   "tickers": [
+    "MATX"
+   ],
+   "domain": "matson.com",
+   "hosts": [
+    {
+     "host": "investor.matson.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "c6be5704ae7198d45af675efe74738c057ecc796d38a349311f626656aae93fc",
+     "samples": [
+      "https://investor.matson.com/news-releases/news-release-details/matson-participate-stephens-2026-annual-investment-conference",
+      "https://investor.matson.com/news-releases/news-release-details/matson-inc-announces-third-quarter-2026-results-and-raises-full",
+      "https://investor.matson.com/news-releases/news-release-details/matson-announce-third-quarter-2026-results-november-4-2026"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-mgm-resorts",
+   "name": "MGM Resorts",
+   "country": "US",
+   "tickers": [
+    "MGM"
+   ],
+   "domain": "mgmresorts.com",
+   "hosts": [
+    {
+     "host": "newsroom.mgmresorts.com",
+     "feeds": [
+      "/press-releases?pagetemplate=rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "ed2d9b3e4db0aa47db1c1aeea0f8184f60b201bf1c634e461f24598900b4f924",
+     "samples": [
+      "https://newsroom.mgmresorts.com/press-releases?item=123057",
+      "https://newsroom.mgmresorts.com/press-releases?item=123055",
+      "https://newsroom.mgmresorts.com/press-releases?item=123054"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-mirion-technologies",
+   "name": "Mirion Technologies",
+   "country": "US",
+   "tickers": [
+    "MIR"
+   ],
+   "domain": "mirion.com",
+   "hosts": [
+    {
+     "host": "ir.mirion.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "fd59e423c1c9d326868fa2f2347876b5995dfe2673ee79a6d2f44a81d7cd8479",
+     "feedSha256": "b910de5dddf0b6bfe7c343ef6cc1959c89936364d686f80f56b6f51b72bba65b",
+     "samples": [
+      "https://ir.mirion.com/news-events/press-releases/detail/187/mirion-to-present-at-bairds-2026-global-industrial-conference",
+      "https://ir.mirion.com/news-events/press-releases/detail/186/mirion-announces-third-quarter-2026-financial-results",
+      "https://ir.mirion.com/news-events/press-releases/detail/185/mirion-extends-support-of-iaea-mission-to-advance-cancer-care-globally-through-rays-of-hope-donation"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-mks",
+   "name": "MKS",
+   "country": "US",
+   "tickers": [
+    "MKSI"
+   ],
+   "domain": "mks.com",
+   "hosts": [
+    {
+     "host": "investor.mks.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "54513f38f03d8a8c16a34d1692c3f57d81efdaa10a9ea69bbac52ce35136b7f0",
+     "samples": [
+      "https://investor.mks.com/news-releases/news-release-details/mks-named-time-one-americas-top-manufacturers-2027",
+      "https://investor.mks.com/news-releases/news-release-details/mks-inc-reports-third-quarter-2026-financial-results",
+      "https://investor.mks.com/news-releases/news-release-details/mks-inc-announces-500-million-share-repurchase-program-and"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-mondelez",
+   "name": "Mondelez",
+   "country": "US",
+   "tickers": [
+    "MDLZ"
+   ],
+   "domain": "mondelezinternational.com",
+   "hosts": [
+    {
+     "host": "ir.mondelezinternational.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "0fce2663e25162623a98a5439bb51853d1ecd4e99d9153e03b59e53f37288fd1",
+     "samples": [
+      "https://ir.mondelezinternational.com/news-releases/news-release-details/mondelez-international-reports-q3-2026-results",
+      "https://ir.mondelezinternational.com/news-releases/news-release-details/mondelez-international-report-q3-2026-financial-results-october",
+      "https://ir.mondelezinternational.com/news-releases/news-release-details/mondelez-international-announces-toblerone-diamond-truffles"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-nano-nuclear-energy",
+   "name": "NANO Nuclear Energy",
+   "country": "US",
+   "tickers": [
+    "NNE"
+   ],
+   "domain": "nanonuclearenergy.com",
+   "hosts": [
+    {
+     "host": "ir.nanonuclearenergy.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "3538403040344f9dbaab9db59a112fea3606005c14432ab0a3f8ae815d6e69c4",
+     "samples": [
+      "https://ir.nanonuclearenergy.com/news-releases/news-release-details/nano-nuclear-energy-and-sj-group-establish-collaboration-advance",
+      "https://ir.nanonuclearenergy.com/news-releases/news-release-details/nano-nuclear-hold-fourth-quarter-business-update-webcast",
+      "https://ir.nanonuclearenergy.com/news-releases/news-release-details/nano-nuclear-subsidiary-secured-transportation-services-sts"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-nike",
+   "name": "Nike",
+   "country": "US",
+   "tickers": [
+    "NKE"
+   ],
+   "domain": "nike.com",
+   "hosts": [
+    {
+     "host": "investors.nike.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "be1eb4762f2fe259f710738da33e76fafe630209e23ab3b279fa0a2471ceef4c",
+     "feedSha256": "ff89f5be90e1b8382aca354b2ac09d74b00e144d5e4bb0ea8c25dbb190be9aab",
+     "samples": [
+      "https://investors.nike.com/news-events/press-releases/detail/580/nike-inc-announces-second-quarter-fiscal-2027-earnings-and-conference-call",
+      "https://investors.nike.com/news-events/press-releases/detail/579/nike-inc-declares-0-41-quarterly-dividend",
+      "https://investors.nike.com/news-events/press-releases/detail/578/nike-inc-announces-full-stride-ahead-strategy-and-2031-financial-framework-at-investor-day"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-northrop-grumman",
+   "name": "Northrop Grumman",
+   "country": "US",
+   "tickers": [
+    "NOC"
+   ],
+   "domain": "northropgrumman.com",
+   "hosts": [
+    {
+     "host": "investor.northropgrumman.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "f48f17785d10f6dc818c2d2cfc88dad8dbd5e4b08050b4ed501649a25b9efcb4",
+     "samples": [
+      "https://investor.northropgrumman.com/news-releases/news-release-details/northrop-grumman-board-declares-quarterly-dividend-57",
+      "https://investor.northropgrumman.com/news-releases/news-release-details/northrop-grumman-lands-16-billion-award-scale-pac-3-mse",
+      "https://investor.northropgrumman.com/news-releases/news-release-details/northrop-grumman-participate-baird-2026-global-industrial"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-onsemi",
+   "name": "onsemi",
+   "country": "US",
+   "tickers": [
+    "ON"
+   ],
+   "domain": "onsemi.com",
+   "hosts": [
+    {
+     "host": "investor.onsemi.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "5c86314b26ccb2371fc3d8aebb6dc0d812e4f33e5d9cb41723d725fbb466d274",
+     "samples": [
+      "https://investor.onsemi.com/news-releases/news-release-details/onsemis-elitesic-m4-pushes-power-density-higher-energy-demands",
+      "https://investor.onsemi.com/news-releases/news-release-details/onsemi-reports-third-quarter-2026-results",
+      "https://investor.onsemi.com/news-releases/news-release-details/onsemi-acquire-ferric-establishing-leadership-power-delivery"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-ouster",
+   "name": "Ouster",
+   "country": "US",
+   "tickers": [
+    "OUST"
+   ],
+   "domain": "ouster.com",
+   "hosts": [
+    {
+     "host": "investors.ouster.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "180e7fb862251507e4efc50478f5cf8b96847fd399646db66897bc132ea1e107",
+     "samples": [
+      "https://investors.ouster.com/news-releases/news-release-details/ouster-bluecity-rev8-selected-second-multimillion-dollar-traffic",
+      "https://investors.ouster.com/news-releases/news-release-details/indra-selects-ousters-digital-lidar-its-global-electronic-toll",
+      "https://investors.ouster.com/news-releases/news-release-details/ouster-announces-results-third-quarter-2026"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-parker-hannifin",
+   "name": "Parker-Hannifin",
+   "country": "US",
+   "tickers": [
+    "PH"
+   ],
+   "domain": "parker.com",
+   "hosts": [
+    {
+     "host": "investors.parker.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e4e01ed2a6da5a30016a7851b11ca699684318d7fafbb4f8573b03ce1245be8c",
+     "feedSha256": "e3aa743c84b122c94aa52f9338e8c32e59ec0413b9880efdd22028a66451b47b",
+     "samples": [
+      "https://investors.parker.com/news-events/press-releases/detail/518/parker-completes-acquisition-of-circors-commercial-and",
+      "https://investors.parker.com/news-events/press-releases/detail/517/parker-scheduled-to-present-at-the-ubs-global-industrials",
+      "https://investors.parker.com/news-events/press-releases/detail/516/parker-scheduled-to-present-at-robert-w-baird-global"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-playtika",
+   "name": "Playtika",
+   "country": "US",
+   "tickers": [
+    "PLTK"
+   ],
+   "domain": "playtika.com",
+   "hosts": [
+    {
+     "host": "investors.playtika.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "ddc7eb989675c0843d80349dd56d450d6827186b9ab0b6d248962f5fa90c6b93",
+     "samples": [
+      "https://investors.playtika.com/news-releases/news-release-details/playtika-holding-corp-reports-q3-2026-financial-results",
+      "https://investors.playtika.com/news-releases/news-release-details/playtika-announces-date-third-quarter-2026-results-conference",
+      "https://investors.playtika.com/news-releases/news-release-details/playtika-holding-corp-reports-q2-2026-financial-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-pnc-financial",
+   "name": "PNC Financial",
+   "country": "US",
+   "tickers": [
+    "PNC"
+   ],
+   "domain": "pnc.com",
+   "hosts": [
+    {
+     "host": "investor.pnc.com",
+     "feeds": [
+      "/news-events/financial-press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "22eb6c226ea6b7ea3bb520784a0d118c88b2d2957c21e0f9196f395d5ca57d9b",
+     "feedSha256": "b40c30a21ff7d57d184c8103c724560fe0afb6cdcad8d76df7e995d90d478e96",
+     "samples": [
+      "https://investor.pnc.com/news-events/financial-press-releases/detail/705/pnc-executives-to-speak-at-goldman-sachs-financial-services-conference",
+      "https://investor.pnc.com/news-events/financial-press-releases/detail/704/pnc-names-brian-leblanc-chief-economist",
+      "https://investor.pnc.com/news-events/financial-press-releases/detail/703/pnc-elects-mark-wiedman-to-board-of-directors"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-prudential-financial",
+   "name": "Prudential Financial",
+   "country": "US",
+   "tickers": [
+    "PRU"
+   ],
+   "domain": "prudential.com",
+   "hosts": [
+    {
+     "host": "investor.prudential.com",
+     "feeds": [
+      "/news/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e9e43bc73878d871858f0a98cdde2276abca5d637f9e0603198f42fca66bc474",
+     "feedSha256": "f59f21181549459123b724fabaad8fbbb92dcb01cac7f3888c7fb6f6740c319b",
+     "samples": [
+      "https://investor.prudential.com/news/detail/2654/prudential-financial-declares-quarterly-dividend-on-common-stock",
+      "https://investor.prudential.com/news/detail/2652/prudential-financial-inc-announces-third-quarter-2026-results",
+      "https://investor.prudential.com/news/detail/2650/prudential-financial-announces-sale-of-prudential-of-brazil-and-prudential-of-mexico-to-cnp-assurances"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-qnity",
+   "name": "Qnity",
+   "country": "US",
+   "tickers": [
+    "Q"
+   ],
+   "domain": "qnityelectronics.com",
+   "hosts": [
+    {
+     "host": "ir.qnityelectronics.com",
+     "feeds": [
+      "/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "56c030cd9e5babc15bf9db3b10db550a435bc876cddf4dfb6e9f76ba71795ce1",
+     "feedSha256": "2f9058ea080cb6a92e5ce104a40da501569c4275dd06225b4d1fe06e02930039",
+     "samples": [
+      "https://ir.qnityelectronics.com/press-releases/detail/86/qnity-to-acquire-meridians-electronics-business-expands-advanced-packaging-and-thermal-management-capabilities",
+      "https://ir.qnityelectronics.com/press-releases/detail/85/qnity-reports-third-quarter-2026-results-raises-full-year-financial-guidance",
+      "https://ir.qnityelectronics.com/press-releases/detail/84/qnity-to-present-at-the-ubs-global-technology-and-ai-conference"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-quanta-services",
+   "name": "Quanta Services",
+   "country": "US",
+   "tickers": [
+    "PWR"
+   ],
+   "domain": "quantaservices.com",
+   "hosts": [
+    {
+     "host": "investors.quantaservices.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "47f37a1203075ab0303d658bf86c217ca7c0138ac93ca2fcd6f49a1b0f3e43f2",
+     "feedSha256": "b2c9b71c736208ea730d711dc8705a667aefe13bebb7b7442a6cf5d99f91ac39",
+     "samples": [
+      "https://investors.quantaservices.com/news-events/press-releases/detail/409/quanta-services-announces-quarterly-cash-dividend",
+      "https://investors.quantaservices.com/news-events/press-releases/detail/408/quanta-services-to-participate-in-institutional-investor-conferences-in-november-and-december",
+      "https://investors.quantaservices.com/news-events/press-releases/detail/407/quanta-services-reports-third-quarter-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-quantumscape",
+   "name": "QuantumScape",
+   "country": "US",
+   "tickers": [
+    "QS"
+   ],
+   "domain": "quantumscape.com",
+   "hosts": [
+    {
+     "host": "ir.quantumscape.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "bd0e882486e0a992214fc2250ff07ba69f906ce0b91eff0520de52d2a59e2268",
+     "samples": [
+      "https://ir.quantumscape.com/news-releases/news-release-details/quantumscape-expands-commercial-roadmap-osprey-open-all-solid",
+      "https://ir.quantumscape.com/news-releases/news-release-details/quantumscape-announces-plans-100-mwh-solid-state-battery",
+      "https://ir.quantumscape.com/news-releases/news-release-details/quantumscape-reports-third-quarter-2026-business-and-financial"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-ralph-lauren",
+   "name": "Ralph Lauren",
+   "country": "US",
+   "tickers": [
+    "RL"
+   ],
+   "domain": "ralphlauren.com",
+   "hosts": [
+    {
+     "host": "investor.ralphlauren.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "c18126da8ecbfe3e16eb869580c42c85249c9f48be3eea20219153a4d1ac26ce",
+     "samples": [
+      "https://investor.ralphlauren.com/news-releases/news-release-details/ralph-lauren-reports-second-quarter-fiscal-2027-results-ahead",
+      "https://investor.ralphlauren.com/news-releases/news-release-details/ralph-lauren-second-quarter-fiscal-2027-results-be-released",
+      "https://investor.ralphlauren.com/news-releases/news-release-details/ralph-lauren-announces-first-year-progress-against-its-timeless"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-rambus",
+   "name": "Rambus",
+   "country": "US",
+   "tickers": [
+    "RMBS"
+   ],
+   "domain": "rambus.com",
+   "hosts": [
+    {
+     "host": "www.rambus.com",
+     "feeds": [
+      "/feed/"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "c1fa90ec502fed96795f1c032e1f479a7cc06fd7daa88cc87d0d1fa495c21327",
+     "feedSha256": "04b42192850f1417f4d2396a3ee9d249e8c87879a36324ac0d9db9cc33304f5b",
+     "samples": [
+      "https://www.rambus.com/glossary/kv-cache-offload/",
+      "https://www.rambus.com/glossary/kv-cache/",
+      "https://www.rambus.com/glossary/ai-training/"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-regeneron",
+   "name": "Regeneron",
+   "country": "US",
+   "tickers": [
+    "REGN"
+   ],
+   "domain": "regeneron.com",
+   "hosts": [
+    {
+     "host": "investor.regeneron.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "4d55d9e1faebd2641c2b737faee945678e8ac6d3ab8892e1060be195bb36e0f8",
+     "samples": [
+      "https://investor.regeneron.com/news-releases/news-release-details/regeneron-highlights-new-data-across-malignant-and-classical",
+      "https://investor.regeneron.com/news-releases/news-release-details/livsayistm-cemdisiran-approved-fda-first-and-only-sirna-therapy",
+      "https://investor.regeneron.com/news-releases/news-release-details/libtayor-cemiplimab-approved-european-union-eu-extended-dosing"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-robinhood",
+   "name": "Robinhood",
+   "country": "US",
+   "tickers": [
+    "HOOD"
+   ],
+   "domain": "robinhood.com",
+   "hosts": [
+    {
+     "host": "investors.robinhood.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "b1a7df31c30573febce5a48a15d5dffed99899ad9b4d6e74856599e1fade03af",
+     "samples": [
+      "https://investors.robinhood.com/news-releases/news-release-details/robinhood-markets-inc-reports-october-2026-operating-data",
+      "https://investors.robinhood.com/news-releases/news-release-details/robinhood-markets-inc-present-wolfe-research-wealth-symposium-3",
+      "https://investors.robinhood.com/news-releases/news-release-details/robinhood-reports-third-quarter-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-rocket-lab",
+   "name": "Rocket Lab",
+   "country": "US",
+   "tickers": [
+    "RKLB"
+   ],
+   "domain": "rocketlabcorp.com",
+   "hosts": [
+    {
+     "host": "investors.rocketlabcorp.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "92f23c1741cb0edb0e94dd26192d21fa776aa12c9c35cfec42b9b47ddef9854f",
+     "samples": [
+      "https://investors.rocketlabcorp.com/news-releases/news-release-details/mission-success-rocket-lab-launches-101st-electron-mission",
+      "https://investors.rocketlabcorp.com/news-releases/news-release-details/rocket-lab-hits-100-electron-launches-fastest-commercial-rocket",
+      "https://investors.rocketlabcorp.com/news-releases/news-release-details/rocket-lab-launch-milestone-100th-electron-rocket-week"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-sandisk",
+   "name": "Sandisk",
+   "country": "US",
+   "tickers": [
+    "SNDK"
+   ],
+   "domain": "sandisk.com",
+   "hosts": [
+    {
+     "host": "investor.sandisk.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "5bd7bfdb7edc5e010de2215a53ac91125d20ea541b7eb660da0aa9480cef5d86",
+     "samples": [
+      "https://investor.sandisk.com/news-releases/news-release-details/sandisk-announces-participation-investor-conferences-3",
+      "https://investor.sandisk.com/news-releases/news-release-details/sandisk-reports-fiscal-first-quarter-2027-financial-results",
+      "https://investor.sandisk.com/news-releases/news-release-details/sandisk-report-first-quarter-fiscal-year-2027-results-october-29"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-silvaco",
+   "name": "Silvaco",
+   "country": "US",
+   "tickers": [
+    "SVCO"
+   ],
+   "domain": "silvaco.com",
+   "hosts": [
+    {
+     "host": "investors.silvaco.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "8e03d0e2ce6dc6cb3397604e8103ae7b895c36acb7295c5f43ba142bdc19737f",
+     "samples": [
+      "https://investors.silvaco.com/news-releases/news-release-details/silvaco-reports-third-quarter-2026-financial-results",
+      "https://investors.silvaco.com/news-releases/news-release-details/silvaco-announces-date-third-quarter-2026-financial-results",
+      "https://investors.silvaco.com/news-releases/news-release-details/silvaco-ceo-dr-walden-wally-rhines-inducted-national-academy"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-sirius-xm",
+   "name": "Sirius XM",
+   "country": "US",
+   "tickers": [
+    "SIRI"
+   ],
+   "domain": "siriusxm.com",
+   "hosts": [
+    {
+     "host": "investor.siriusxm.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "460e4cd11405d83c088d7ca576ff1d7fcfac5644a05bb85ea2d715e297aed2a4",
+     "feedSha256": "5c774397f613987a0d182f8537eb972a7538d47a4ee93ab181ee6bafdd946f0f",
+     "samples": [
+      "https://investor.siriusxm.com/news-events/press-releases/detail/2325/siriusxm-to-present-at-the-2026-wells-fargo-10th-annual-tmt",
+      "https://investor.siriusxm.com/news-events/press-releases/detail/2324/alex-warren-takes-on-new-york-city-for-exclusive-siriusxm",
+      "https://investor.siriusxm.com/news-events/press-releases/detail/2323/listen-to-all-your-favorite-outdoor-channel-programming-now"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-snap",
+   "name": "Snap",
+   "country": "US",
+   "tickers": [
+    "SNAP"
+   ],
+   "domain": "snap.com",
+   "hosts": [
+    {
+     "host": "newsroom.snap.com",
+     "feeds": [
+      "/feed"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "df47fdbb6566f03645dba641272be6ab09606c2293381d8b3d3832d2e1553411",
+     "feedSha256": "3163deaec0222b34b8f8ecb08fa32acc1ab25524d3d9df022f604705738360d4",
+     "samples": [
+      "https://newsroom.snap.com/introducing-easy-lens-cli",
+      "https://newsroom.snap.com/snapchat-introduces-mutual-friends",
+      "https://newsroom.snap.com/snapchat-recap-2026-is-coming-special-surprise"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-southwest-airlines",
+   "name": "Southwest Airlines",
+   "country": "US",
+   "tickers": [
+    "LUV"
+   ],
+   "domain": "southwest.com",
+   "hosts": [
+    {
+     "host": "investors.southwest.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "b994a6e4b097ef49151e33b4e512e4b8da735c722437b91f263b409238fe90d2",
+     "feedSha256": "709968ebb6701088919aa104b0ac6de6aab9812a4ed4f600760b4772c83d94f8",
+     "samples": [
+      "https://investors.southwest.com/news-events/press-releases/detail/1951/fly-one-roundtrip-with-southwest-airlines-over-the-holidays-and-earn-a-promotional-companion-pass",
+      "https://investors.southwest.com/news-events/press-releases/detail/1950/southwest-airlines-brings-live-gaming-to-35000-feet-powered-by-starlink",
+      "https://investors.southwest.com/news-events/press-releases/detail/1949/southwest-airlines-declares-191st-quarterly-dividend"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-steel-dynamics",
+   "name": "Steel Dynamics",
+   "country": "US",
+   "tickers": [
+    "STLD"
+   ],
+   "domain": "steeldynamics.com",
+   "hosts": [
+    {
+     "host": "ir.steeldynamics.com",
+     "feeds": [
+      "/feed/"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "b2385f54624d3efead9d859c0223b74e0b0fc18af0df87de4620724620adecac",
+     "feedSha256": "c2e15ca1e9089ded0b531aa02037cedec650ad94f19a71b45d7adc5f44302d1f",
+     "samples": [
+      "https://ir.steeldynamics.com/steel-dynamics-announces-additional-3-0-billion-share-repurchase-authorization-and-fourth-quarter-2026-cash-dividend/",
+      "https://ir.steeldynamics.com/reminder-steel-dynamics-announces-third-quarter-2026-earnings-conference-call-and-webcast/",
+      "https://ir.steeldynamics.com/steel-dynamics-reports-third-quarter-2026-results/"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-stem",
+   "name": "Stem",
+   "country": "US",
+   "tickers": [
+    "STEM"
+   ],
+   "domain": "stem.com",
+   "hosts": [
+    {
+     "host": "www.stem.com",
+     "feeds": [
+      "/resources/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "16e99f3de397195ab68117d0fa45e3151ffd45cf0b25a1f42dfc80d9650f4aa5",
+     "feedSha256": "440b4597c0c1cc7da036edc2fcfbba399500f417688348a385ef6929b8eb1ecf",
+     "samples": [
+      "https://www.stem.com/resources/press-releases/detail/224/stem-announces-sale-of-athena-intellectual-property-to-voltus",
+      "https://www.stem.com/resources/press-releases/detail/223/stem-and-copec-expand-partnership-to-advance-energy-storage-and-intelligent-energy-management-across-latin-america",
+      "https://www.stem.com/resources/press-releases/detail/222/stem-announces-third-quarter-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-symbotic",
+   "name": "Symbotic",
+   "country": "US",
+   "tickers": [
+    "SYM"
+   ],
+   "domain": "symbotic.com",
+   "hosts": [
+    {
+     "host": "ir.symbotic.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "30d576f15d4d8ed04031cac0998fdd3ad4aaa8a96f1e7006f0985e9cacaf5d3f",
+     "samples": [
+      "https://ir.symbotic.com/news-releases/news-release-details/symbotic-reports-fourth-quarter-and-fiscal-year-2026-results",
+      "https://ir.symbotic.com/news-releases/news-release-details/walmart-and-symbotic-expand-commercial-agreement-support-supply",
+      "https://ir.symbotic.com/news-releases/news-release-details/symbotic-announces-date-reporting-fourth-quarter-and-fiscal-3"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-synopsys",
+   "name": "Synopsys",
+   "country": "US",
+   "tickers": [
+    "SNPS"
+   ],
+   "domain": "synopsys.com",
+   "hosts": [
+    {
+     "host": "news.synopsys.com",
+     "feeds": [
+      "/home?pagetemplate=rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "87c3dde20acc6798dc1dd6abe32d1fd96c86d26521d7151a39172c51ab8b4bf0",
+     "samples": [
+      "https://news.synopsys.com/2026-11-16-Synopsys-at-Supercomputing-2026",
+      "https://news.synopsys.com/2026-11-10-Synopsys-Advances-Virtual-Development-of-Next-Generation-Automotive-and-Physical-AI-Applications-with-Infineon-AURIX-TM-RC1-Microcontroller-Family",
+      "https://news.synopsys.com/2026-11-05-Synopsys-Announces-Earnings-Release-Date-For-Fourth-Quarter-and-Fiscal-Year-2026"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-t-mobile-us",
+   "name": "T-Mobile US",
+   "country": "US",
+   "tickers": [
+    "TMUS"
+   ],
+   "domain": "t-mobile.com",
+   "hosts": [
+    {
+     "host": "investor.t-mobile.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "0296365494f774045e0cc4b42da2dd5bb75582e37410bd3c4c829c1834fcc926",
+     "samples": [
+      "https://investor.t-mobile.com/news-releases/news-release-details/black-friday-gets-magenta-makeover-more-deals-t-mobile-latest",
+      "https://investor.t-mobile.com/news-releases/news-release-details/t-mobile-powers-new-ways-experience-formula-1-heineken-las-vegas",
+      "https://investor.t-mobile.com/news-releases/news-release-details/tornado-devastation-1-million-victory-wisconsins-menasha-high"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-t1-energy",
+   "name": "T1 Energy",
+   "country": "US",
+   "tickers": [
+    "TE"
+   ],
+   "domain": "t1energy.com",
+   "hosts": [
+    {
+     "host": "ir.t1energy.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "f1ebfb84b1b38b927780634fcaf8e950d0e77fa8076f8855ac55fbd330bc1b56",
+     "samples": [
+      "https://ir.t1energy.com/news-releases/news-release-details/t1-energy-reports-third-quarter-2026-results",
+      "https://ir.t1energy.com/news-releases/news-release-details/t1-energy-signs-new-offtake-deals",
+      "https://ir.t1energy.com/news-releases/news-release-details/t1-energy-announces-third-quarter-2026-earnings-release-and"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-tapestry",
+   "name": "Tapestry",
+   "country": "US",
+   "tickers": [
+    "TPR"
+   ],
+   "domain": "tapestry.com",
+   "hosts": [
+    {
+     "host": "www.tapestry.com",
+     "feeds": [
+      "/feed/"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "8c7664e98564890b320997e010f6b46159eeeb7246a738c0dfbb382bc78eba15",
+     "feedSha256": "a42c801d5359481ddf8a4cd0022f6bde1e3605f2b156a50c3fbdef0b95231c8d",
+     "samples": [
+      "https://www.tapestry.com/culture/tapestrys-apprenticeship-program/",
+      "https://www.tapestry.com/equity-inclusion-diversity/juntos-unidos-now-and-next/",
+      "https://www.tapestry.com/equity-inclusion-diversity/the-power-of-convergence-how-kate-spade-is-championing-mental-health/"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-teradyne",
+   "name": "Teradyne",
+   "country": "US",
+   "tickers": [
+    "TER"
+   ],
+   "domain": "teradyne.com",
+   "hosts": [
+    {
+     "host": "investors.teradyne.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "b153604ba2a762f9501863a27ee757f620c26aece403d811b035d803a2a01363",
+     "feedSha256": "c572ebf7fa2f28fcdf9cb4d78e4cbb86ddae1a8de6f8af15e59f17907d336094",
+     "samples": [
+      "https://investors.teradyne.com/news-events/press-releases/detail/458/teradyne-to-present-at-the-2026-ubs-global-technology-and-ai-conference",
+      "https://investors.teradyne.com/news-events/press-releases/detail/457/teradyne-declares-quarterly-cash-dividend",
+      "https://investors.teradyne.com/news-events/press-releases/detail/456/teradyne-introduces-omnyx-edge-inline-board-test-for-physical-and-edge-ai"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-travel-leisure",
+   "name": "Travel + Leisure",
+   "country": "US",
+   "tickers": [
+    "TNL"
+   ],
+   "domain": "travelandleisureco.com",
+   "hosts": [
+    {
+     "host": "investor.travelandleisureco.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "0a7d57a0ef8c49526767929e008dc575acb0b3ba71d278a8c9dcda0cdfe78ebb",
+     "feedSha256": "aa9ce45b4456572338ed4d2eb5db949499d25d80d2bab194743ce1af618b40cf",
+     "samples": [
+      "https://investor.travelandleisureco.com/news-events/press-releases/detail/993/travel-leisure-co-to-present-at-the-morgan-stanley-global-consumer-retail-conference",
+      "https://investor.travelandleisureco.com/news-events/press-releases/detail/992/sports-illustrated-resorts-opens-in-nashville-launching-a-national-sports-hospitality-brand",
+      "https://investor.travelandleisureco.com/news-events/press-releases/detail/991/travel-leisure-co-introduces-voya-its-ai-powered-vacation-planning-experience"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-travelers",
+   "name": "Travelers",
+   "country": "US",
+   "tickers": [
+    "TRV"
+   ],
+   "domain": "travelers.com",
+   "hosts": [
+    {
+     "host": "investor.travelers.com",
+     "feeds": [
+      "/rss/pressrelease.aspx"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "12d3f9c412f70cf66ce4e8862416ccb251cdb2181f01b83a854d4dcbe5ab3dbf",
+     "feedSha256": "bb25f1cab154f71841a2bbbcbac55ebf5e4b9b21e5b6d990c7c293b6672f07c6",
+     "samples": [
+      "https://investor.travelers.com/newsroom/press-releases/news-details/2026/Travelers-Recognized-for-Helping-Military-Families-Build-Careers/default.aspx",
+      "https://investor.travelers.com/newsroom/press-releases/news-details/2026/Travelers-Introduces-AI-Powered-Quoting-Tool-for-Workers-Compensation/default.aspx",
+      "https://investor.travelers.com/newsroom/press-releases/news-details/2026/Travelers-Institute-Brings-Insurance-Availability-and-Affordability-Conversation-to-Four-New-Cities/default.aspx"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-truist",
+   "name": "Truist",
+   "country": "US",
+   "tickers": [
+    "TFC"
+   ],
+   "domain": "truist.com",
+   "hosts": [
+    {
+     "host": "media.truist.com",
+     "feeds": [
+      "/news-releases?pagetemplate=rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "feedSha256": "3d7b8353a8509d2f3e334fe5a7695ba4de4442ea17c2020c18873c1e7088958c",
+     "samples": [
+      "https://media.truist.com/2026-11-23-Truist-to-speak-at-2026-Goldman-Sachs-U-S-Financial-Services-Conference",
+      "https://media.truist.com/2026-11-10-Truist-names-Phillip-Avant-regional-president-for-the-Virginias",
+      "https://media.truist.com/2026-11-10-Truist-names-Stephen-Kersey-regional-president-for-Alabama"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-ttm-technologies",
+   "name": "TTM Technologies",
+   "country": "US",
+   "tickers": [
+    "TTMI"
+   ],
+   "domain": "ttm.com",
+   "hosts": [
+    {
+     "host": "investors.ttm.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "460e4cd11405d83c088d7ca576ff1d7fcfac5644a05bb85ea2d715e297aed2a4",
+     "feedSha256": "5d1958ebcab92c5c2a847145fee6f6ce0ccb71174739d1d76aa976ccc81f6cab",
+     "samples": [
+      "https://investors.ttm.com/news-events/press-releases/detail/422/ttm-technologies-announces-organizational-re-alignment",
+      "https://investors.ttm.com/news-events/press-releases/detail/421/ttm-announces-completion-of-existing-2025-share-repurchase",
+      "https://investors.ttm.com/news-events/press-releases/detail/420/ttm-technologies-inc-reports-third-quarter-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-ultra-clean-holdings",
+   "name": "Ultra Clean Holdings",
+   "country": "US",
+   "tickers": [
+    "UCTT"
+   ],
+   "domain": "uct.com",
+   "hosts": [
+    {
+     "host": "www.uct.com",
+     "feeds": [
+      "/rss/pressrelease.aspx"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "456283afb4869c26b854adc631b3e0d7075ae57964cd82d18829682825135d06",
+     "feedSha256": "b9a4cb86c194ae66f7cd5e6089024d30c20cdb3ef1e20b2bcfe37f79d4ee594e",
+     "samples": [
+      "https://www.uct.com/investors/news/news-details/2026/Ultra-Clean-Announces-Participation-at-Upcoming-Investor-Conference/default.aspx",
+      "https://www.uct.com/investors/news/news-details/2026/Ultra-Clean-Reports-Third-Quarter-2026-Financial-Results/default.aspx",
+      "https://www.uct.com/investors/news/news-details/2026/Ultra-Clean-Announces-Q3-2026-Earnings-Date-and-Conference-Call/default.aspx"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-united-airlines",
+   "name": "United Airlines",
+   "country": "US",
+   "tickers": [
+    "UAL"
+   ],
+   "domain": "united.com",
+   "hosts": [
+    {
+     "host": "ir.united.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": false
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "77889aa621b2aa8be666ff1e089f814e8665a26fd56740e089bee34e10db7710",
+     "samples": [
+      "https://ir.united.com/news-releases/news-release-details/united-delivers-record-17-revenue-growth-q3-and-expects-record",
+      "https://ir.united.com/news-releases/news-release-details/united-hold-webcast-third-quarter-2026-financial-results",
+      "https://ir.united.com/news-releases/news-release-details/united-airlines-present-morgan-stanley-14th-annual-laguna"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-vf",
+   "name": "VF",
+   "country": "US",
+   "tickers": [
+    "VFC"
+   ],
+   "domain": "vfc.com",
+   "hosts": [
+    {
+     "host": "www.vfc.com",
+     "feeds": [
+      "/news/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "a081801944f81ed05592679d6371ef810e77d68b4fcd7ada485ebe8c019eb8ae",
+     "feedSha256": "9fa7723d85816932d612cf3d7a64105e54615ae3ede40b8bc643d4ef8e56ab2b",
+     "samples": [
+      "https://www.vfc.com/news/press-releases/detail/1874/vfcorporation-participates-in-a-fireside-chat-at-j-p-morgans-8th-annual-global-luxury-brands-conference",
+      "https://www.vfc.com/news/press-releases/detail/1873/vf-corporation-announces-participation-at-j-p-morgans-8th-annual-global-luxury-brands-conference",
+      "https://www.vfc.com/news/press-releases/detail/1872/vf-corporation-exceeds-guidance-in-second-quarter-fiscal-2027"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-viasat",
+   "name": "Viasat",
+   "country": "US",
+   "tickers": [
+    "VSAT"
+   ],
+   "domain": "viasat.com",
+   "hosts": [
+    {
+     "host": "investors.viasat.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "182ca7bacc0f7dc4f9b7fe3ddb4469c3ca4041f0a6d3281553c16415a0274838",
+     "samples": [
+      "https://investors.viasat.com/news-releases/news-release-details/viasat-selected-us-space-force-partnership-golden-dome-america",
+      "https://investors.viasat.com/news-releases/news-release-details/viasat-awarded-phase-1-contract-under-nasa-nexus-initiative",
+      "https://investors.viasat.com/news-releases/news-release-details/viasat-shareholder-letter-q2-fiscal-year-2027-financial-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-vishay",
+   "name": "Vishay",
+   "country": "US",
+   "tickers": [
+    "VSH"
+   ],
+   "domain": "vishay.com",
+   "hosts": [
+    {
+     "host": "ir.vishay.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "3cb2eba08cbd8c90b9857cc13169e25e046c806b4b3b9722f02a9bc476a4beda",
+     "samples": [
+      "https://ir.vishay.com/news-releases/news-release-details/vishay-intertechnology-m2m-wireless-position-data-transfer",
+      "https://ir.vishay.com/news-releases/news-release-details/vishay-intertechnology-extends-voltage-ratings-safety-certified",
+      "https://ir.vishay.com/news-releases/news-release-details/vishay-intertechnology-declares-quarterly-dividend-31"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-vuzix",
+   "name": "Vuzix",
+   "country": "US",
+   "tickers": [
+    "VUZI"
+   ],
+   "domain": "vuzix.com",
+   "hosts": [
+    {
+     "host": "ir.vuzix.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "460e4cd11405d83c088d7ca576ff1d7fcfac5644a05bb85ea2d715e297aed2a4",
+     "feedSha256": "8b39b045666ecdc9b7e4123f7142d8409f2aa425e2a3a95348d09bffb49de681",
+     "samples": [
+      "https://ir.vuzix.com/news-events/press-releases/detail/2190/vuzix-signs-reseller-agreement-with-friends-with-holograms",
+      "https://ir.vuzix.com/news-events/press-releases/detail/2189/vuzix-introduces-ultralite-color-oem-platform-for",
+      "https://ir.vuzix.com/news-events/press-releases/detail/2188/vuzix-reports-third-quarter-2026-results"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-wyndham-hotels",
+   "name": "Wyndham Hotels",
+   "country": "US",
+   "tickers": [
+    "WH"
+   ],
+   "domain": "wyndhamhotels.com",
+   "hosts": [
+    {
+     "host": "investor.wyndhamhotels.com",
+     "feeds": [
+      "/news-events/press-releases/rss"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": null
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "460e4cd11405d83c088d7ca576ff1d7fcfac5644a05bb85ea2d715e297aed2a4",
+     "feedSha256": "09c6f9d9082b800c93310af9d3d0e59caa951a407a81cb1061427b4edd902159",
+     "samples": [
+      "https://investor.wyndhamhotels.com/news-events/press-releases/detail/437/wyndham-hotels-resorts-declares-quarterly-cash-dividend",
+      "https://investor.wyndhamhotels.com/news-events/press-releases/detail/436/u-p-d-a-t-e---wyndham-hotels-resorts",
+      "https://investor.wyndhamhotels.com/news-events/press-releases/detail/435/wyndham-expands-global-luxury-portfolio-through-strategic"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  },
+  {
+   "issuerId": "us-wynn-resorts",
+   "name": "Wynn Resorts",
+   "country": "US",
+   "tickers": [
+    "WYNN"
+   ],
+   "domain": "wynnresorts.com",
+   "hosts": [
+    {
+     "host": "investors.wynnresorts.com",
+     "feeds": [
+      "/rss/news-releases.xml"
+     ],
+     "ownership": {
+      "subdomainOfDomain": true,
+      "homeLinked": true
+     },
+     "terms": "PRESS_RELEASE_PUBLIC",
+     "robotsSha256": "3e5e1fda588b1d191a1f83325b131004b4ac8269dba8125b43567a89a6e3cb9f",
+     "feedSha256": "450257d3bc29c27069612e90afbe9f247f0da26823f53b3d0e104f00c78db933",
+     "samples": [
+      "https://investors.wynnresorts.com/news-releases/news-release-details/wynn-resorts-limited-reports-third-quarter-2026-results",
+      "https://investors.wynnresorts.com/news-releases/news-release-details/wynn-resorts-announces-third-quarter-earnings-release-date-14",
+      "https://investors.wynnresorts.com/news-releases/news-release-details/wynn-resorts-announces-pricing-private-offering-900-million-wynn"
+     ],
+     "verifiedAt": "2026-11-29",
+     "nextCheck": "2027-02-27"
+    }
+   ]
+  }
+ ],
+ "excluded": [
+  {
+   "ticker": "AAL",
+   "host": "news.aa.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "ADTN",
+   "host": "investors.adtran.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "AIP",
+   "host": "www.arteris.com",
+   "reason": "FEED_NOT_200"
+  },
+  {
+   "ticker": "AJG",
+   "host": "investor.ajg.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "ALGT",
+   "host": "ir.allegiantair.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "APH",
+   "host": "investors.amphenol.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "AQMS",
+   "host": "ir.aquametals.com",
+   "reason": "SAMPLE_NOT_200"
+  },
+  {
+   "ticker": "ARW",
+   "host": "news.arrow.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "ASPN",
+   "host": "ir.aerogel.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "ASTE",
+   "host": "ir.astecindustries.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "ATI",
+   "host": "ir.atimaterials.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "BDC",
+   "host": "investor.belden.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "BE",
+   "host": "investor.bloomenergy.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "BF.B",
+   "host": "investors.brown-forman.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "BFLY",
+   "host": "ir.butterflynetwork.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "BMY",
+   "host": "news.bms.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "BRKR",
+   "host": "ir.bruker.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CAT",
+   "host": "investors.caterpillar.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CDNS",
+   "host": "investor.cadence.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CEVA",
+   "host": "www.ceva-ip.com",
+   "reason": "FEED_NOT_200"
+  },
+  {
+   "ticker": "CGNX",
+   "host": "investor.cognex.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CHD",
+   "host": "investor.churchdwight.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CHH",
+   "host": "investor.choicehotels.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CIEN",
+   "host": "investor.ciena.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "COTY",
+   "host": "investors.coty.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CPRI",
+   "host": "www.capriholdings.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CR",
+   "host": "investors.craneco.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CRS",
+   "host": "ir.carpentertechnology.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CRUS",
+   "host": "investor.cirrus.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CSCO",
+   "host": "investor.cisco.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "CZR",
+   "host": "newsroom.caesars.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "DHI",
+   "host": "investor.drhorton.com",
+   "reason": "FEED_NOT_200"
+  },
+  {
+   "ticker": "DOW",
+   "host": "investors.dow.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "DXCM",
+   "host": "investors.dexcom.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "ELF",
+   "host": "investor.elfbeauty.com",
+   "reason": "FEED_NOT_200"
+  },
+  {
+   "ticker": "ENTG",
+   "host": "investor.entegris.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "EOLS",
+   "host": "investors.evolus.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "FITB",
+   "host": "ir.53.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "FLR",
+   "host": "newsroom.fluor.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "FSLR",
+   "host": "investor.firstsolar.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "GH",
+   "host": "investors.guardanthealth.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "GILD",
+   "host": "investors.gilead.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "GIS",
+   "host": "investors.generalmills.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "GLW",
+   "host": "investor.corning.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "GNK",
+   "host": "investors.gencoshipping.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "GT",
+   "host": "news.goodyear.com",
+   "reason": "OTHER"
+  },
+  {
+   "ticker": "HIG",
+   "host": "ir.thehartford.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "HII",
+   "host": "ir.hii.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "HRL",
+   "host": "investor.hormelfoods.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "HXL",
+   "host": "investors.hexcel.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "INSW",
+   "host": "www.intlseas.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "IONQ",
+   "host": "investors.ionq.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "IRTC",
+   "host": "investors.irhythmtech.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "JBLU",
+   "host": "ir.jetblue.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "KEY",
+   "host": "investor.key.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "KHC",
+   "host": "news.kraftheinzcompany.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "KN",
+   "host": "investor.knowles.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "KSS",
+   "host": "investors.kohls.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "LEVI",
+   "host": "www.levistrauss.com",
+   "reason": "FEED_NOT_200"
+  },
+  {
+   "ticker": "LHX",
+   "host": "investors.l3harris.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "LUMN",
+   "host": "ir.lumen.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "LVS",
+   "host": "investor.sands.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "M",
+   "host": "www.macysinc.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "MET",
+   "host": "investor.metlife.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "META",
+   "host": "www.meta.com",
+   "reason": "SAMPLE_NOT_200"
+  },
+  {
+   "ticker": "MSGE",
+   "host": "investor.msgentertainment.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "MTRN",
+   "host": "investor.materion.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "MTW",
+   "host": "ir.manitowoc.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "MU",
+   "host": "investors.micron.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "NDSN",
+   "host": "investors.nordson.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "NOVT",
+   "host": "investors.novanta.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "NRGV",
+   "host": "investors.energyvault.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "NTRA",
+   "host": "investor.natera.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "NUE",
+   "host": "investors.nucor.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "NVDA",
+   "host": "investor.nvidia.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "OC",
+   "host": "investor.owenscorning.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "OKLO",
+   "host": "investor.oklo.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "ONTO",
+   "host": "investors.ontoinnovation.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "PFE",
+   "host": "investors.pfizer.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "PGR",
+   "host": "investors.progressive.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "PL",
+   "host": "investors.planet.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "PODD",
+   "host": "investors.insulet.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "POST",
+   "host": "www.postholdings.com",
+   "reason": "FEED_NOT_200"
+  },
+  {
+   "ticker": "PTC",
+   "host": "investor.ptc.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "QCOM",
+   "host": "investor.qualcomm.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "RBLX",
+   "host": "ir.roblox.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "RF",
+   "host": "ir.regions.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "RRX",
+   "host": "investors.regalrexnord.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "RYZ",
+   "host": "ir.ryerson.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "SHLS",
+   "host": "investors.shoals.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "SJM",
+   "host": "investors.jmsmucker.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "SLDP",
+   "host": "www.solidpowerbattery.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "SPCX",
+   "host": "ir.spacex.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "SPHR",
+   "host": "investor.sphereentertainmentco.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "STT",
+   "host": "investors.statestreet.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "SYK",
+   "host": "investors.stryker.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "T",
+   "host": "investors.att.com",
+   "reason": "FEED_NOT_200"
+  },
+  {
+   "ticker": "TAP",
+   "host": "ir.molsoncoors.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "TEM",
+   "host": "investors.tempus.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "TEX",
+   "host": "investors.terex.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "TKR",
+   "host": "investors.timken.com",
+   "reason": "OTHER"
+  },
+  {
+   "ticker": "TMO",
+   "host": "ir.thermofisher.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "TOL",
+   "host": "investors.tollbrothers.com",
+   "reason": "FEED_NOT_200"
+  },
+  {
+   "ticker": "TTWO",
+   "host": "ir.take2games.com",
+   "reason": "SAMPLE_NOT_200"
+  },
+  {
+   "ticker": "TWI",
+   "host": "ir.titan-intl.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "U",
+   "host": "investors.unity.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "ULCC",
+   "host": "ir.flyfrontier.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "USB",
+   "host": "ir.usbank.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "VECO",
+   "host": "ir.veeco.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "VIAV",
+   "host": "investor.viavisolutions.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "VRT",
+   "host": "investors.vertiv.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "WAT",
+   "host": "ir.waters.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "WMG",
+   "host": "www.wmg.com",
+   "reason": "FEED_NOT_200"
+  },
+  {
+   "ticker": "WRB",
+   "host": "ir.berkley.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "WS",
+   "host": "ir.worthingtonsteel.com",
+   "reason": "BOT_CHALLENGE"
+  },
+  {
+   "ticker": "ZBRA",
+   "host": "investors.zebra.com",
+   "reason": "BOT_CHALLENGE"
+  }
+ ]
+}
