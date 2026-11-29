@@ -39,7 +39,8 @@ const DOMESTIC_HOSTS = new Set([...REAL_HOSTS.hosts, ...(REAL_HOSTS.reportHosts 
 // Overseas company press-release hosts (data/overseas-issuers.json, migration 66 / CLOUD16): official (PRIMARY) sources
 // of their country's market. Accepted only once the cloud allowlist has them (OVERSEAS_SOURCES_IN_CLOUD); until then
 // a draft citing one is held like any unknown host.
-export const OVERSEAS_SOURCES_IN_CLOUD = false;
+// CLOUD16 applied and verified on the dev project 2026-11-29 (version 20261129000111, 508 allowed / 500 official).
+export const OVERSEAS_SOURCES_IN_CLOUD = true;
 const OVERSEAS_ALL = new Map(JSON.parse(readFileSync(new URL('../../../data/overseas-issuers.json', import.meta.url), 'utf8'))
   .issuers.flatMap(issuer => issuer.hosts.map(h => [h.host, issuer.country])));
 // Limits of the intake check (migration 57); a draft beyond them is held, never trimmed.

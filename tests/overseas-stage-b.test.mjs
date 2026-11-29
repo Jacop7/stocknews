@@ -70,7 +70,7 @@ test('domestic drafts are unchanged: every fact verified, basis follows the cloc
 });
 
 test('publish map: overseas hosts only once the cloud has them; source market and basis; unverified Korea path holds', () => {
-  assert.equal(OVERSEAS_SOURCES_IN_CLOUD, false, 'off until CLOUD16 is applied');
+  assert.equal(OVERSEAS_SOURCES_IN_CLOUD, true, 'on since CLOUD16 was applied');
   const url = `https://${OV}/news/1`;
   const snap = (over = {}) => {
     const b = base();
@@ -78,7 +78,7 @@ test('publish map: overseas hosts only once the cloud has them; source market an
     b.draft.source_refs = [{ docId: 'o', url, name: 'AMD', role: 'PRIMARY', publishedAt: '2026-11-26' }, b.draft.source_refs[1]];
     return { ...b, ...over };
   };
-  assert.deepEqual(toIntakePayload(snap()), { hold: 'SOURCE_MARKET_UNKNOWN' });
+  assert.deepEqual(toIntakePayload(snap(), { overseas: false }), { hold: 'SOURCE_MARKET_UNKNOWN' }, 'with the switch off');
   const out = toIntakePayload(snap({ marketBasis: 'FOREIGN_US' }), { overseas: true });
   assert.ok(!out.hold, JSON.stringify(out));
   assert.equal(out.payload.draft.source_market, 'GLOBAL', 'Korean and US sources together');
@@ -144,7 +144,7 @@ test('after CLOUD16, held overseas drafts from the stage B exporter are queued o
     const ids = ['aaaaaaaa-2222-4222-8222-000000000001', 'aaaaaaaa-2222-4222-8222-000000000002'];
     ids.forEach((id, i) => { const s = snap(id, i === 0);
       db.prepare("INSERT INTO draft_exports(issue_id,version,state,payload,created_at,expires_at) VALUES (?,1,'READY',?,?,?)").run(id, JSON.stringify(s), NOW, NOW + day);
-      enqueueSubmit(db, s, NOW, NOW + day); });
+      enqueueSubmit(db, s, NOW, NOW + day, true, x => toIntakePayload(x, { overseas: false })); }); // queued while the switch was off
     assert.equal(db.prepare("SELECT count(*) n FROM deliveries WHERE json_extract(result,'$.hold')='SOURCE_MARKET_UNKNOWN'").get().n, 2, 'held while the switch is off');
     assert.equal(releaseOverseasHolds(db, NOW, false), 0);
     db.prepare("DELETE FROM delivery_meta WHERE key='overseas_release_done'").run();
