@@ -4,6 +4,9 @@
 // otherwise the service only imports and reports status. The API key is read from a file only when calls are on,
 // kept in memory, and never logged.
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { isReportHost } from './routing.mjs';
+import { moverStep, gnewsMover, recordSearch, namesCompany, ensureMoverTables } from './movers.mjs';
+import { createSerperClient } from './google.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { BacklogStore } from './store.mjs';
 import { validateConfig } from './contracts.mjs';
@@ -20,7 +23,7 @@ import { createOpenAiModel } from './model.mjs';
 import { createBacklogProcessor } from './pipeline.mjs';
 import { readSavedLinks } from './cli.mjs';
 import { createDartClient, createDartReader, readCorpCodes } from './dart.mjs';
-import { buildCompanyIndex, learnStockCodes, matchIssues, linkFilingsToSites, matchStatus } from './evidence-match.mjs';
+import { buildCompanyIndex, learnStockCodes, matchIssues, matchStatus } from './evidence-match.mjs';
 import { sourceStatus } from './news-report.mjs';
 import { linkSignals } from './ranking.mjs';
 import { deliveryCycle } from './intake-client.mjs';
@@ -30,7 +33,7 @@ const env = process.env;
 const paths = { db: env.JUDOJU_AI_DB ?? '/ai/processing.sqlite', config: env.JUDOJU_AI_CONFIG ?? '/ai/config.json',
   telegram: env.JUDOJU_TELEGRAM_DB ?? '/collector/telegram-links.sqlite', web: env.JUDOJU_WEB_DB ?? '/collector/collection.sqlite',
   key: env.JUDOJU_AI_KEY_FILE ?? '/run/secrets/openai.key', dartKey: env.JUDOJU_DART_KEY_FILE ?? '/run/secrets/opendart.key', gnewsKey: env.JUDOJU_GNEWS_KEY_FILE ?? '/run/secrets/gnews.key', finlightKey: env.JUDOJU_FINLIGHT_KEY_FILE ?? '/run/secrets/finlight.key',
-  kisAppkey: env.JUDOJU_KIS_APPKEY_FILE ?? '/run/secrets/kis-appkey.key', kisAppsecret: env.JUDOJU_KIS_APPSECRET_FILE ?? '/run/secrets/kis-appsecret.key', kisToken: env.JUDOJU_KIS_TOKEN ?? '/ai/kis-token.json', kisExchanges: env.JUDOJU_KIS_EXCHANGES ?? '/ai/kis-us-exchanges.json',
+  kisAppkey: env.JUDOJU_KIS_APPKEY_FILE ?? '/run/secrets/kis-appkey.key', kisAppsecret: env.JUDOJU_KIS_APPSECRET_FILE ?? '/run/secrets/kis-appsecret.key', kisToken: env.JUDOJU_KIS_TOKEN ?? '/ai/kis-token.json', kisExchanges: env.JUDOJU_KIS_EXCHANGES ?? '/ai/kis-us-exchanges.json', googleKey: env.JUDOJU_GOOGLE_KEY_FILE ?? '/run/secrets/optional/serper.key',
   usSectorMembers: new URL('../../../data/us-sector-members.json', import.meta.url),
   corpCodes: env.JUDOJU_DART_CORP_CODES ?? new URL('../../../data/dart-corp-codes.tsv', import.meta.url),
   sectorQueries: new URL('../../../data/sector-queries.json', import.meta.url), sectorMembers: new URL('../../../data/sector-members.json', import.meta.url),
@@ -85,12 +88,32 @@ async function main() {
   const market = () => kis?.current() ?? kis?.currentUs() ?? upload();
   const kisLoop = kis ? startKisLoop({ client: kis, log, signal: stop.signal, sleep: pause }) : Promise.resolve();
   log({ event: 'AI_SECTOR_NEWS', queries: sectorQueries ? sectorQueries.length : 0, marketData: Boolean(marketData), kis: Boolean(kis) });
+  // Unexplained movers (docs/news-match-plan.md §2): names come from the company index, built at most every 10 minutes.
+  ensureMoverTables(store.db);
+  let moverIndex = null, moverIndexAt = 0;
+  const companyIndex = () => { if (!moverIndex || Date.now() - moverIndexAt > 10 * 60_000) { moverIndex = buildCompanyIndex(loadConfig(), [...corpCodes.values()]); moverIndexAt = Date.now(); } return moverIndex; };
+  const moverFor = () => { const view = kis?.current(); return view?.movers?.length ? gnewsMover(store.db, view.movers, companyIndex().names, Date.now()) : null; };
+  const moverResult = (company, found) => recordSearch(store.db, company.companyId, 'gnews', found === null ? 'FAILED' : namesCompany(found, company, companyIndex().names) ? 'FOUND' : 'NONE', Date.now());
+  let google = null;
+  if (existsSync(paths.googleKey)) { try { google = createSerperClient({ apiKey: readFileSync(paths.googleKey, 'utf8').trim(), signal: stop.signal }); } catch { log({ event: 'AI_GOOGLE_FAILED', reason: 'GOOGLE_KEY_INVALID' }); } }
   const gnews = existsSync(paths.gnewsKey) ? createGnewsClient({ apiKey: readFileSync(paths.gnewsKey, 'utf8').trim(), db: store.db, signal: stop.signal,
-    queries: sectorQueries, market }) : null;
+    queries: sectorQueries, market, mover: () => moverFor(), onMover: (company, found) => moverResult(company, found) }) : null;
   const gnewsLoop = gnews ? startGnewsLoop({ client: gnews, record: (entries, topic) => store.recordNewsSignals(entries, Date.now(), topic), log, signal: stop.signal, sleep: pause, every: () => gnewsEvery(Date.now()) }) : Promise.resolve();
   // Finlight Pro Light (2026-11-28): Korean news signals with tickers, every 10 minutes, its own background loop.
   const finlight = existsSync(paths.finlightKey) ? createFinlightClient({ apiKey: readFileSync(paths.finlightKey, 'utf8').trim(), db: store.db, signal: stop.signal }) : null;
   const finlightLoop = finlight ? startFinlightLoop({ client: finlight, record: entries => store.recordNewsSignals(entries, Date.now()), log, signal: stop.signal, sleep: pause, every: () => finlightEvery(Date.now()) }) : Promise.resolve();
+  // Mover searches every 15 minutes while a fresh KR view exists (08:10–20:00 KST, open day): Finlight, then Google.
+  const moverLoop = kis ? (async () => {
+    while (!stop.signal.aborted) {
+      const view = kis.current();
+      if (view?.movers?.length) {
+        try { log({ event: 'AI_MOVERS', ...await moverStep({ db: store.db, movers: view.movers, index: companyIndex(), finlight, google,
+          record: entries => store.recordNewsSignals(entries, Date.now()), importLinks: links => store.importLinks(links, Date.now()) }) }); }
+        catch { log({ event: 'AI_MOVERS_FAILED' }); }
+      }
+      await pause(15 * 60_000).catch(() => {});
+    }
+  })() : Promise.resolve();
   let nextImport = 0, nextDart = 0, nextMatch = 0, sources = null, matches = null, nextSources = 0;
   try {
     while (!stop.signal.aborted) {
@@ -101,6 +124,8 @@ async function main() {
           try { if (existsSync(file)) entries.push(...readSavedLinks(file, kind, now)); } catch { log({ event: 'AI_IMPORT_SOURCE_FAILED', kind }); }
         }
         log({ event: 'AI_IMPORT', ...store.importLinks(entries, now) });
+        try { const config = loadConfig(), reports = store.recordHeldReportSignals(host => isReportHost(host, config), now); if (reports) log({ event: 'AI_REPORT_SIGNALS', recorded: reports }); }
+        catch { log({ event: 'AI_REPORT_SIGNALS_FAILED' }); }
         nextImport = now + importEvery;
       }
       if (dart && loadConfig().readOriginals && now >= nextDart) {
@@ -110,11 +135,8 @@ async function main() {
       }
       // Issue → evidence matching: news-API company issues move that company's queued DART and company-site documents forward.
       if (now >= nextMatch) {
-        let index = null;
-        try { index = buildCompanyIndex(loadConfig(), [...corpCodes.values()]); log({ event: 'AI_ISSUE_MATCH', ...matchIssues(store.db, index, now) }); }
+        try { log({ event: 'AI_ISSUE_MATCH', ...matchIssues(store.db, buildCompanyIndex(loadConfig(), [...corpCodes.values()]), now) }); }
         catch { log({ event: 'AI_ISSUE_MATCH_FAILED' }); }
-        // DART filing ↔ company-site page pairs: their own transaction and log, independent of the news match.
-        if (index) { try { log({ event: 'AI_FILING_SITE_LINK', ...linkFilingsToSites(store.db, index, now) }); } catch { log({ event: 'AI_FILING_SITE_LINK_FAILED' }); } }
         // Home ranking v2 R1: news signal → issue links for the diagnostic preview.
         try { log({ event: 'AI_SIGNAL_LINKS', ...linkSignals(store.db, loadConfig(), now) }); } catch { log({ event: 'AI_SIGNAL_LINKS_FAILED' }); }
         nextMatch = now + importEvery;
@@ -142,7 +164,7 @@ async function main() {
   } finally {
     stop.abort();
     // Let an in-flight feed request finish (8 s timeout) before the database closes.
-    await Promise.race([Promise.all([companyLoop, gnewsLoop, finlightLoop, kisLoop]), sleep(10_000)]).catch(() => {});
+    await Promise.race([Promise.all([companyLoop, gnewsLoop, finlightLoop, kisLoop, moverLoop]), sleep(10_000)]).catch(() => {});
     store.close();
   }
 }

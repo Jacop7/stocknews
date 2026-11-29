@@ -7,7 +7,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BacklogStore } from '../workers/ai-processing/runtime/store.mjs';
 import { buildCompanyIndex, learnStockCodes, matchIssues, matchStatus, namesInTitle } from '../workers/ai-processing/runtime/evidence-match.mjs';
-import * as imported from '../workers/ai-processing/runtime/evidence-match.mjs';
 
 const NOW = Date.parse('2026-11-28T05:00:00Z'), day = 86400000;
 const config = { catalog: { entities: ['SK하이닉스', '삼성전자', '삼성전자우', '대상', 'LS', 'LS ELECTRIC', '쓰리빌리언', '기아'].map(name => ({ id: name, name })) },
@@ -124,44 +123,9 @@ test('the GNews outlet ledger is seeded from held GNews signals on the first ope
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
-test('a DART filing and the same company\'s site page within a day are linked without news; nothing is promoted or queued', () => withStore(store => {
-  const { linkFilingsToSites, filingSiteStatus, PAIR_WINDOW } = imported;
-  store.importLinks([
-    { sourceId: 'dart:list', url: 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127000009', title: 'SK하이닉스 시설투자', lastSeen: NOW - 2 * 3600000, expiresAt: NOW + 6 * day },
-    { sourceId: 'company:news.skhynix.co.kr', url: 'https://news.skhynix.co.kr/press/near', title: '투자 발표', lastSeen: NOW, expiresAt: NOW + 6 * day },
-    { sourceId: 'company:news.skhynix.co.kr', url: 'https://news.skhynix.co.kr/press/far', title: '지난 소식', lastSeen: NOW - 2 * 3600000 - PAIR_WINDOW - 60000, expiresAt: NOW + 6 * day },
-    { sourceId: 'company:3billion.io', url: 'https://3billion.io/news/x', title: '다른 회사', lastSeen: NOW, expiresAt: NOW + 6 * day }], NOW);
-  const before = store.db.prepare('SELECT id,next_at FROM jobs ORDER BY id').all().map(x => ({ ...x }));
-  const index = buildCompanyIndex(config, ['SK하이닉스']);
-  assert.deepEqual(linkFilingsToSites(store.db, index, NOW), { pairs: 1, companies: 1 });
-  const row = store.db.prepare('SELECT dart_url dart,site_url site,company FROM filing_site_links').get();
-  assert.deepEqual({ ...row }, { dart: 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127000009', site: 'https://news.skhynix.co.kr/press/near', company: 'SK하이닉스' });
-  assert.deepEqual(linkFilingsToSites(store.db, index, NOW + 60000), { pairs: 0, companies: 0 }, 'no duplicates');
-  assert.deepEqual(store.db.prepare('SELECT id,next_at FROM jobs ORDER BY id').all().map(x => ({ ...x })), before, 'no job moved, none queued');
-  assert.equal(store.db.prepare('SELECT count(*) n FROM issue_matches').get().n, 0, 'news matches untouched');
-  assert.deepEqual(filingSiteStatus(store.db, NOW), { pairs: 1, companies: 1, filings: 1, pages: 1 });
-  // The link keeps both URLs, so it stays readable after the jobs are gone, and lives as long as a job (7 days).
-  store.db.prepare('DELETE FROM sightings').run(); store.db.prepare('DELETE FROM jobs').run();
-  assert.equal(store.db.prepare('SELECT site_url FROM filing_site_links').get().site_url, 'https://news.skhynix.co.kr/press/near');
-  linkFilingsToSites(store.db, index, NOW + 6 * day); assert.equal(filingSiteStatus(store.db, NOW + 6 * day).pairs, 1);
-  linkFilingsToSites(store.db, index, NOW + 7 * day + 1); assert.equal(filingSiteStatus(store.db, NOW + 7 * day + 1).pairs, 0, 'expires after 7 days');
-}));
-
-test('many filings and pages: only pairs inside the window, found without trying every pair; existing pairs are not written again', () => withStore(store => {
-  const { linkFilingsToSites, PAIR_WINDOW } = imported;
-  const links = [];
-  for (let i = 0; i < 60; i++) {
-    links.push({ sourceId: 'dart:list', url: 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=202611270000' + String(i).padStart(2, '0'), title: 'SK하이닉스 공시 ' + i, lastSeen: NOW - i * 2 * 3600000, expiresAt: NOW + 6 * day });
-    links.push({ sourceId: 'company:news.skhynix.co.kr', url: 'https://news.skhynix.co.kr/press/m' + i, title: 'p' + i, lastSeen: NOW - i * 2 * 3600000, expiresAt: NOW + 6 * day });
-  }
-  for (const l of links) store.importLinks([l], l.lastSeen);
-  const index = buildCompanyIndex(config, ['SK하이닉스']);
-  const r = linkFilingsToSites(store.db, index, NOW);
-  // Expected: pairs whose sightings differ by at most one day (12 steps of 2 hours either side).
-  let expected = 0; for (let i = 0; i < 60; i++) for (let j = 0; j < 60; j++) if (Math.abs(i - j) * 2 * 3600000 <= PAIR_WINDOW) expected++;
-  assert.equal(r.pairs, expected);
-  const writes = []; const orig = store.db.prepare.bind(store.db);
-  store.db.prepare = sql => { const st = orig(sql); if (/INSERT OR IGNORE INTO filing_site_links/.test(sql)) return { run: (...a) => { writes.push(a); return st.run(...a); } }; return st; };
-  assert.deepEqual(linkFilingsToSites(store.db, index, NOW + 1000), { pairs: 0, companies: 0 });
-  assert.equal(writes.length, 0, 'existing pairs are skipped before writing');
+test('the removed filing_site_links table is dropped, and opening again is harmless', () => withStore(store => {
+  store.db.exec('CREATE TABLE IF NOT EXISTS filing_site_links(dart_job TEXT NOT NULL,site_job TEXT NOT NULL,company TEXT NOT NULL,linked_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,PRIMARY KEY(dart_job,site_job)) STRICT');
+  store.db.prepare("INSERT INTO filing_site_links VALUES ('a','b','c',1,2)").run();
+  matchStatus(store.db, NOW); matchStatus(store.db, NOW);
+  assert.equal(store.db.prepare("SELECT count(*) n FROM sqlite_master WHERE name='filing_site_links'").get().n, 0);
 }));

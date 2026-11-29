@@ -33,7 +33,7 @@ export function loadSectorQueries(text) {
   return body.queries.filter(q => /^[A-Za-z0-9-]+:(ko|en)$/.test(q.queryId) && typeof q.q === 'string' && q.q.length <= 200);
 }
 
-export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.now, signal, queries = null, market = () => ({ mode: 'US', moves: new Map() }) }) {
+export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.now, signal, queries = null, market = () => ({ mode: 'US', moves: new Map() }), mover = () => null, onMover = () => {} }) {
   if (typeof apiKey !== 'string' || !/^[a-f0-9]{32}$/.test(apiKey)) throw new Error('GNEWS_KEY_INVALID');
   db.exec('CREATE TABLE IF NOT EXISTS gnews_ledger(day TEXT PRIMARY KEY,used INTEGER NOT NULL,turn INTEGER NOT NULL) STRICT');
   db.exec('CREATE TABLE IF NOT EXISTS gnews_queries(query_id TEXT PRIMARY KEY,last_attempted INTEGER NOT NULL DEFAULT 0,last_succeeded INTEGER NOT NULL DEFAULT 0) STRICT');
@@ -89,7 +89,7 @@ export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.no
     return [...first, ...moved, ...oldest(rest.filter(q => !moved.includes(q)))].slice(0, count);
   }
   // The six slots of one round (plan §2.3).
-  function plan(round, mode, moves) {
+  function plan(round, mode, moves, company = null) {
     const head = [{ kind: 'headline', path: 'top-headlines', params: { category: 'business', lang: 'en', country: 'us' }, sourceId: 'gnews:headlines-us-business' },
       { kind: 'headline', path: 'top-headlines', params: { category: 'business', lang: 'ko', country: 'kr' }, sourceId: 'gnews:headlines-kr-business' }];
     if (!queries) return [...head, { kind: 'theme', path: 'search', params: { lang: 'en', sortby: 'publishedAt' }, sourceId: 'gnews:search' }];
@@ -97,9 +97,14 @@ export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.no
     const macro = odd ? oldest(queries.filter(q => q.locale === locale && q.topic === 'MACRO'))[0] : null;
     const sectorCount = mode === 'KR' ? (macro ? 3 : 4) : (macro ? 2 : 3);
     const sectors = pickSectors(locale, sectorCount, moves, mode);
+    // An unexplained mover (KR only) takes the last move-ordered sector slot; the headlines, the oldest (first) sector
+    // slot and the macro slot stay, so a round makes the same number of requests.
+    const moverSlot = company && mode === 'KR' && sectors.length >= 2 ? { kind: 'mover', path: 'search', params: { lang: 'ko', country: 'kr', sortby: 'publishedAt', q: '"' + company.name + '"' },
+      sourceId: 'gnews:mover-ko', company } : null;
+    if (moverSlot) sectors.pop();
     const search = (q, kind) => ({ kind, path: 'search', params: { lang: locale, ...(locale === 'ko' ? { country: 'kr' } : {}), sortby: 'publishedAt', q: q.q }, query: q,
       sourceId: 'gnews:' + kind + '-' + locale });
-    return [...head, ...sectors.map(q => search(q, 'sector')), ...(mode === 'KR' ? [] : [{ kind: 'theme', path: 'search', params: { lang: 'en', sortby: 'publishedAt' }, sourceId: 'gnews:search' }]),
+    return [...head, ...sectors.map(q => search(q, 'sector')), ...(moverSlot ? [moverSlot] : []), ...(mode === 'KR' ? [] : [{ kind: 'theme', path: 'search', params: { lang: 'en', sortby: 'publishedAt' }, sourceId: 'gnews:search' }]),
       ...(macro ? [search(macro, 'macro')] : [])];
   }
   return {
@@ -107,12 +112,13 @@ export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.no
     async pass({ record = null } = {}) {
       const at = now(), from = new Date(at - 86400000).toISOString().replace(/\.\d{3}Z$/, 'Z');
       const { mode, moves } = market();
+      let company = null; if (mode === 'KR') { try { company = mover(); } catch { company = null; } }
       const round = db.prepare("SELECT value FROM gnews_meta WHERE key='round'").get()?.value ?? 0;
       db.prepare("INSERT INTO gnews_meta VALUES ('round',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(round + 1);
       const keep = { nullable: 'description,content,image', max: 25, from };
       const slots = [], entries = [];
       let firstError = null;
-      for (const slot of plan(round, mode, moves)) {
+      for (const slot of plan(round, mode, moves, company)) {
         let params = { ...slot.params, ...keep };
         try {
           const theme = reserve({ theme: slot.kind === 'theme', queryId: slot.query?.queryId ?? null });
@@ -120,9 +126,11 @@ export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.no
           const found = toEntries(await call(slot.path, params), slot.sourceId, at);
           const topic = slot.query ? { queryId: slot.query.queryId, topic: slot.query.topic, locale: slot.query.locale } : null;
           if (record) record(found, topic);
+          if (slot.kind === 'mover') { try { onMover(slot.company, found); } catch {} }
           entries.push(...found); slots.push({ kind: slot.kind, queryId: slot.query?.queryId ?? null, entries: found.length });
         } catch (error) {
           const reason = /^GNEWS_[A-Z_0-9]+$/.test(error?.message ?? '') ? error.message : 'GNEWS_FAILED';
+          if (slot.kind === 'mover') { try { onMover(slot.company, null); } catch {} }
           firstError ??= error; slots.push({ kind: slot.kind, queryId: slot.query?.queryId ?? null, failed: reason });
           if (signal?.aborted || reason === 'GNEWS_DAILY_BUDGET') break;
         }

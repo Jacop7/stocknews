@@ -103,6 +103,7 @@ services:
       - $base/secrets/finlight.key:/run/secrets/finlight.key:ro
       - $base/secrets/kis-appkey.key:/run/secrets/kis-appkey.key:ro
       - $base/secrets/kis-appsecret.key:/run/secrets/kis-appsecret.key:ro
+      - $base/secrets/optional:/run/secrets/optional:ro
       - $base/push:/run/config/push:ro
       - $base/intake:/run/secrets/ai-intake:ro
       - $base/market:/run/market:ro
@@ -123,7 +124,7 @@ volumes:
 "@ | Set-Content "$stage\compose.yaml" -Encoding ascii
 # Sector moves (docs/sector-news-plan.md §3.5): the container user node (1000:1000) reads market/ through the host owner
 # ubuntu, so the uid/gid must match; market/ is 0750.
-$remote = (ssh.exe @ssh $server "[ `$(id -u ubuntu):`$(id -g ubuntu) = 1000:1000 ] || { echo UBUNTU_UID_GID_NOT_1000; exit 7; }; install -d -m 700 $base $base/secrets $base/config $base/push $base/intake && install -d -m 750 $base/market && mktemp -d $base/release-$commit.XXXXXXXX").Trim()
+$remote = (ssh.exe @ssh $server "[ `$(id -u ubuntu):`$(id -g ubuntu) = 1000:1000 ] || { echo UBUNTU_UID_GID_NOT_1000; exit 7; }; install -d -m 700 $base $base/secrets $base/config $base/push $base/intake $base/secrets/optional && install -d -m 750 $base/market && mktemp -d $base/release-$commit.XXXXXXXX").Trim()
 if ($remote -notmatch "^$([regex]::Escape($base))/release-$commit\.[A-Za-z0-9]{8}$") { throw "Unexpected remote dir: $remote" }
 scp.exe @ssh "$stage\runtime.tar" "$stage\pg.tar" "$stage\Dockerfile" "$stage\compose.yaml" "${server}:$remote/"
 if ($LASTEXITCODE -ne 0) { throw 'Upload failed' }
@@ -137,6 +138,9 @@ scp.exe @ssh $finlightKey "${server}:$base/secrets/finlight.key"; if ($LASTEXITC
 # moves them into place atomically, so the live files are never partly written or readable by others.
 scp.exe @ssh $kisAppkey "${server}:$remote/kis-appkey.key"; if ($LASTEXITCODE -ne 0) { throw 'KIS key upload failed' }
 scp.exe @ssh $kisAppsecret "${server}:$remote/kis-appsecret.key"; if ($LASTEXITCODE -ne 0) { throw 'KIS secret upload failed' }
+# Optional Google (Serper) key: only when the owner saved one locally; it goes the same private way into secrets/optional.
+$serperKey = Join-Path $repo '.local-data\serper\serper.key'
+if (Test-Path $serperKey) { scp.exe @ssh $serperKey "${server}:$remote/serper.key"; if ($LASTEXITCODE -ne 0) { throw 'Serper key upload failed' } }
 $deploy = @'
 set -euo pipefail
 R=__REMOTE__; B=__BASE__; T=judoju-news-ai-processor:__COMMIT__
@@ -149,6 +153,8 @@ for k in kis-appkey kis-appsecret; do [ -f "$R/$k.key" ] && [ ! -L "$R/$k.key" ]
 for k in kis-appkey kis-appsecret; do install -m 600 "$R/$k.key" "$B/secrets/.$k.key.new" || { rm -f "$B/secrets/".kis-*.key.new; echo KIS_KEY_STAGE_FAILED; exit 8; }; done
 mv -f "$B/secrets/.kis-appkey.key.new" "$B/secrets/kis-appkey.key" && mv -f "$B/secrets/.kis-appsecret.key.new" "$B/secrets/kis-appsecret.key"
 rm -f "$R/kis-appkey.key" "$R/kis-appsecret.key"
+if [ -f "$R/serper.key" ] && [ ! -L "$R/serper.key" ] && [ -s "$R/serper.key" ]; then install -m 600 "$R/serper.key" "$B/secrets/optional/.serper.key.new" && mv -f "$B/secrets/optional/.serper.key.new" "$B/secrets/optional/serper.key"; fi
+rm -f "$R/serper.key"; chmod 711 "$B/secrets/optional"
 cd "$R"
 sudo -n docker build -q -t "$T" . >/dev/null
 sudo -n docker run --rm --network none --read-only --entrypoint node "$T" --experimental-strip-types --input-type=module -e "await import('/opt/judoju/workers/ai-processing/runtime/service.mjs'); await import('/opt/judoju/workers/ai-processing/runtime/cli.mjs'); console.log('IMPORT_OK')"

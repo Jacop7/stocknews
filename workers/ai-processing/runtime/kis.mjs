@@ -153,7 +153,10 @@ export function createKisClient({ appkey, appsecret, tokenFile, master, members,
     }
     const finishedAt = now(), { moves, coverage } = computeMoves(pct, master, members);
     if (coverage < MIN_COVERAGE) return (last = { state: 'COVERAGE_LOW', at: finishedAt, coverage });
-    current = { mode: 'KR', reason: null, source: 'KIS', moves, finishedAt, coverage };
+    // Movers (|change| >= 5%) for the unexplained-mover search: company, name, code and change, in memory only.
+    const movers = master.companies.filter(c => pct.has(c.stockCode) && Math.abs(pct.get(c.stockCode)) >= 5)
+      .map(c => ({ companyId: c.companyId, name: c.name, stockCode: c.stockCode, pct: pct.get(c.stockCode) }));
+    current = { mode: 'KR', reason: null, source: 'KIS', moves, movers, finishedAt, coverage };
     return (last = { state: 'OK', at: finishedAt, coverage });
   }
   // One US quote: the known exchange, or each exchange in turn the first time. A token error stops the round.

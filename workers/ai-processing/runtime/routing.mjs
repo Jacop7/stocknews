@@ -17,6 +17,9 @@ export const OFFICIAL_PATTERNS = [/^dart\.fss\.or\.kr$/, /^kind\.krx\.co\.kr$/, 
 export const bareHost = host => host.toLowerCase().replace(/^www\./, '').replace(/\.$/, '');
 export const isRedirectHost = host => REDIRECT_HOSTS.has(bareHost(host));
 export const isIrrelevantHost = host => IRRELEVANT.some(pattern => pattern.test(bareHost(host)));
+// Broker research hosts: a registered REPORT source or a known report host (docs/news-match-plan.md §3).
+export const isReportHost = (host, config) => REPORT_HOSTS.has(bareHost(host)) ||
+  (config?.sources ?? []).some(source => source?.kind === 'REPORT' && typeof source.host === 'string' && bareHost(source.host) === bareHost(host));
 
 // Pipeline routing for a URL under the signal-only news policy.
 export function routeLink(url, config) {
@@ -25,7 +28,8 @@ export function routeLink(url, config) {
   if (isIrrelevantHost(host)) return 'IRRELEVANT';
   // Media excluded by earlier decisions are not kept even as signals.
   if ((config.excludedDomains ?? []).some(domain => bareHost(host) === domain || bareHost(host).endsWith('.' + domain))) return 'EXCLUDED';
-  const registered = (config.sources ?? []).find(source => source.host === host);
+  // Registered hosts match with or without "www." (the same normalisation isReportHost uses).
+  const registered = (config.sources ?? []).find(source => typeof source.host === 'string' && bareHost(source.host) === bareHost(host));
   if (registered && ['OFFICIAL', 'REPORT'].includes(registered.kind)) return 'EVIDENCE';
   // Known report and official hosts are evidence even before they are registered, so they surface for review
   // (they are held until a grant is added) instead of being treated as news.

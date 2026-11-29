@@ -26,7 +26,8 @@ export function readSavedLinks(filename, kind, now = Date.now()) {
     assert.equal(db.prepare('PRAGMA quick_check').get().quick_check, 'ok');
     if (kind === 'telegram') {
       const rows = db.prepare('SELECT endpoint_id sourceId,url,last_seen lastSeen,expires_at expiresAt FROM telegram_page_links WHERE expires_at>? ORDER BY endpoint_id,url LIMIT 20001').all(now);
-      assert(rows.length <= 20000, 'SAVED_INPUT_LIMIT'); return rows;
+      // Telegram provenance travels with each link (kept by the processor in link_origins).
+      assert(rows.length <= 20000, 'SAVED_INPUT_LIMIT'); return rows.map(row => ({ ...row, via: 'TELEGRAM' }));
     }
     assert(kind === 'web', 'INVALID_IMPORT_KIND');
     const rows = db.prepare('SELECT endpoint_id sourceId,url,title,first_seen lastSeen,expires_at expiresAt FROM candidates WHERE expires_at>? ORDER BY endpoint_id,url LIMIT 20001').all(now);

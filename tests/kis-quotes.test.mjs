@@ -335,3 +335,14 @@ test('a KR view from any source is replaced by US outside 08:10–20:00 KST', as
   assert.deepEqual(krOnlyInWindow(kr, Date.parse('2026-11-27T11:00:00Z')), { mode: 'US', reason: 'OUTSIDE_KR_WINDOW', moves: new Map() }, '20:00 KST');
   const us = { mode: 'US', moves: new Map() }; assert.equal(krOnlyInWindow(us, Date.parse('2026-11-27T11:00:00Z')), us);
 });
+
+test('movers (|change| >= 5%) are kept in the KR view in memory only, never in status', async t => {
+  const big = new Set(master.companies.slice(0, 3).map(c => c.stockCode));
+  const h = harness(t, { pct: c => (big.has(c) ? -6.5 : 1) });
+  await h.client.round();
+  const movers = h.client.current().movers;
+  assert.deepEqual(movers.map(m => m.stockCode).sort(), [...big].sort());
+  assert.ok(movers.every(m => m.pct === -6.5 && typeof m.name === 'string'));
+  const status = JSON.stringify(h.client.status());
+  for (const m of movers) for (const v of ['6.5', m.name, m.stockCode, m.companyId]) assert.ok(!status.includes(v), 'status has ' + v);
+});

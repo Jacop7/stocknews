@@ -74,7 +74,6 @@ export function sourceStatus(db, now = Date.now()) {
     savedLinks: { links24h: sighted("source_id<>'dart:list' AND source_id NOT LIKE 'company:%'"),
       notCoveredExcluded24h: one(`SELECT count(*) n FROM events WHERE reason='NEWS_OUTLET_NOT_COVERED' AND observed_at>?`, since).n ?? 0 },
     issueMatches: one('SELECT count(*) matches,count(DISTINCT company) companies,count(DISTINCT job_id) jobs FROM issue_matches WHERE matched_at>?', since),
-    filingSiteLinks: (() => { try { return one('SELECT count(*) pairs,count(DISTINCT company) companies FROM filing_site_links WHERE linked_at>?', since); } catch { return { pairs: 0, companies: 0 }; } })(),
     webNews: 'OFF',
   };
 }

@@ -3,7 +3,7 @@ import { canonical, digest, validateConfig, sourceGrant, day } from './contracts
 import { validateTriage, mergeFacts, evidenceSufficient, validateDraft, validateVerification } from './editorial.mjs';
 import { writingBrief } from './writer.mjs';
 import { DRAFT_DAYS } from './store.mjs';
-import { routeLink } from './routing.mjs';
+import { routeLink, isReportHost } from './routing.mjs';
 import { SOURCES as FINLIGHT_SOURCES } from './finlight.mjs';
 import { assessImpact, institutionOf, GOV_HOSTS, RANKING_POLICY } from './ranking.mjs';
 
@@ -88,6 +88,10 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
             return settle('HOLD_ORIGINAL', job.payload, link.reason);
           }
           if (route === 'IRRELEVANT') return settle('EXCLUDED', job.payload, 'IRRELEVANT_LINK');
+          // Broker report links from Telegram are report signals and are not read (decision 2026-11-26, news-match plan §3),
+          // even if a REPORT source were enabled.
+          if (route === 'EVIDENCE' && store.viaTelegram(job.id) && isReportHost(new URL(job.payload.fetchUrl).hostname, config))
+            return store.recordReportSignal(job, job.payload.fetchUrl, now());
           if (route === 'EXCLUDED') return settle('EXCLUDED', job.payload, 'EXCLUDED_SOURCE');
           // Owner decision 2026-11-28: a news link from Telegram is kept only when its outlet is one the licensed news
           // APIs cover (Finlight's Korean outlets, or an outlet GNews has returned in the last 30 days).

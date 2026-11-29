@@ -49,6 +49,11 @@ export class BacklogStore {
       last_seen INTEGER NOT NULL,sources TEXT NOT NULL,expires_at INTEGER NOT NULL) STRICT`);
     // GNews signals keep their headline (2026-11-28); every insert names its columns.
     if (!this.db.prepare('PRAGMA table_info(news_signals)').all().some(column => column.name === 'title')) this.db.exec('ALTER TABLE news_signals ADD COLUMN title TEXT');
+    // Signal kind (docs/news-match-plan.md §3): REPORT for a broker report link from Telegram (never read). Once REPORT,
+    // a later news API arrival of the same URL keeps it REPORT (no insert or upsert below writes kind).
+    if (!this.db.prepare('PRAGMA table_info(news_signals)').all().some(column => column.name === 'kind')) this.db.exec("ALTER TABLE news_signals ADD COLUMN kind TEXT NOT NULL DEFAULT 'NEWS'");
+    // Where a queued link came from (TELEGRAM); removed with its job.
+    this.db.exec('CREATE TABLE IF NOT EXISTS link_origins(job_id TEXT PRIMARY KEY,via TEXT NOT NULL) STRICT');
     // Outlets GNews returned (registrable domain → last time), kept 30 days apart from the 7-day signals.
     this.db.exec('CREATE TABLE IF NOT EXISTS news_outlets(domain TEXT PRIMARY KEY,gnews_seen INTEGER NOT NULL) STRICT');
     // Sector news: which search found a signal (many per URL), removed with the signal.
@@ -98,6 +103,7 @@ export class BacklogStore {
         this.db.prepare('UPDATE jobs SET expires_at=max(expires_at,?) WHERE id=?').run(expires, id);
         this.db.prepare('INSERT INTO sightings VALUES (?,?,?,?) ON CONFLICT(job_id,source_id) DO UPDATE SET last_seen=max(last_seen,excluded.last_seen),expires_at=max(expires_at,excluded.expires_at)')
           .run(id, String(entry.sourceId).slice(0, 150), entry.lastSeen, expires);
+        if (entry.via === 'TELEGRAM') this.db.prepare("INSERT OR IGNORE INTO link_origins VALUES (?,'TELEGRAM')").run(id);
       }
     });
     return { added, rejected, jobs: this.db.prepare('SELECT count(*) n FROM jobs').get().n };
@@ -223,6 +229,47 @@ export class BacklogStore {
   }
   // Records a news link as a signal (no fetch, no body) and closes the job. Several short links to the same
   // story merge into one row; the channels that carried it are kept for counting distinct sources.
+  viaTelegram(jobId) { return Boolean(this.db.prepare("SELECT 1 FROM link_origins WHERE job_id=? AND via='TELEGRAM'").get(jobId)); }
+  // A broker report link from Telegram (docs/news-match-plan.md §3): one transaction records the report signal (kind
+  // REPORT, sources + report:telegram, no title) and keeps the job held; the report itself is never read here.
+  recordReportSignal(job, url, now) {
+    return this.transaction(() => {
+      assert(this.owns(job, now), 'LEASE_STALE');
+      const host = new URL(url).hostname.toLowerCase();
+      const sources = this.db.prepare('SELECT source_id FROM sightings WHERE job_id=?').all(job.id).map(row => row.source_id);
+      const prior = this.db.prepare('SELECT sources FROM news_signals WHERE url=?').get(url);
+      const merged = [...new Set([...(prior ? JSON.parse(prior.sources) : []), ...sources, 'report:telegram'])].sort();
+      this.db.prepare(`INSERT INTO news_signals(url,host,first_seen,last_seen,sources,expires_at,kind) VALUES (?,?,?,?,?,?,'REPORT') ON CONFLICT(url) DO UPDATE SET
+        last_seen=max(last_seen,excluded.last_seen),sources=excluded.sources,expires_at=max(expires_at,excluded.expires_at),kind='REPORT'`)
+        .run(url, host, now, now, JSON.stringify(merged), job.expires_at);
+      this.db.prepare("UPDATE jobs SET state='HOLD_ORIGINAL',payload=?,lease=NULL,lease_until=0 WHERE id=? AND lease=?")
+        .run(canonical({ ...job.payload, reportSignal: true }), job.id, job.lease);
+      this.db.prepare("INSERT INTO events(job_id,state,reason,observed_at) VALUES (?,'HOLD_ORIGINAL','ORIGINAL_ACCESS_NOT_ENABLED',?)").run(job.id, now);
+      return { state: 'HOLD_ORIGINAL', reason: 'ORIGINAL_ACCESS_NOT_ENABLED' };
+    });
+  }
+  // Report links held before this change (or held by the reader before a Telegram origin was known): the same report
+  // signal, without a lease, for held Telegram jobs on report hosts that do not have one yet. Nothing is read.
+  recordHeldReportSignals(isReport, now) {
+    let recorded = 0;
+    this.transaction(() => {
+      for (const job of this.db.prepare(`SELECT j.id,j.url,j.payload,j.expires_at FROM jobs j JOIN link_origins o ON o.job_id=j.id AND o.via='TELEGRAM'
+          WHERE j.state='HOLD_ORIGINAL' AND j.expires_at>?`).all(now)) {
+        const payload = JSON.parse(job.payload); if (payload.reportSignal) continue;
+        let url; try { url = new URL(payload.fetchUrl ?? job.url); } catch { continue; }
+        if (!isReport(url.hostname)) continue;
+        const sources = this.db.prepare('SELECT source_id FROM sightings WHERE job_id=?').all(job.id).map(row => row.source_id);
+        const prior = this.db.prepare('SELECT sources FROM news_signals WHERE url=?').get(url.href);
+        const merged = [...new Set([...(prior ? JSON.parse(prior.sources) : []), ...sources, 'report:telegram'])].sort();
+        this.db.prepare(`INSERT INTO news_signals(url,host,first_seen,last_seen,sources,expires_at,kind) VALUES (?,?,?,?,?,?,'REPORT') ON CONFLICT(url) DO UPDATE SET
+          last_seen=max(last_seen,excluded.last_seen),sources=excluded.sources,expires_at=max(expires_at,excluded.expires_at),kind='REPORT'`)
+          .run(url.href, url.hostname.toLowerCase(), now, now, JSON.stringify(merged), job.expires_at);
+        this.db.prepare('UPDATE jobs SET payload=? WHERE id=?').run(canonical({ ...payload, reportSignal: true }), job.id);
+        recorded++;
+      }
+    });
+    return recorded;
+  }
   recordSignal(job, url, now) {
     return this.transaction(() => {
       assert(this.owns(job, now), 'LEASE_STALE');
@@ -431,6 +478,7 @@ export class BacklogStore {
       const expired = new Set(this.db.prepare('SELECT doc_id FROM document_sources WHERE expires_at<=?').all(now).map(row => row.doc_id));
       const removed = new Set();
       for (const table of ['jobs', 'sightings', 'document_sources', 'proposals', 'robots_rules', 'news_signals']) this.db.prepare('DELETE FROM ' + table + ' WHERE expires_at<=?').run(now);
+      this.db.prepare('DELETE FROM link_origins WHERE job_id NOT IN (SELECT id FROM jobs)').run();
       this.db.prepare('DELETE FROM news_outlets WHERE gnews_seen<=?').run(now - OUTLET_DAYS * day);
       // INTENT/UNKNOWN tombstones remain text-free: they must still prevent an uncertain redispatch.
       this.db.prepare('UPDATE runs SET response=NULL WHERE expires_at<=?').run(now);
@@ -456,7 +504,8 @@ export class BacklogStore {
       }
       // A link held only because its host had no grant becomes fetchable once an operator registers that host.
       // Remote refusals (robots, 4xx, paywall) keep their own reasons and are never woken here.
-      if (config?.readOriginals) for (const held of this.accessHeld()) if (sourceGrant(config, held.url, now)) {
+      // A Telegram report link kept as a report signal stays held (news-match plan §3: reports are not read in stage 1).
+      if (config?.readOriginals) for (const held of this.accessHeld()) if (!held.reportSignal && sourceGrant(config, held.url, now)) {
         this.db.prepare("UPDATE jobs SET state='FETCH',next_at=?,lease=NULL,lease_until=0 WHERE id=? AND state='HOLD_ORIGINAL'").run(now, held.id);
         this.db.prepare("INSERT INTO events(job_id,state,reason,observed_at) VALUES (?,'FETCH','SOURCE_GRANT_AVAILABLE',?)").run(held.id, now);
       }
@@ -506,7 +555,7 @@ export class BacklogStore {
     return this.db.prepare(`SELECT j.id,j.payload,EXISTS(SELECT 1 FROM sightings s WHERE s.job_id=j.id AND s.source_id LIKE 'discovery:%') discovered
       FROM jobs j WHERE j.state='HOLD_ORIGINAL' AND
       (SELECT e.reason FROM events e WHERE e.job_id=j.id ORDER BY e.id DESC LIMIT 1)='ORIGINAL_ACCESS_NOT_ENABLED'`).all()
-      .map(row => ({ id: row.id, url: JSON.parse(row.payload).fetchUrl, discovered: row.discovered }));
+      .map(row => { const payload = JSON.parse(row.payload); return { id: row.id, url: payload.fetchUrl, discovered: row.discovered, reportSignal: payload.reportSignal === true }; });
   }
   status() {
     // Hosts only, no URLs: which publishers would need an internal access review before their links can be read.

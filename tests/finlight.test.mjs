@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BacklogStore } from '../workers/ai-processing/runtime/store.mjs';
-import { createFinlightClient, MAX_PER_DAY, MAX_PER_31_DAYS, SOURCES } from '../workers/ai-processing/runtime/finlight.mjs';
+import { createFinlightClient, MAX_PER_DAY, MAX_PER_31_DAYS, SOURCES , REGULAR_CAP, SECOND_PAGE_CAP } from '../workers/ai-processing/runtime/finlight.mjs';
 
 const KEY = 'sk_' + 'a'.repeat(40), NOW = Date.parse('2026-11-28T05:00:00Z');
 const art = (n, companies = []) => ({ link: `https://www.yna.co.kr/view/${n}`, title: '기사 ' + n, summary: 's', content: 'full', publishDate: '2026-11-28T04:30:00Z', source: 'www.yna.co.kr', companies });
@@ -68,7 +68,7 @@ test('errors carry no key; key format checked; an in-flight request stops with t
 
 test('a second page that fails keeps the first page (partial)', () => withStore(async store => {
   store.db.exec('CREATE TABLE IF NOT EXISTS finlight_ledger(day TEXT PRIMARY KEY,used INTEGER NOT NULL) STRICT');
-  store.db.prepare('INSERT INTO finlight_ledger VALUES (?,?)').run('2026-11-28', MAX_PER_DAY - 1);
+  store.db.prepare('INSERT INTO finlight_ledger VALUES (?,?)').run('2026-11-28', REGULAR_CAP - 1);
   const full = async (url, init) => ({ ok: true, json: async () => ({ articles: Array.from({ length: 100 }, (_, i) => art(i)) }) });
   const r = await createFinlightClient({ apiKey: KEY, db: store.db, fetchImpl: full, now: () => NOW }).pass();
   assert.equal(r.entries.length, 100); assert.equal(r.partial, 'FINLIGHT_BUDGET');
@@ -114,3 +114,18 @@ test('news-report opens the database read-only', async () => {
     assert.equal((await import('node:fs')).statSync(file).mtimeMs, before, 'file unchanged');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('daily split: regular passes stop at 255 and skip page 2 from 230; company searches may use up to 300', () => withStore(async store => {
+  store.db.exec('CREATE TABLE IF NOT EXISTS finlight_ledger(day TEXT PRIMARY KEY,used INTEGER NOT NULL) STRICT');
+  const bodies = []; const full = async (url, init) => { bodies.push(JSON.parse(init.body)); return { ok: true, json: async () => ({ articles: Array.from({ length: 100 }, (_, i) => art(i)) }) }; };
+  const client = createFinlightClient({ apiKey: KEY, db: store.db, fetchImpl: full, now: () => NOW });
+  const set = n => store.db.prepare('INSERT INTO finlight_ledger VALUES (?,?) ON CONFLICT(day) DO UPDATE SET used=excluded.used').run('2026-11-28', n);
+  set(SECOND_PAGE_CAP - 2); let r = await client.pass(); assert.equal(r.partial, null, 'page 2 still allowed below 230');
+  set(SECOND_PAGE_CAP); r = await client.pass(); assert.equal(r.partial, 'FINLIGHT_BUDGET', 'no page 2 from 230');
+  set(REGULAR_CAP); await assert.rejects(client.pass(), /FINLIGHT_BUDGET/, 'regular stops at 255');
+  bodies.length = 0; const s = await client.search('SK하이닉스');
+  assert.equal(bodies[0].query, '"SK하이닉스"'); assert.deepEqual(bodies[0].sources, SOURCES); assert.equal(s.entries.length, 100);
+  set(MAX_PER_DAY - 1); await client.search('삼성전자');
+  await assert.rejects(client.search('삼성전자'), /FINLIGHT_BUDGET/, 'the 300 cap holds for searches');
+  await assert.rejects(client.search('a"b'), /FINLIGHT_QUERY_INVALID/);
+}));
