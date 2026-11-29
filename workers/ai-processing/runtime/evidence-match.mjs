@@ -19,7 +19,10 @@ export function ensureMatchTables(db) {
     CREATE TABLE IF NOT EXISTS issue_matches(signal_url TEXT NOT NULL,company TEXT NOT NULL,job_id TEXT NOT NULL,via TEXT NOT NULL,
       matched_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,PRIMARY KEY(signal_url,company,job_id)) STRICT;
     CREATE INDEX IF NOT EXISTS issue_matches_job ON issue_matches(job_id,matched_at);
-    CREATE INDEX IF NOT EXISTS issue_matches_expiry ON issue_matches(expires_at)`);
+    CREATE INDEX IF NOT EXISTS issue_matches_expiry ON issue_matches(expires_at);
+    CREATE TABLE IF NOT EXISTS filing_site_links(dart_job TEXT NOT NULL,site_job TEXT NOT NULL,company TEXT NOT NULL,
+      dart_url TEXT NOT NULL,site_url TEXT NOT NULL,linked_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,PRIMARY KEY(dart_job,site_job)) STRICT;
+    CREATE INDEX IF NOT EXISTS filing_site_links_expiry ON filing_site_links(expires_at)`);
 }
 
 // Stock code → filer, learned from DART list.json items of the watched companies (no extra request).
@@ -65,10 +68,8 @@ export function namesInTitle(title, names) {
   return [...found];
 }
 
-export function matchIssues(db, index, now) {
-  ensureMatchTables(db);
-  const stocks = new Map(db.prepare('SELECT stock_code,name FROM dart_stocks').all().map(r => [r.stock_code, r.name]));
-  // Evidence: queued official jobs of the last 7 days (DART filings and company-site pages), by company.
+// Evidence: queued official jobs still kept (DART filings and company-site pages), by company.
+function evidenceByCompany(db, index, now) {
   const evidence = new Map();
   for (const job of db.prepare(`SELECT j.id,j.url,j.state,j.next_at,j.payload,max(s.last_seen) seen FROM jobs j JOIN sightings s ON s.job_id=j.id
       WHERE j.expires_at>? GROUP BY j.id`).all(now)) {
@@ -82,6 +83,13 @@ export function matchIssues(db, index, now) {
     if (!evidence.has(company)) evidence.set(company, []);
     evidence.get(company).push({ ...job, via });
   }
+  return evidence;
+}
+
+export function matchIssues(db, index, now) {
+  ensureMatchTables(db);
+  const stocks = new Map(db.prepare('SELECT stock_code,name FROM dart_stocks').all().map(r => [r.stock_code, r.name]));
+  const evidence = evidenceByCompany(db, index, now);
   const signals = db.prepare(`SELECT url,title,tickers,first_seen published FROM news_signals WHERE first_seen>? AND (sources LIKE '%"gnews:%' OR sources LIKE '%"finlight:%')`).all(now - LOOKBACK);
   const insert = db.prepare('INSERT OR IGNORE INTO issue_matches VALUES (?,?,?,?,?,?)');
   // Jobs matched in the last two days that are ready to run go to the front of their stage (re-applied on each pass,
@@ -112,6 +120,42 @@ export function matchIssues(db, index, now) {
     db.exec('COMMIT');
   } catch (error) { if (db.isTransaction) db.exec('ROLLBACK'); throw error; }
   return { signals: signals.length, issues, matches: added, companies: companies.size, promoted };
+}
+
+// DART filing ↔ the same company's press-release / newsroom / IR page seen within a day of it, without any news:
+// a candidate pair for the same event (owner 2026-11-29: "기업 보도자료 IR 다트 … 매칭하니?"). Only recorded — no
+// promotion, nothing fetched or queued; it lets later steps see the company's own announcement next to its filing.
+export const PAIR_WINDOW = day, PAIR_KEEP = 7 * day;
+// Pages of one company sorted by sighting time; each filing looks only at the pages inside its window (binary search),
+// existing pairs are skipped before any write, and the write transaction covers only the new rows and the expiry.
+// Each link keeps both URLs and lives as long as a job (7 days), so it stays readable after its jobs are gone.
+const firstAtOrAfter = (list, t) => { let lo = 0, hi = list.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (list[mid].seen < t) lo = mid + 1; else hi = mid; } return lo; };
+export function linkFilingsToSites(db, index, now) {
+  ensureMatchTables(db);
+  const existing = new Set(db.prepare('SELECT dart_job,site_job FROM filing_site_links WHERE expires_at>?').all(now).map(x => x.dart_job + '|' + x.site_job));
+  const fresh = [];
+  for (const [company, jobs] of evidenceByCompany(db, index, now)) {
+    const pages = jobs.filter(j => j.via === 'COMPANY_SITE').sort((a, b) => a.seen - b.seen);
+    if (!pages.length) continue;
+    for (const d of jobs.filter(j => j.via === 'DART'))
+      for (let i = firstAtOrAfter(pages, d.seen - PAIR_WINDOW); i < pages.length && pages[i].seen <= d.seen + PAIR_WINDOW; i++)
+        if (!existing.has(d.id + '|' + pages[i].id)) fresh.push([d.id, pages[i].id, company, d.url, pages[i].url]);
+  }
+  const insert = db.prepare('INSERT OR IGNORE INTO filing_site_links VALUES (?,?,?,?,?,?,?)');
+  let added = 0; const companies = new Set();
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    for (const [dartJob, siteJob, company, dartUrl, siteUrl] of fresh)
+      if (insert.run(dartJob, siteJob, company, dartUrl, siteUrl, now, now + PAIR_KEEP).changes) { added++; companies.add(company); }
+    db.prepare('DELETE FROM filing_site_links WHERE expires_at<=?').run(now);
+    db.exec('COMMIT');
+  } catch (error) { if (db.isTransaction) db.exec('ROLLBACK'); throw error; }
+  return { pairs: added, companies: companies.size };
+}
+
+export function filingSiteStatus(db, now) {
+  ensureMatchTables(db);
+  return { ...db.prepare('SELECT count(*) pairs,count(DISTINCT company) companies,count(DISTINCT dart_job) filings,count(DISTINCT site_job) pages FROM filing_site_links WHERE expires_at>?').get(now) };
 }
 
 export function matchStatus(db, now) {

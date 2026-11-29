@@ -20,7 +20,7 @@ import { createOpenAiModel } from './model.mjs';
 import { createBacklogProcessor } from './pipeline.mjs';
 import { readSavedLinks } from './cli.mjs';
 import { createDartClient, createDartReader, readCorpCodes } from './dart.mjs';
-import { buildCompanyIndex, learnStockCodes, matchIssues, matchStatus } from './evidence-match.mjs';
+import { buildCompanyIndex, learnStockCodes, matchIssues, linkFilingsToSites, matchStatus } from './evidence-match.mjs';
 import { sourceStatus } from './news-report.mjs';
 import { linkSignals } from './ranking.mjs';
 import { deliveryCycle } from './intake-client.mjs';
@@ -110,8 +110,11 @@ async function main() {
       }
       // Issue → evidence matching: news-API company issues move that company's queued DART and company-site documents forward.
       if (now >= nextMatch) {
-        try { log({ event: 'AI_ISSUE_MATCH', ...matchIssues(store.db, buildCompanyIndex(loadConfig(), [...corpCodes.values()]), now) }); }
+        let index = null;
+        try { index = buildCompanyIndex(loadConfig(), [...corpCodes.values()]); log({ event: 'AI_ISSUE_MATCH', ...matchIssues(store.db, index, now) }); }
         catch { log({ event: 'AI_ISSUE_MATCH_FAILED' }); }
+        // DART filing ↔ company-site page pairs: their own transaction and log, independent of the news match.
+        if (index) { try { log({ event: 'AI_FILING_SITE_LINK', ...linkFilingsToSites(store.db, index, now) }); } catch { log({ event: 'AI_FILING_SITE_LINK_FAILED' }); } }
         // Home ranking v2 R1: news signal → issue links for the diagnostic preview.
         try { log({ event: 'AI_SIGNAL_LINKS', ...linkSignals(store.db, loadConfig(), now) }); } catch { log({ event: 'AI_SIGNAL_LINKS_FAILED' }); }
         nextMatch = now + importEvery;
