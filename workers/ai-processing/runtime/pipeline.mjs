@@ -9,6 +9,7 @@ import { gateReportTx, kstDay } from './reports.mjs';
 import { isQuarantined, quarantine } from './overseas-feeds.mjs';
 import { secAcceptedAt } from './sec-filings.mjs';
 import { frRecord } from './federal-register.mjs';
+import { currentPlan, snapshotsForJob, storeNewsDocument, recordTriageNews, recordNewsFacts, clearNewsFacts, newsFactIds, countNews } from './news-facts.mjs';
 
 // Retryable read outcomes (full review 2026-11-29): a rate limit, a refusal that names a retry time, a server error or a
 // failed read is tried again later (15 min, 1 h, 4 h) instead of being held for good; after three tries it is held.
@@ -39,7 +40,7 @@ export function rankingRecord({ grades, support, facts, documents, triage, draft
   return { policy: RANKING_POLICY, assessment, assessmentError, evidence, institutionBasis: { catalogVersion: config.catalog.version, configHash } };
 }
 // reports: { master, names } for Telegram broker reports (docs/report-plan.md); without it reports stay unread signals.
-export function createBacklogProcessor({ store, readOriginal, resolveLink, model, loadConfig, now = Date.now, reports = null }) {
+export function createBacklogProcessor({ store, readOriginal, resolveLink, model, loadConfig, now = Date.now, reports = null, newsPlan = currentPlan, newsProviders = new Set(['gnews', 'finlight']) }) {
   async function executeModel(job, stage, input, config, authorize, retentionUntil = job.expires_at, documentIds = [job.payload.docId]) {
     if (!config.callModels) return hold('MODEL_EXECUTION_DISABLED');
     if (!authorize()) return hold('AUTHORITY_CHANGED');
@@ -48,7 +49,7 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
     // An operator re-queue (publish 1A) asks for a fresh writing and verification: its own run identity, so an earlier,
     // already purged run with the same input is not taken as its answer.
     const requeue = stage !== 'triage' && job.payload.exportRequeueAt ? { requeue: job.payload.exportRequeueAt } : {};
-    const key = digest({ stage, model: modelId, input, config: digest(config), prompt: 'BACKLOG_PROMPTS_V14', ...requeue });
+    const key = digest({ stage, model: modelId, input, config: digest(config), prompt: 'BACKLOG_PROMPTS_V15', ...requeue });
     const scope = job.payload.docId + ':' + stage;
     const reserved = store.beginRun(key, scope, stage, modelId, config.maxDailyCalls, now(), retentionUntil, documentIds);
     if (reserved.state === 'CACHED') return { state: 'RESULT', value: reserved.value };
@@ -179,15 +180,39 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
           if (!Number.isFinite(published) || published > now() + 300000) return settle('HOLD_DATE', job.payload, 'PUBLICATION_TIME_UNVERIFIED');
           const known = store.knownTriage(document.id, expectedConfig);
           if (known) return settle('DRAFT', { ...job.payload, storyKey: known.storyKey, triage: known.value, configHash: expectedConfig });
-          const result = await executeModel(job, 'triage', { document: { id: document.id, title: document.title, text: document.text, publishedAt: document.publishedAt }, catalog: config.catalog }, config, () => authority([document.id]), document.expiresAt);
+          // News facts (docs/news-facts-plan.md §3): an official document's triage also sees up to 3 matched snapshots of
+          // listed outlets (their licensed title and summary, stored as documents; no page request, no extra model call).
+          let newsDocs = [];
+          if (document.sources.some(source => source.kind === 'OFFICIAL')) {
+            const plan = newsPlan(), ids = [];
+            for (const snap of snapshotsForJob(store.db, job.id, now(), plan, newsProviders)) {
+              const grant = sourceGrant(config, snap.url, now());
+              if (grant?.kind === 'NEWS' && grant.apiTextOnly === true) ids.push(storeNewsDocument(store.db, snap, grant, now()));
+            }
+            newsDocs = ids.length ? store.documents(ids, config, now()).filter(doc => doc.sources.some(source => source.kind === 'NEWS' && source.apiTextOnly === true)) : [];
+          }
+          const newsIds = newsDocs.map(doc => doc.id);
+          const triageInput = { document: { id: document.id, title: document.title, text: document.text, publishedAt: document.publishedAt },
+            ...(newsDocs.length ? { news: newsDocs.map(doc => ({ id: doc.id, outlet: doc.sources[0].name, title: doc.title, text: doc.text, publishedAt: doc.publishedAt })) } : {}), catalog: config.catalog };
+          const result = await executeModel(job, 'triage', triageInput, config, () => authority([document.id, ...newsIds]),
+            Math.min(document.expiresAt, ...newsDocs.map(doc => doc.expiresAt)), [document.id, ...newsIds]);
           if (result.state !== 'RESULT') return modelHold(result);
-          const triage = validateTriage(result.value, documents, config.catalog);
+          const allowedTokens = [...config.catalog.entities.map(item => item.name), ...config.catalog.sectors.map(item => item.name), ...newsDocs.map(doc => doc.sources[0].name)];
+          const triage = validateTriage(result.value, [...documents, ...newsDocs], config.catalog, { newsDocIds: new Set(newsIds), allowedTokens });
           if (triage.state === 'EXCLUDED') {
             // Excluded originals (ads, price recaps, unrelated) are not kept for later.
             const result = settle('EXCLUDED', job.payload, triage.reason); store.releaseOriginals([document.id]); return result;
           }
           if (triage.state !== 'RELEVANT') return settle('HOLD_TRIAGE', job.payload, triage.reason);
           store.saveTriage(job, triage, expectedConfig, now());
+          // A fact an official document now supports is no longer optional for updates (news_facts marker cleared).
+          clearNewsFacts(store.db, triage.value.facts.filter(fact => fact.refs.some(ref => ref.docId === document.id)).map(fact => fact.id));
+          if (newsDocs.length) {
+            recordTriageNews(store.db, document.id, expectedConfig, newsDocs.filter(doc => (triage.newsUsed ?? []).includes(doc.id)).map(doc => ({ id: doc.id, url: doc.sources[0].url })), now());
+            countNews(store.db, 'attached', newsDocs.length, now()); countNews(store.db, 'used', (triage.newsUsed ?? []).length, now());
+            recordNewsFacts(store.db, triage.value.facts.filter(fact => fact.refs.every(ref => newsIds.includes(ref.docId))).map(fact => fact.id), now());
+            if (triage.newsDropped) countNews(store.db, 'droppedFacts', triage.newsDropped, now());
+          }
           return settle('DRAFT', { ...job.payload, storyKey: triage.storyKey, triage: triage.value, configHash: expectedConfig });
         }
         if (job.payload.configHash !== expectedConfig) return settle('HOLD_CONFIG_CHANGED', job.payload, 'RECHECK_ORIGINAL_AND_TRIAGE');
@@ -196,6 +221,20 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
         const docIds = context.documents.map(doc => doc.id);
         assert(docIds.includes(document.id) && authority(docIds), 'ORIGINAL_EXPIRED_OR_REVOKED');
         const facts = mergeFacts(context.triages);
+        // News facts (docs/news-facts-plan.md §4): a fact an official document supports keeps only its official refs; a fact
+        // only news supports stays only with a domestic catalog subject or as evidence of an impact of this triage (else it
+        // could not get a Korea path); impacts keep only the facts that remain.
+        const newsCtx = new Set(context.documents.filter(doc => doc.sources.length > 0 && doc.sources.every(source => source.kind === 'NEWS' && source.apiTextOnly === true)).map(doc => doc.id));
+        let triageView = job.payload.triage;
+        if (newsCtx.size) {
+          for (const fact of facts) if (fact.refs.some(ref => !newsCtx.has(ref.docId))) fact.refs = fact.refs.filter(ref => !newsCtx.has(ref.docId));
+          const onImpact = new Set((job.payload.triage.impacts ?? []).flatMap(item => item.factIds)), domestic = new Set(config.catalog.entities.map(item => item.id));
+          // A macro article never carries a news-only fact (the cloud requires official originals for macro claims).
+          const macro = job.payload.triage.articleKind === 'MACRO';
+          for (let i = facts.length - 1; i >= 0; i--) if (facts[i].refs.every(ref => newsCtx.has(ref.docId)) && (macro || !domestic.has(facts[i].subjectId) && !onImpact.has(facts[i].id))) facts.splice(i, 1);
+          const kept = new Set(facts.map(fact => fact.id));
+          triageView = { ...job.payload.triage, impacts: (job.payload.triage.impacts ?? []).map(item => ({ ...item, factIds: item.factIds.filter(id => kept.has(id)) })).filter(item => item.factIds.length > 0) };
+        }
         if (facts.length > 80) return settle('HOLD_CONTEXT_LIMIT', job.payload, 'FACT_CONTEXT_REQUIRES_COMPACTION');
         if (!facts.length || facts.some(fact => !evidenceSufficient(fact, context.documents))) return settle('HOLD_EVIDENCE', job.payload, 'CORROBORATION_INCOMPLETE');
         const keys = new Map();
@@ -210,7 +249,7 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
         const snapshot = context.issues.map(issue => ({ id: issue.id, version: issue.version }));
         // A deleted body's past deadline must not make a new model run expire on arrival.
         const retentionUntil = Math.min(job.expires_at, ...context.documents.map(doc => doc.purged ? doc.expiresAt : Math.min(doc.expiresAt, doc.bodyExpiresAt)));
-        const input = { facts, triage: job.payload.triage, catalog: config.catalog,
+        const input = { facts, triage: triageView, catalog: config.catalog,
           // A deleted original arrives as purged: the verifier checks those facts against their stored quotes.
           originals: context.documents.map(doc => ({ id: doc.id, title: doc.title, text: doc.text, publishedAt: doc.publishedAt, ...(doc.purged ? { purged: true } : {}) })),
           // An operator re-queue re-issues its own issue: that issue is the one being rewritten, not another existing
@@ -218,21 +257,23 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
           existingIssues: context.issues.filter(issue => !(job.payload.exportRequeue && issue.id === job.payload.issueId)).map(issue => ({ id: issue.id, version: issue.version, title: issue.payload.title,
             angleKey: issue.angle_key, factIds: JSON.parse(issue.fact_ids) })) };
         if (job.state === 'DRAFT') {
-          const angle = digest(job.payload.triage.impacts.map(item => [item.sectorId, item.direction, item.conditionalDirection, item.category]).sort());
+          const angle = digest(triageView.impacts.map(item => [item.sectorId, item.direction, item.conditionalDirection, item.category]).sort());
           const duplicate = context.issues.find(issue => issue.angle_key === angle &&
             facts.every(fact => JSON.parse(issue.fact_ids).includes(fact.id)));
           // An operator re-queue for export goes on to writing and verification so its snapshot carries a fresh check.
           if (duplicate && !job.payload.exportRequeue) return store.recordDuplicate(job, duplicate, context.documents, now());
           const prior = context.issues.find(issue => issue.angle_key === angle);
-          if (prior && JSON.parse(prior.fact_ids).some(id => !facts.some(fact => fact.id === id))) {
+          // A fact only news supported (aged out after 7 days, §6) need not be carried by an update.
+          const optional = newsFactIds(store.db, now());
+          if (prior && JSON.parse(prior.fact_ids).some(id => !optional.has(id) && !facts.some(fact => fact.id === id))) {
             return settle('HOLD_INCOMPLETE_UPDATE', job.payload, 'PRIOR_FACTS_REQUIRE_REBASE');
           }
           // The writer gets verified facts only: no original titles, bodies or evidence quotes.
-          const brief = writingBrief({ facts, triage: job.payload.triage, documents: context.documents, catalog: config.catalog,
+          const brief = writingBrief({ facts, triage: triageView, documents: context.documents, catalog: config.catalog,
             existingIssues: input.existingIssues });
           const result = await executeModel(job, 'draft', brief, config, () => authority(docIds), retentionUntil, docIds);
           if (result.state !== 'RESULT') return modelHold(result);
-          const draft = validateDraft(result.value, { facts, documents: context.documents, triage: job.payload.triage, catalog: config.catalog, now: now() });
+          const draft = validateDraft(result.value, { facts, documents: context.documents, triage: triageView, catalog: config.catalog, now: now() });
           return settle('VERIFY', { ...job.payload, draft, impactGrades: result.value.impact_grades, contextDigest: digest(input), expectedIssues: snapshot });
         }
         assert(job.state === 'VERIFY' && job.payload.contextDigest === digest(input), 'CONTEXT_CHANGED');
@@ -242,7 +283,7 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
         validateVerification(result.value, facts, input.existingIssues.length > 0);
         assert(authority(docIds), 'AUTHORITY_CHANGED');
         const ranking = rankingRecord({ grades: job.payload.impactGrades, support: result.value.gradeSupport, facts, documents: context.documents,
-          triage: job.payload.triage, draft: job.payload.draft, config, configHash: expectedConfig, now: now() });
+          triage: triageView, draft: job.payload.draft, config, configHash: expectedConfig, now: now() });
         return store.commitDraft(job, job.payload.draft, facts, job.payload.expectedIssues, now(), now() + DRAFT_DAYS * day,
           { registry: config.catalog.version, sha256: digest(config.catalog) }, ranking);
       } catch (error) {

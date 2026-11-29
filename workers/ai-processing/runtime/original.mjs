@@ -4,7 +4,7 @@ import { metaRefreshTarget } from './resolver.mjs';
 import robotsParser from 'robots-parser';
 import { pinnedHttps, publicAddress } from '../../../scripts/providers/probe.mjs';
 import { retryAfterTime } from '../../../scripts/providers/public-watch.mjs';
-import { urlKey, digest, sourceGrant, SEC_HOST, SEC_PATH, FR_HOST, FR_PATH } from './contracts.mjs';
+import { urlKey, digest, sourceGrant, fetchGrant, SEC_HOST, SEC_PATH, FR_HOST, FR_PATH } from './contracts.mjs';
 
 const agent = 'JudojuNews-OriginalReview/1.0';
 // SEC hosts (docs/sec-edgar-plan.md §3, owner 2026-11-30): the SEC asks automated clients to name themselves with a contact
@@ -154,7 +154,7 @@ export function createOriginalReader({ transport = createOriginalTransport(), no
     const maxBytes = report ? 8 * 1024 * 1024 : 2 * 1024 * 1024, timeoutMs = report ? 20000 : 8000;
     try {
       url = urlKey(url);
-      const config = loadConfig(), grant = sourceGrant(config, url, now());
+      const config = loadConfig(), grant = fetchGrant(config, url, now());
       if (digest(config) !== expectedConfig || !grant || !config.readOriginals || !authorize()) return { state: 'HOLD', reason: 'ORIGINAL_ACCESS_NOT_ENABLED' };
       if (report && grant.kind !== 'REPORT') return { state: 'HOLD', reason: 'REPORT_GRANT_REQUIRED' };
       const origin = new URL(url).origin;
@@ -170,7 +170,7 @@ export function createOriginalReader({ transport = createOriginalTransport(), no
       const slot = reserveHost(new URL(target).hostname, now(), Math.max(5000, cached?.delay ?? 0));
       if (!slot.allowed) return { state: 'DEFER', nextAt: slot.nextAt, url, redirects };
       const response = await transport(target, { timeoutMs: preflight ? 8000 : timeoutMs, maxBytes: preflight ? 65536 : maxBytes,
-        signal: AbortSignal.timeout(preflight ? 8000 : timeoutMs), authorize: () => authorize() && digest(loadConfig()) === expectedConfig && Boolean(sourceGrant(loadConfig(), url, now())) });
+        signal: AbortSignal.timeout(preflight ? 8000 : timeoutMs), authorize: () => authorize() && digest(loadConfig()) === expectedConfig && Boolean(fetchGrant(loadConfig(), url, now())) });
       if (!authorize() || digest(loadConfig()) !== expectedConfig) return { state: 'HOLD', reason: 'AUTHORITY_CHANGED' };
       if (SEC_HOSTS.has(new URL(target).hostname) && (response.status === 429 || response.status >= 500)) {
         return { state: 'HOLD', reason: 'RATE_LIMIT', nextAt: pauseSec(reserveHost, now(), retryAfterTime(response.retryAfter, now())) };
@@ -201,7 +201,7 @@ export function createOriginalReader({ transport = createOriginalTransport(), no
       if ([301, 302, 303, 307, 308].includes(response.status)) {
         if (redirects >= maxRedirects || !response.location) return { state: 'HOLD', reason: 'REDIRECT_LIMIT' };
         const nextUrl = urlKey(new URL(response.location, url).href);
-        const nextGrant = sourceGrant(loadConfig(), nextUrl, now());
+        const nextGrant = fetchGrant(loadConfig(), nextUrl, now());
         if (!nextGrant || (report && nextGrant.kind !== 'REPORT')) return { state: 'HOLD', reason: 'REDIRECT_SOURCE_UNREGISTERED' };
         return { state: 'DEFER', nextAt: now() + 5000, url: nextUrl, redirects: redirects + 1 };
       }
@@ -224,7 +224,7 @@ export function createOriginalReader({ transport = createOriginalTransport(), no
         if (next) {
           if (redirects >= maxRedirects) return { state: 'HOLD', reason: 'REDIRECT_LIMIT' };
           const nextUrl = urlKey(next);
-          if (!/^https:/i.test(nextUrl) || sourceGrant(loadConfig(), nextUrl, now())?.kind !== 'REPORT') return { state: 'HOLD', reason: 'REDIRECT_SOURCE_UNREGISTERED' };
+          if (!/^https:/i.test(nextUrl) || fetchGrant(loadConfig(), nextUrl, now())?.kind !== 'REPORT') return { state: 'HOLD', reason: 'REDIRECT_SOURCE_UNREGISTERED' };
           return { state: 'DEFER', nextAt: now() + 5000, url: nextUrl, redirects: redirects + 1 };
         }
       }

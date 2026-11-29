@@ -26,7 +26,7 @@ export function triage(docId, extra = false, damage = false) {
 }
 export function draft(input, damage = false) {
   const factIds = input.facts.map(fact => fact.id);
-  return { title: '국내 장비 공급망의 변화 경로 점검', summary: '투자 집행이 국내 공급 여건에 어떤 영향을 줄지 살펴봅니다.',
+  return { title: '국내 장비 공급망의 변화 경로 점검', title_fact_ids: [], summary_fact_ids: [], summary: '투자 집행이 국내 공급 여건에 어떤 영향을 줄지 살펴봅니다.',
     key_issues: [{ text: '가상경제신문에 따르면 회사 계획에서 확인되는 변화를 점검합니다.', factIds }],
     issue_analysis: { text: '가상경제신문 보도를 기준으로 계획이 실행되는 과정에서 한국 장비 업체에 전달되는 경로를 확인할 필요가 있습니다.', factIds },
     impacts: (input.impacts ?? input.triage.impacts).map(impact => ({ sectorId: impact.sectorId, companyIds: impact.companyIds, direction: impact.direction,

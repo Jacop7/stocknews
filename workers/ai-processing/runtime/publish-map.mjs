@@ -36,6 +36,11 @@ function localDayStart(date, timeZone) {
 const REAL_HOSTS = JSON.parse(readFileSync(new URL('../../../data/real-source-hosts.json', import.meta.url), 'utf8'));
 const OFFICIAL_HOSTS = new Set(REAL_HOSTS.hosts);
 const DOMESTIC_HOSTS = new Set([...REAL_HOSTS.hosts, ...(REAL_HOSTS.reportHosts ?? [])]);
+// Licensed news outlets (docs/news-facts-plan.md §2, §7): REPORTED sources of the Korean market, accepted only once the
+// cloud allowlist has them (CLOUD20) and the owner's news-facts decision stands (NEWS_FACTS_APPROVED); until then a draft
+// citing one is held like any unknown host.
+export const NEWS_FACTS_APPROVED = true;
+const NEWS_HOSTS = new Set(JSON.parse(readFileSync(new URL('../../../data/news-outlets.json', import.meta.url), 'utf8')).outlets.map(outlet => outlet.host));
 // Overseas company press-release hosts (data/overseas-issuers.json, migration 66 / CLOUD16): official (PRIMARY) sources
 // of their country's market. Accepted only once the cloud allowlist has them (OVERSEAS_SOURCES_IN_CLOUD); until then
 // a draft citing one is held like any unknown host.
@@ -54,7 +59,8 @@ const safeKey = value => (typeof value === 'string' && KEY.test(value) ? value :
 export const SEC_IN_CLOUD = true;
 // Federal Register (docs/federal-register-plan.md §5): www.federalregister.gov once CLOUD19 has it (deploy order: CLOUD19 first).
 export const FR_IN_CLOUD = true;
-export function toIntakePayload(snapshot, { overseas = OVERSEAS_SOURCES_IN_CLOUD, sec = SEC_IN_CLOUD, fr = FR_IN_CLOUD } = {}) {
+export function toIntakePayload(snapshot, { overseas = OVERSEAS_SOURCES_IN_CLOUD, sec = SEC_IN_CLOUD, fr = FR_IN_CLOUD, news = NEWS_FACTS_APPROVED } = {}) {
+  const domesticHost = name => DOMESTIC_HOSTS.has(name) || (news && NEWS_HOSTS.has(name));
   const OVERSEAS_HOSTS = new Map([...(overseas ? OVERSEAS_ALL : []), ...(overseas && sec ? [['www.sec.gov', 'US']] : []), ...(overseas && fr ? [['www.federalregister.gov', 'US']] : [])]);
   const officialHost = name => OFFICIAL_HOSTS.has(name) || OVERSEAS_HOSTS.has(name);
   if (snapshot?.format !== 'AI_DRAFT_EXPORT_V1') return hold('EXPORT_FORMAT');
@@ -143,7 +149,7 @@ export function toIntakePayload(snapshot, { overseas = OVERSEAS_SOURCES_IN_CLOUD
   }
 
   const hosts = kept.map(source => host(source.url));
-  if (!hosts.every(name => DOMESTIC_HOSTS.has(name) || OVERSEAS_HOSTS.has(name))) return hold('SOURCE_MARKET_UNKNOWN');
+  if (!hosts.every(name => domesticHost(name) || OVERSEAS_HOSTS.has(name))) return hold('SOURCE_MARKET_UNKNOWN');
   // A snapshot citing an overseas host must come from the stage B exporter (marketBasis and per-fact Korea path); an older
   // one is never sent, whichever path queues it (backfill, release or retry): it must be verified and exported again.
   if (hosts.some(name => OVERSEAS_HOSTS.has(name)) && !['KR', 'FOREIGN_US'].includes(snapshot.marketBasis)) return hold('OVERSEAS_SNAPSHOT_REVERIFY');

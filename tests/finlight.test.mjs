@@ -26,7 +26,7 @@ test('a pass: Korean sources, header-only key, tickers kept, bodies dropped, sig
   assert.deepEqual(calls[0].body.sources, SOURCES); assert.equal(calls[0].body.language, 'ko'); assert.equal(calls[0].body.includeEntities, true);
   assert.equal(r.entries.length, 2);
   assert.deepEqual(r.entries[0].tickers, ['XKRX:078930']);
-  assert.ok(r.entries.every(e => !('summary' in e) && !('content' in e)));
+  assert.ok(r.entries.every(e => !('content' in e)), 'no article body; a summary is kept only for the news-facts snapshot');
   assert.deepEqual(store.recordNewsSignals(r.entries, NOW), { added: 2, updated: 0, rejected: 0 });
   assert.equal(store.db.prepare('SELECT count(*) n FROM jobs').get().n, 0);
   assert.equal(store.db.prepare('SELECT tickers FROM news_signals WHERE url=?').get('https://www.yna.co.kr/view/1').tickers, '["XKRX:078930"]');

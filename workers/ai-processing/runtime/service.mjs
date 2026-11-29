@@ -17,6 +17,7 @@ import { validateConfig } from './contracts.mjs';
 import { createOriginalReader, createOriginalTransport, setSecContact } from './original.mjs';
 import { createSecFilings } from './sec-filings.mjs';
 import { createFederalRegister } from './federal-register.mjs';
+import { newsStatus } from './news-facts.mjs';
 import { createCompanyFeedDiscovery, startCompanyFeedLoop } from './company-feeds.mjs';
 import { createOverseasFeeds } from './overseas-feeds.mjs';
 import { recordOpenDay } from './market-basis.mjs';
@@ -71,7 +72,9 @@ async function main() {
   const readOriginal = createDartReader({ client: dart, fallback: createOriginalReader({ ...robots, extractPdf }) });
   let reportMaster = null; try { reportMaster = JSON.parse(readFileSync(new URL('../../../data/stock-master.json', import.meta.url), 'utf8')); } catch { reportMaster = null; }
   const reports = reportMaster ? { master: reportMaster, names: reportMaster.companies.map(c => c.name).sort((a, b) => b.length - a.length || (a < b ? -1 : 1)) } : null;
-  const processor = createBacklogProcessor({ store, loadConfig, model, readOriginal, resolveLink: createLinkResolver(robots), reports });
+  // News facts use only providers whose key is installed (docs/news-facts-plan.md §6).
+  const newsProviders = new Set([...(existsSync(paths.gnewsKey) ? ['gnews'] : []), ...(existsSync(paths.finlightKey) ? ['finlight'] : [])]);
+  const processor = createBacklogProcessor({ store, loadConfig, model, readOriginal, resolveLink: createLinkResolver(robots), reports, newsProviders });
   const stop = new AbortController(); process.once('SIGTERM', () => stop.abort()); process.once('SIGINT', () => stop.abort());
   log({ event: 'AI_SERVICE_START', execute, readOriginals: initial.readOriginals, callModels: initial.callModels, maxDailyCalls: initial.maxDailyCalls, dart: Boolean(dart), watchedCompanies: corpCodes.size });
   // Company press/newsroom/IR feeds (2026-11-28): a separate background loop (one host per minute, each host once a
@@ -199,7 +202,7 @@ async function main() {
       try { writeFileSync(paths.heartbeat, String(Date.now())); } catch { log({ event: 'AI_HEARTBEAT_FAILED' }); }
       // Per-source status (24 hours), refreshed once a minute.
       if (Date.now() >= nextSources) {
-        try { const m = market(); const base = sourceStatus(store.db, Date.now()); sources = { ...base, overseas: overseas.status(loadConfig()), sec: sec.status(loadConfig()), federalRegister: fedReg.status(loadConfig()), gnews: base.gnews ? { ...base.gnews, foreign24h: foreignTerms ? foreignStatus(store.db, Date.now()) : null } : base.gnews, market: { mode: m.mode, reason: m.reason, source: m.source ?? (m.mode === 'KR' ? 'UPLOAD' : null), kis: kis ? kis.status() : null, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
+        try { const m = market(); const base = sourceStatus(store.db, Date.now()); sources = { ...base, overseas: overseas.status(loadConfig()), sec: sec.status(loadConfig()), federalRegister: fedReg.status(loadConfig()), newsFacts: newsStatus(store.db, Date.now()), gnews: base.gnews ? { ...base.gnews, foreign24h: foreignTerms ? foreignStatus(store.db, Date.now()) : null } : base.gnews, market: { mode: m.mode, reason: m.reason, source: m.source ?? (m.mode === 'KR' ? 'UPLOAD' : null), kis: kis ? kis.status() : null, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
         try { matches = matchStatus(store.db, Date.now()); } catch { matches = null; }
         nextSources = Date.now() + 60_000;
       }

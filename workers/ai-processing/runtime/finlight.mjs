@@ -1,6 +1,6 @@
 // Finlight Pro Light (owner subscribed 2026-11-28, $29/month, 10,000 requests a month): Korean market news discovery.
 // Decision B: news is a signal only — article URL, title, publication time and the company tickers Finlight resolves
-// go straight to news signals (store.recordNewsSignals: no job, no fetch path, no body); summary/content are dropped.
+// go straight to news signals (store.recordNewsSignals: no job, no fetch path, no body); summary/content are kept only as news-facts snapshots of listed outlets (docs/news-facts-plan.md).
 // Sources: the Korean-language outlets Finlight covers (checked 2026-11-28). One request every 10 minutes for the
 // last hour (a second page only when the first is full), at most 300 a UTC day and 9,300 in any rolling 31 days (counted over 32 UTC day buckets, so never under-counted) (Finlight resets
 // its 10,000 at the account's billing date, so 300 a day can never exceed it in any billing period), counted in
@@ -65,7 +65,10 @@ export function createFinlightClient({ apiKey, db, fetchImpl = fetch, now = Date
       const u = new URL(a.link);
       if (u.protocol !== 'https:' && u.protocol !== 'http:') return [];
       const published = Date.parse(a.publishDate);
+      // The summary (and author) are kept only as a news-facts snapshot of a listed outlet (docs/news-facts-plan.md §1).
       return [{ sourceId: 'finlight:kr', url: u.href, title: String(a.title ?? '').slice(0, 300), tickers: tickers(a.companies),
+        ...(typeof a.summary === 'string' ? { summary: a.summary.slice(0, 4000) } : {}),
+        ...(typeof a.author === 'string' ? { author: a.author.slice(0, 200) } : Array.isArray(a.authors) ? { author: a.authors.filter(x => typeof x === 'string').join(', ').slice(0, 200) } : {}),
         lastSeen: Number.isFinite(published) ? Math.min(published, at) : at, expiresAt: at + 7 * 86400000 }];
     } catch { return []; }
   });

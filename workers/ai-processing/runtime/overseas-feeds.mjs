@@ -9,7 +9,7 @@
 // is re-verified and released by hand. No browser identity, cookies, sessions or challenge solving.
 import robotsParser from 'robots-parser';
 import { createHash } from 'node:crypto';
-import { urlKey, sourceGrant, day, forbiddenPath, feedPathOk } from './contracts.mjs';
+import { urlKey, sourceGrant, fetchGrant, day, forbiddenPath, feedPathOk } from './contracts.mjs';
 import { parseFeed, AGENT } from './company-feeds.mjs';
 
 export const EVERY = 4 * 3600_000, DISPATCH = 20_000, CONCURRENCY = 4, SCAN_LIMIT = 60_000, MAX_REQUESTS = 3, MAX_LINKS = 20;
@@ -104,7 +104,7 @@ export function createOverseasFeeds({ transport, store, now = Date.now, sleep = 
     const deadline = AbortSignal.any([AbortSignal.timeout(SCAN_LIMIT), ...(signal ? [signal] : [])]);
     const remaining = () => SCAN_LIMIT - (now() - started);
     let requests = 0, rules = null, gap = GAP;
-    const granted = url => { try { const u = new URL(url); return u.protocol === 'https:' && u.hostname === host && !u.port && Boolean(sourceGrant(loadConfig(), url, now())); } catch { return false; } };
+    const granted = url => { try { const u = new URL(url); return u.protocol === 'https:' && u.hostname === host && !u.port && Boolean(fetchGrant(loadConfig(), url, now())); } catch { return false; } };
     const allowed = url => granted(url) && (!rules || rules.isAllowed(url, AGENT) !== false);
     async function get(url, maxBytes, headers = {}) {
       if (requests >= MAX_REQUESTS || deadline.aborted || !allowed(url) || isQuarantined(db, host)) return null;

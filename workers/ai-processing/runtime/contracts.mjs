@@ -39,6 +39,12 @@ export function sourceGrant(config, rawUrl, now) {
       grant.expiresAt !== null && Date.parse(grant.expiresAt) <= now) return null;
   return Array.isArray(grant.secFilers) ? secGrant(grant, url) : grant.federalRegister === true ? frGrant(grant, url) : grant;
 }
+// The grant for a network request (docs/news-facts-plan.md §2): a NEWS grant marked apiTextOnly authorizes the stored API
+// title and summary only, never a page request (original reader, feed loops), on top of decision B.
+export function fetchGrant(config, rawUrl, now) {
+  const grant = sourceGrant(config, rawUrl, now);
+  return grant && grant.apiTextOnly === true ? null : grant;
+}
 // Federal Register (docs/federal-register-plan.md §2): only the full-text HTML of a document is granted
 // (/documents/full_text/html/YYYY/MM/DD/<document number>.html, no query); the issuer is the Federal Register.
 export const FR_HOST = 'www.federalregister.gov', FR_ISSUER = 'us-gov-federal-register';
@@ -136,6 +142,8 @@ export function validateConfig(raw) {
       }
       assert(new Set(grant.secFilers.map(f => f.cik)).size === grant.secFilers.length && new Set(grant.secFilers.map(f => f.issuerId)).size === grant.secFilers.length, 'DUPLICATE_SEC_FILER');
     }
+    // apiTextOnly (docs/news-facts-plan.md §2): a NEWS grant only.
+    assert(grant.apiTextOnly === undefined || grant.apiTextOnly === true && grant.kind === 'NEWS' && grant.feeds === undefined, 'INVALID_API_TEXT_SOURCE');
     // Federal Register documents (docs/federal-register-plan.md §2): www.federalregister.gov only, never with feeds.
     if (grant.federalRegister !== undefined || grant.host === FR_HOST) {
       assert(grant.host === FR_HOST && grant.federalRegister === true && grant.kind === 'OFFICIAL' && grant.feeds === undefined && grant.issuerId === undefined

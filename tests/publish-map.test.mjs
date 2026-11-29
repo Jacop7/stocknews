@@ -103,7 +103,7 @@ test('day starts round-trip in the zone (skipped midnight, skipped day); unknown
   assert.equal(payload.draft.schedule.length, 1);
   assert.equal(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(payload.draft.schedule[0].period_start)), '2027-09-05');
   assert.deepEqual(omitted, [{ schedule: 1, reason: 'DAY_NOT_IN_ZONE' }]);
-  const foreign = base({ draft: { source_refs: [...base().draft.source_refs, { docId: 'x', url: 'https://www.sedaily.com/a', name: 'x', role: 'REPORTED', publishedAt: '2026-11-20' }] } });
+  const foreign = base({ draft: { source_refs: [...base().draft.source_refs, { docId: 'x', url: 'https://www.nocutnews.co.kr/a', name: 'x', role: 'REPORTED', publishedAt: '2026-11-20' }] } });
   assert.deepEqual(toIntakePayload(foreign), { hold: 'SOURCE_MARKET_UNKNOWN' });
 });
 

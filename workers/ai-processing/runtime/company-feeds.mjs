@@ -11,7 +11,7 @@
 // document), at most 500 entries, entries larger than 64 KiB are skipped, no DTD or entity expansion.
 import robotsParser from 'robots-parser';
 import { parse } from 'parse5';
-import { urlKey, sourceGrant, day } from './contracts.mjs';
+import { urlKey, sourceGrant, fetchGrant, day } from './contracts.mjs';
 import { isBrokerHost } from './routing.mjs';
 // A host whose crawl delay or current wait is over a minute is skipped this pass (full review 2026-11-29).
 export const MAX_WAIT = 60_000;
@@ -120,7 +120,7 @@ export function createCompanyFeedDiscovery({ transport, store, now = Date.now, s
     const origin = `https://${host}`;
     let requests = 0, rules = null, gap = 5000;
     const sameHost = url => { try { const u = new URL(url); return u.protocol === 'https:' && u.hostname === host && !u.port; } catch { return false; } };
-    const granted = url => { try { return Boolean(sourceGrant(loadConfig(), url, now())); } catch { return false; } };
+    const granted = url => { try { return Boolean(fetchGrant(loadConfig(), url, now())); } catch { return false; } };
     const allowed = url => sameHost(url) && granted(url) && (!rules || rules.isAllowed(url, AGENT) !== false);
     async function get(url, maxBytes, redirects = 0) {
       if (requests >= MAX_REQUESTS || signal?.aborted || !allowed(url)) return null;

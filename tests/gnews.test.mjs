@@ -25,7 +25,7 @@ test('one pass: US and Korean headlines plus the rotating query; key only in the
   assert.ok(calls[0].url.includes('country=us') && calls[1].url.includes('country=kr') && calls[1].url.includes('lang=ko'));
   assert.equal(new URL(calls[2].url).searchParams.get('q'), QUERIES[0]);
   assert.equal(r.entries.length, 3);
-  for (const e of r.entries) assert.deepEqual(Object.keys(e).sort(), ['expiresAt', 'lastSeen', 'sourceId', 'title', 'url']);
+  for (const e of r.entries) assert.deepEqual(Object.keys(e).filter(k => k !== 'summary').sort(), ['expiresAt', 'lastSeen', 'sourceId', 'title', 'url'], 'no body; a description is kept only for the news-facts snapshot');
 }));
 
 test('the daily budget and the query rotation survive restarts', () => withStore(async store => {

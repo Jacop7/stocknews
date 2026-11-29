@@ -1,0 +1,27 @@
+{
+ "format": "news-outlets-v1",
+ "plan": "docs/news-facts-plan.md rev 4",
+ "note": "Outlets whose licensed API title and summary may support attributed REPORTED facts. Exact hosts only (no aliases); pages are never fetched. Reviewed list; its bytes are pinned in news-facts.mjs (NEWS_OUTLETS_SHA256).",
+ "outlets": [
+  { "host": "biz.chosun.com", "name": "조선비즈" },
+  { "host": "news.einfomax.co.kr", "name": "연합인포맥스" },
+  { "host": "www.hankyung.com", "name": "한국경제" },
+  { "host": "www.mk.co.kr", "name": "매일경제" },
+  { "host": "www.newspim.com", "name": "뉴스핌" },
+  { "host": "www.sedaily.com", "name": "서울경제" },
+  { "host": "www.yna.co.kr", "name": "연합뉴스" },
+  { "host": "www.mt.co.kr", "name": "머니투데이" },
+  { "host": "www.etoday.co.kr", "name": "이투데이" },
+  { "host": "zdnet.co.kr", "name": "지디넷코리아" }
+ ],
+ "terms": [
+  { "provider": "gnews", "url": "https://gnews.io/legal/terms-of-service", "checkedAt": "2026-11-30", "sha256": "d27466f2de0d12c57599f2e9af84b2865f4358efcc08eeb7f1a81192196a9281",
+    "clauses": "3.1 commercial use only with an active paid subscription; 3.2 no competing service; 5.2 content belongs to its owners; 7 no database for redistribution" },
+  { "provider": "finlight", "url": "https://finlight.me/terms-of-use", "checkedAt": "2026-11-30", "sha256": "c35628e097e6ea159576b49591161f238af01960375651e94bfa4dd515f26af8",
+    "clauses": "2 commercial use in own products; 3 no rights in third-party content; 4 attribution with publisher name and link; 7 stop and delete on request" }
+ ],
+ "subscriptions": [
+  { "provider": "gnews", "plan": "Essential", "confirmedAt": "2026-11-30", "validThrough": "2027-01-04", "evidence": "owner message 2026-11-30: 응 결제 했잖아 (paid, not a trial)" },
+  { "provider": "finlight", "plan": "Pro Light", "confirmedAt": "2026-11-30", "validThrough": "2027-01-04", "evidence": "owner message 2026-11-30: 응 결제 했잖아 (paid, not a trial)" }
+ ]
+}

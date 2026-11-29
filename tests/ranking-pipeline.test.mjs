@@ -138,8 +138,8 @@ test('the verifier receives the writer grades; the V13 cache key is not reused',
       JSON.stringify(triage(triageInput.document.id)), g.now(), g.now() + day);
     await g.drain(2); return g.requests.filter(r => r.stage === 'triage').length;
   };
-  assert.equal(await seeded('BACKLOG_PROMPTS_V14'), 0, 'control: the V14 key is the run identity and is reused');
-  assert.equal(await seeded('BACKLOG_PROMPTS_V13'), 1, 'a V13 result is not reused');
+  assert.equal(await seeded('BACKLOG_PROMPTS_V15'), 0, 'control: the V15 key is the run identity and is reused');
+  assert.equal(await seeded('BACKLOG_PROMPTS_V14'), 1, 'a V14 result is not reused (news facts, docs/news-facts-plan.md)');
 });
 
 test('a job drafted before V14 (no impactGrades in VERIFY) commits without I', async t => {

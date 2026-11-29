@@ -1,6 +1,6 @@
 // GNews Essential (owner subscribed 2026-11-28): market news discovery. Decision B: news is a signal only — article
 // URL, title, source query and publication time go straight to news signals (store.recordNewsSignals: no job, no
-// fetch path, no body); the description/content fields GNews returns are dropped here.
+// fetch path, no body); the description is kept only as a news-facts snapshot of a listed outlet (docs/news-facts-plan.md).
 // Sector news (docs/sector-news-plan.md §2, 2026-11-28): every 15 minutes, two business headline requests and four
 // search slots. In KR mode (a fresh sector-move upload says the Korean market is open) three Korean sector queries
 // ordered by the size of the sector move and, every other round, a Korean macro query; otherwise English sector
@@ -81,7 +81,9 @@ export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.no
       const u = new URL(a.url);
       if (u.protocol !== 'https:' && u.protocol !== 'http:') return [];
       const published = Date.parse(a.publishedAt);
-      return [{ sourceId, url: u.href, title: String(a.title ?? '').slice(0, 300), lastSeen: Number.isFinite(published) ? Math.min(published, at) : at, expiresAt: at + 7 * 86400000 }];
+      // The description is kept only as a news-facts snapshot of a listed outlet (docs/news-facts-plan.md §1).
+      return [{ sourceId, url: u.href, title: String(a.title ?? '').slice(0, 300), ...(typeof a.description === 'string' ? { summary: a.description.slice(0, 4000) } : {}),
+        lastSeen: Number.isFinite(published) ? Math.min(published, at) : at, expiresAt: at + 7 * 86400000 }];
     } catch { return []; }
   });
   const attempted = id => db.prepare('SELECT last_attempted FROM gnews_queries WHERE query_id=?').get(id)?.last_attempted ?? 0;

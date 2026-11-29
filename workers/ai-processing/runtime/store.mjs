@@ -6,6 +6,7 @@ import { ensureDeliveries, enqueueSubmit, enqueueWithdraw, releaseReportHolds, r
 import { ensureReportTables } from './reports.mjs';
 import { marketBasisAt } from './market-basis.mjs';
 import { sectorLinked, policyLinked } from './sector-links.mjs';
+import { saveSnapshot, ensureNewsTables, selectNews, projectTriage, purgeNewsDocuments, newsFactIds } from './news-facts.mjs';
 
 const decode = row => row ? { ...row, payload: JSON.parse(row.payload) } : null;
 // Retention (2026-11-26 user decision): an original's title/body is deleted as soon as its analysis is written
@@ -196,7 +197,7 @@ export class BacklogStore {
           const origin = config.documentOrigins?.find(item => item.url === source.url && item.bodyHash === id && item.verified && (doc.body === '' || doc.body.includes(item.quote)));
           return { ...sourceGrant(config, source.url, now),
           articleOriginVerified: Boolean(origin), originGroupId: origin?.originGroupId ?? null,
-          url: source.url, publishedAt: JSON.parse(source.payload).publishedAt, ...(JSON.parse(source.payload).report ? { report: JSON.parse(source.payload).report } : {}),
+          url: source.url, publishedAt: JSON.parse(source.payload).publishedAt, ...(typeof JSON.parse(source.payload).author === 'string' ? { author: JSON.parse(source.payload).author } : {}), ...(JSON.parse(source.payload).report ? { report: JSON.parse(source.payload).report } : {}),
           expiresAt: Math.min(source.expires_at, sourceGrant(config, source.url, now).expiresAt === null ? Infinity : Date.parse(sourceGrant(config, source.url, now).expiresAt)) };
         });
       const dates = sources.map(source => source.publishedAt).filter(value => Number.isFinite(Date.parse(value))).sort();
@@ -229,6 +230,8 @@ export class BacklogStore {
             Array.isArray(entry.tickers) && entry.tickers.length ? JSON.stringify(entry.tickers.filter(t => /^[A-Z0-9]{2,8}:[A-Za-z0-9.]{1,12}$/.test(t)).slice(0, 10)) : null);
         const outlet = outletDomain(host);
         if (outlet && entry.sourceId.startsWith('gnews:')) this.db.prepare('INSERT INTO news_outlets VALUES (?,?) ON CONFLICT(domain) DO UPDATE SET gnews_seen=max(gnews_seen,excluded.gnews_seen)').run(outlet, now);
+        // News facts (docs/news-facts-plan.md §1): a listed outlet's licensed title and summary, while a paid subscription is on record.
+        if (typeof entry.summary === 'string') saveSnapshot(this.db, entry, now);
         if (topic) this.db.prepare(`INSERT INTO news_signal_topics VALUES (?,?,?,?,?,?) ON CONFLICT(url,query_id) DO UPDATE SET last_seen=max(last_seen,excluded.last_seen)`)
           .run(url, topic.queryId, topic.topic, topic.locale, now, now);
         prior ? updated++ : added++;
@@ -361,9 +364,18 @@ export class BacklogStore {
   context(storyKey, configHash, config, now, requiredDocId) {
     const rows = this.db.prepare('SELECT doc_id,payload FROM triages WHERE story_key=? AND config_hash=? ORDER BY doc_id').all(storyKey, configHash);
     rows.sort((a, b) => Number(b.doc_id === requiredDocId) - Number(a.doc_id === requiredDocId));
-    const documents = this.documents(rows.slice(0, 8).map(row => row.doc_id), config, now);
-    const kept = new Set(documents.map(doc => doc.id));
-    const triages = rows.filter(row => kept.has(row.doc_id)).map(row => JSON.parse(row.payload));
+    const official = this.documents(rows.slice(0, 8).map(row => row.doc_id), config, now);
+    const kept = new Set(official.map(doc => doc.id));
+    // News facts (docs/news-facts-plan.md §3): the news documents linked to these triages, at most 3 story-wide after the
+    // official documents and within the 8-document limit; each triage is projected onto the documents kept.
+    ensureNewsTables(this.db);
+    const linked = [...new Set(rows.filter(row => kept.has(row.doc_id)).flatMap(row => this.db.prepare('SELECT news_doc_id FROM triage_news WHERE triage_doc_id=? AND config_hash=? AND expires_at>?')
+      .all(row.doc_id, configHash, now).map(item => item.news_doc_id)))];
+    const linkedDocs = this.documents(linked, config, now).filter(doc => doc.sources.some(source => source.kind === 'NEWS' && source.apiTextOnly === true));
+    const news = selectNews(linkedDocs.map(doc => ({ ...doc, url: doc.sources[0]?.url ?? '' })), official.length).map(({ url, ...doc }) => doc);
+    const documents = [...official, ...news], keptIds = new Set(documents.map(doc => doc.id));
+    const newsIds = new Set(rows.flatMap(row => this.db.prepare('SELECT news_doc_id FROM triage_news WHERE triage_doc_id=? AND config_hash=?').all(row.doc_id, configHash).map(item => item.news_doc_id)));
+    const triages = rows.filter(row => kept.has(row.doc_id)).map(row => projectTriage(JSON.parse(row.payload), keptIds, newsIds));
     const issues = this.db.prepare('SELECT * FROM issues WHERE story_key=? AND expires_at>? ORDER BY id').all(storyKey, now).map(decode);
     return { documents, triages, issues, overflow: rows.length > 8 };
   }
@@ -405,7 +417,7 @@ export class BacklogStore {
       if (!current.manual_protected) {
         const payload = JSON.parse(current.payload), seen = new Set(payload.source_refs.map(source => source.url));
         for (const doc of documents) for (const source of doc.sources) if (!seen.has(source.url) && payload.source_refs.length < 32) {
-          payload.source_refs.push({ docId: doc.id, url: source.url, name: source.name ?? source.id,
+          payload.source_refs.push({ docId: doc.id, url: source.url, name: (source.author ? `${source.name} ${source.author}` : source.name ?? source.id).slice(0, 100),
             role: source.kind === 'OFFICIAL' ? 'PRIMARY' : 'REPORTED', publishedAt: source.publishedAt, ...(source.report ? { report: source.report } : {}) }); seen.add(source.url);
         }
         this.db.prepare('UPDATE issues SET payload=? WHERE id=?').run(canonical(payload), current.id);
@@ -427,11 +439,14 @@ export class BacklogStore {
     // domestic catalog company. A draft citing overseas documents is Korea-path verified only when it has an anchor and
     // every impact cites one; otherwise its overseas-only facts stay unverified and the draft is held before delivery
     // (the cloud intake requires every claim to be Korea-path verified).
-    const docSources = docId => this.db.prepare("SELECT json_extract(payload,'$.country') country,json_extract(payload,'$.issuerId') issuer FROM document_sources WHERE doc_id=?").all(docId);
+    const docSources = docId => this.db.prepare("SELECT json_extract(payload,'$.country') country,json_extract(payload,'$.issuerId') issuer,json_extract(payload,'$.kind') kind,json_extract(payload,'$.apiTextOnly') apiTextOnly FROM document_sources WHERE doc_id=?").all(docId);
     // Fail closed: a document whose source rows are missing counts as overseas (never as a domestic anchor).
     const overseasDoc = docId => { const rows = docSources(docId); return rows.length === 0 || rows.every(row => row.country !== null); };
     const overseasOnly = fact => fact.refs.length > 0 && fact.refs.every(ref => overseasDoc(ref.docId));
-    const anchor = fact => !overseasOnly(fact) || fact.subjectId !== null;
+    // News facts (docs/news-facts-plan.md §4.3): a licensed-news document is never an anchor; an anchor cites a domestic
+    // document that is not such news (official filing, press release, broker report), or has a domestic catalog subject.
+    const apiNews = docId => { const rows = docSources(docId); return rows.length > 0 && rows.every(row => row.kind === 'NEWS' && (row.apiTextOnly === 1 || row.apiTextOnly === true)); };
+    const anchor = fact => fact.subjectId !== null || fact.refs.some(ref => !overseasDoc(ref.docId) && !apiNews(ref.docId));
     const anchors = new Set(facts.filter(anchor).map(fact => fact.id));
     // Rev 5: an impact has a Korea path when it cites an anchor fact, or a fact from an overseas issuer that the catalog
     // sheet links to the impact's sector (sector-links.mjs). Only a draft with impacts, every one of them with a path, can
@@ -513,7 +528,8 @@ export class BacklogStore {
       }
       const previousIds = current ? JSON.parse(current.fact_ids) : [];
       const newIds = facts.map(item => item.id).sort();
-      assert(!current || previousIds.every(id => newIds.includes(id)), 'INCOMPLETE_UPDATE');
+      const optional = newsFactIds(this.db, now);
+      assert(!current || previousIds.every(id => newIds.includes(id) || optional.has(id)), 'INCOMPLETE_UPDATE');
       // An operator re-queue (exportRequeue) commits a new version even with the same facts, so the draft gets an export
       // snapshot with its fresh verification. Ordinary duplicates are unchanged.
       if (current && newIds.every(fact => previousIds.includes(fact)) && !job.payload.exportRequeue) {
@@ -541,6 +557,9 @@ export class BacklogStore {
   }
   maintain(config, now) {
     this.transaction(() => {
+      // News facts (docs/news-facts-plan.md §6): the 7-day news purge runs first, so an aged news document only drops its
+      // own facts (official facts and drafts go on) instead of counting as an expired source of in-flight work.
+      purgeNewsDocuments(this.db, now);
       // Bodies past their source/link deadline are deleted; the 30-day fact record remains.
       for (const row of this.db.prepare("SELECT id FROM documents WHERE body<>'' AND coalesce(body_expires_at,expires_at)<=?").all(now)) this.purgeBody(row.id);
       const expired = new Set(this.db.prepare('SELECT doc_id FROM document_sources WHERE expires_at<=?').all(now).map(row => row.doc_id));
@@ -623,6 +642,9 @@ export class BacklogStore {
           }
         }
       }
+      // News facts deletion request (docs/news-facts-plan.md §6): after the drafts citing it are withdrawn above, an article
+      // the configuration no longer grants loses its snapshot, links and news-only facts at once.
+      if (config) purgeNewsDocuments(this.db, now, url => { try { return !sourceGrant(config, url, now); } catch { return true; } });
       for (const doc of this.db.prepare('SELECT id FROM documents WHERE id NOT IN (SELECT doc_id FROM document_sources)').all()) {
         this.db.prepare('UPDATE runs SET response=NULL WHERE scope LIKE ?').run(doc.id + ':%');
         this.db.prepare('DELETE FROM documents WHERE id=?').run(doc.id);

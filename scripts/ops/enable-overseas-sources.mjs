@@ -50,6 +50,18 @@ const frSource = { host: 'www.federalregister.gov', id: 'federal-register', vers
   basis: 'EXPLICIT_INTERNAL_REVIEW', publicationAuthorized: false, evidence: [EVIDENCE_FR], expiresAt: null, revokedAt: byHost.get('www.federalregister.gov')?.revokedAt ?? null,
   retentionDays: 7, provenanceVerified: true, originGroupId: null, newsroomId: null, ownerGroupId: null, federalRegister: true };
 if (byHost.get('www.federalregister.gov')) { const old = byHost.get('www.federalregister.gov'); for (const k of Object.keys(old)) delete old[k]; Object.assign(old, frSource); } else { config.sources.push(frSource); added++; }
+// Licensed news outlets (docs/news-facts-plan.md §2, owner 2026-11-30): one NEWS grant per outlet with apiTextOnly — the
+// stored API title and summary only, never a page request. The Korean name is the attribution name.
+const outlets = JSON.parse(readFileSync(new URL('../../data/news-outlets.json', import.meta.url), 'utf8')).outlets;
+const EVIDENCE_NEWS = 'USER_APPROVED_20261130: 유료 뉴스 API(GNews Essential·Finlight Pro Light) 제목·요약에서 개별 사실만 우리 문장으로 다시 써 보조 출처(REPORTED)로 사용(저작권법 제7조 제5호·제28조 운영 기준, 직접 인용 금지, 언론사 이름·링크 표시). 기사 페이지 요청 없음, 7일 보관, 삭제 요청 시 철회.';
+for (const o of outlets) {
+  const grant = { host: o.host, id: 'news-' + o.host.replace(/[^a-z0-9]+/g, '-'), version: 'news-facts-20261130', name: o.name, status: 'ENABLED', kind: 'NEWS',
+    basis: 'EXPLICIT_INTERNAL_REVIEW', publicationAuthorized: false, evidence: [EVIDENCE_NEWS], expiresAt: null, revokedAt: byHost.get(o.host)?.revokedAt ?? null,
+    retentionDays: 7, provenanceVerified: true, originGroupId: null, newsroomId: null, ownerGroupId: null, apiTextOnly: true };
+  const old = byHost.get(o.host);
+  if (old && old.kind !== 'NEWS') { skipped.push(o.host); continue; } // an official or report source of the same host stays as it is
+  if (old) { for (const k of Object.keys(old)) delete old[k]; Object.assign(old, grant); } else { config.sources.push(grant); added++; }
+}
 validateConfig(config);
 if (!process.argv.includes('--dry-run')) writeFileSync(file, JSON.stringify(config, null, 1) + '\n');
 console.log(JSON.stringify({ limit, enabled, added, skipped, overseasTotal: config.sources.filter(s => s.feeds).length, sources: config.sources.length, dryRun: process.argv.includes('--dry-run') }));

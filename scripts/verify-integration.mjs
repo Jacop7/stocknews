@@ -68,6 +68,7 @@ const checks = [
     'tests/us-gov-sources.test.mjs',
     'tests/sec-edgar.test.mjs',
     'tests/federal-register.test.mjs',
+    'tests/news-facts.test.mjs',
     'tests/market-moves.test.mjs',
     'tests/naver-watch.test.mjs',
     'tests/naver-watch-files.test.mjs',

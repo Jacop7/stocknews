@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { digest, exact, text, list, numericTokens } from './contracts.mjs';
 import { screenArticleOriginality } from '../src/originality-screen.ts';
+import { copiesNews, quotesNews } from './news-facts.mjs';
 import { DISCLAIMER, factProvenance, assertAttributed, assertHedged, assertReportWording, assertHedgedReport, assertCompanyRoles, checkCalculations, renderCalculations, stripCalculations, sharesRun } from './writer.mjs';
 
 const str = { type: 'string' }, bool = { type: 'boolean' }, nullable = { type: ['string', 'null'] };
@@ -23,7 +24,7 @@ export const schemas = {
     event: object({ family: enumeration(['EARNINGS', 'CONTRACT', 'INVESTMENT', 'PRODUCT', 'POLICY', 'REGULATION', 'GEOPOLITICS', 'SUPPLY', 'OTHER']),
       entityIds: array(str), date: nullable, period: nullable, officialId: nullable, refs: array(ref) }),
     facts: array(fact), impacts: array(impact), reason: str }),
-  draft: object({ title: str, summary: str, key_issues: array(object({ text: str, factIds: array(str) })),
+  draft: object({ title: str, title_fact_ids: array(str), summary: str, summary_fact_ids: array(str), key_issues: array(object({ text: str, factIds: array(str) })),
     issue_analysis: object({ text: str, factIds: array(str) }),
     impacts: array(object({ sectorId: str, companyIds: array(str), direction: enumeration(['BENEFIT', 'DAMAGE', 'RELATED']),
       conditionalDirection: enumeration(['NONE', 'POSITIVE', 'NEGATIVE']), category: str, description: str,
@@ -150,8 +151,13 @@ export function stripFactIds(value, known) {
   return cleaned;
 }
 
-export function validateTriage(raw, documents, catalog) {
+// News facts (docs/news-facts-plan.md §3–§5): news documents (newsDocIds) may support only facts that cite nothing else;
+// such a news-only fact is kept only as an ORDINARY_FACT that passes every fact check and the stricter news copy check
+// (§5.2), otherwise it is dropped (with the impacts left without facts) and the official triage goes on. A fact citing an
+// official document loses its news refs (§4.1). The event must cite the official document.
+export function validateTriage(raw, documents, catalog, { newsDocIds = new Set(), allowedTokens = [] } = {}) {
   validateShape(raw, schemas.triage);
+  const ownDocs = documents.filter(doc => !newsDocIds.has(doc.id)), newsDropped = new Set(), newsUsed = new Set();
   const value = structuredClone(raw), sectors = catalog.sectors.map(item => item.id), entities = catalog.entities.map(item => item.id);
   ids(value.sectorIds, sectors); ids(value.event.entityIds, entities);
   if (['PURE_PROMOTION', 'PRICE_RECAP_ONLY', 'UNRELATED'].includes(value.classification) && !value.newCatalyst && !value.koreanImpact) {
@@ -167,7 +173,7 @@ export function validateTriage(raw, documents, catalog) {
   if (value.articleKind === 'COMPANY') {
     assert(typeof value.primaryCompanyId === 'string' && value.event.entityIds.includes(value.primaryCompanyId), 'PRIMARY_COMPANY_REQUIRED');
   } else assert(value.primaryCompanyId === null, 'PRIMARY_COMPANY_ONLY_FOR_COMPANY_SCOPE');
-  references(value.event.refs, documents);
+  references(value.event.refs, ownDocs);
   // Filings write dates as 2026년 11월 26일 or 2026.11.24; the same calendar date is stored as YYYY-MM-DD.
   if (value.event.date !== null) value.event.date = isoDate(value.event.date) ?? value.event.date;
   if (value.event.date !== null) assert(/^\d{4}-\d{2}-\d{2}$/.test(value.event.date) && Number.isFinite(Date.parse(value.event.date)), 'INVALID_EVENT_DATE');
@@ -178,6 +184,18 @@ export function validateTriage(raw, documents, catalog) {
   const localIds = new Map();
   assert(value.facts.length > 0 && value.facts.length <= 30, 'FACTS_REQUIRED');
   value.facts = value.facts.map(candidate => {
+    const newsOnly = newsDocIds.size > 0 && candidate.refs.length > 0 && candidate.refs.every(ref => newsDocIds.has(ref.docId));
+    if (!newsOnly && newsDocIds.size) candidate.refs = candidate.refs.filter(ref => !newsDocIds.has(ref.docId));
+    if (!newsOnly) return checkFact(candidate, newsDocIds.size ? ownDocs : documents);
+    try {
+      const fact = checkFact(candidate, documents);
+      const newsTexts = fact.refs.map(ref => documents.find(doc => doc.id === ref.docId)?.text ?? '');
+      assert(fact.verificationClass === 'ORDINARY_FACT' && !newsTexts.some(t => copiesNews(fact.statement, t, allowedTokens)), 'NEWS_FACT_REJECTED');
+      fact.refs.forEach(ref => newsUsed.add(ref.docId));
+      return fact;
+    } catch { localIds.delete(candidate.id); newsDropped.add(candidate.id); return null; }
+  }).filter(Boolean);
+  function checkFact(candidate, documents) {
     assert(!localIds.has(candidate.id), 'DUPLICATE_FACT_ID');
     if (candidate.subjectId !== null) assert(entities.includes(candidate.subjectId), 'UNKNOWN_ENTITY');
     for (const key of ['id', 'predicate', 'value', 'unit', 'period']) text(candidate[key], 200, ['unit', 'period'].includes(key));
@@ -270,8 +288,11 @@ export function validateTriage(raw, documents, catalog) {
     const verificationClass = candidate.verificationClass === 'SENSITIVE_UNCONFIRMED' ? candidate.verificationClass :
       value.articleKind === 'MACRO' || ['POLICY', 'REGULATION', 'GEOPOLITICS'].includes(value.event.family) ? 'SYSTEMIC_MACRO' : candidate.verificationClass;
     return { ...candidate, verificationClass, id: factId, refs };
-  });
+  }
+  assert(value.facts.length > 0, 'FACTS_REQUIRED');
   assert(new Set(value.facts.map(item => item.id)).size === value.facts.length, 'DUPLICATE_FACT');
+  // Impacts lose the dropped news facts; an impact left without facts is dropped.
+  if (newsDropped.size) value.impacts = value.impacts.map(item => ({ ...item, factIds: item.factIds.filter(id => !newsDropped.has(id)) })).filter(item => item.factIds.length > 0);
   for (const item of value.impacts) {
     normalizeDirection(item);
     assert(value.sectorIds.includes(item.sectorId), 'UNRELATED_SECTOR');
@@ -282,7 +303,8 @@ export function validateTriage(raw, documents, catalog) {
     // Same rule as fact statements: numbers are masked and official filings need a longer shared run, so a
     // contract or product name repeated from a filing is not copied prose.
     const officialDoc = doc => doc.sources?.length > 0 && doc.sources.every(source => source.kind === 'OFFICIAL');
-    assert(!documents.some(doc => [item.path, ...item.conditions].some(part => copiesSource(part, '', doc.text, officialDoc(doc)))), 'IMPACT_PATH_COPIES_SOURCE');
+    assert(!ownDocs.some(doc => [item.path, ...item.conditions].some(part => copiesSource(part, '', doc.text, officialDoc(doc)))), 'IMPACT_PATH_COPIES_SOURCE');
+    item.copiesNews = documents.some(doc => newsDocIds.has(doc.id) && [item.path, ...item.conditions].some(part => copiesNews(part, doc.text, allowedTokens)));
     if (item.direction === 'RELATED') assert(item.conditions.length > 0 && ['POSITIVE', 'NEGATIVE'].includes(item.conditionalDirection), 'RELATED_CONDITION_REQUIRED');
     // A company issue names another company only when the source itself does (counterparty, acquisition target,
     // partner): a fact of this impact must be about that company or name it. Sector peers are never added.
@@ -293,9 +315,12 @@ export function validateTriage(raw, documents, catalog) {
   }
   // Benefit and damage sectors are the default. Related (conditional) sectors are used only when no clear benefit or
   // damage sector exists (2026-11-27), so they are dropped here when one does.
+  // An impact whose path or conditions copy news wording is dropped (§5.2), not the official triage.
+  value.impacts = value.impacts.filter(item => !item.copiesNews).map(({ copiesNews: _copies, ...item }) => item);
   if (value.impacts.some(item => item.direction !== 'RELATED')) value.impacts = value.impacts.filter(item => item.direction !== 'RELATED');
   const partition = value.articleKind === 'MACRO' ? 'MACRO_ALL' : canonicalPartition(value.event.entityIds, value.event.family);
-  return { state: 'RELEVANT', value, partition, storyKey: digest([partition, value.event.family, [...value.event.entityIds].sort(), anchor]), anchor };
+  return { state: 'RELEVANT', value, partition, storyKey: digest([partition, value.event.family, [...value.event.entityIds].sort(), anchor]), anchor,
+    newsUsed: [...newsUsed].filter(id => value.facts.some(fact => fact.refs.some(ref => ref.docId === id))).sort(), newsDropped: newsDropped.size };
 }
 const canonicalPartition = (entities, family) => JSON.stringify([[...entities].sort(), family]);
 
@@ -332,7 +357,7 @@ export const stripSectionLabels = value => value.replace(sectionLabel, '').repla
 export function validateDraft(raw, { facts, documents, triage, catalog, now }) {
   validateShape(raw, schemas.draft);
   // Impact grades are not article content: the pipeline keeps them apart for the ranking assessment.
-  const { impact_grades: _grades, ...body } = raw;
+  const { impact_grades: _grades, title_fact_ids: titleFactIds, summary_fact_ids: summaryFactIds, ...body } = raw;
   const draft = structuredClone(body), factIds = facts.map(fact => fact.id), entityIds = catalog.entities.map(item => item.id);
   const clean = value => stripFactIds(value, factIds);
   draft.title = clean(draft.title); draft.summary = clean(draft.summary);
@@ -419,6 +444,27 @@ export function validateDraft(raw, { facts, documents, triage, catalog, now }) {
     ...draft.schedule.map(item => item.title)].map(stripCalculations);
   assertAttributed([...draft.key_issues, draft.issue_analysis],
     { facts: provenance.map(item => ({ ...item, statement: facts.find(fact => fact.id === item.id).statement })) }, otherParts);
+  // News facts (docs/news-facts-plan.md §4–§5): a fact only news documents support never reaches the title or summary
+  // (declared IDs, and none of its numbers there), stays at most half of the facts the draft uses, is never used by a
+  // macro article, and no quoted span of the draft may repeat news wording.
+  const newsDoc = id => documents.find(doc => doc.id === id)?.sources?.length > 0 && documents.find(doc => doc.id === id).sources.every(source => source.kind === 'NEWS' && source.apiTextOnly === true);
+  const newsOnly = new Set(facts.filter(fact => fact.refs.length > 0 && fact.refs.every(ref => newsDoc(ref.docId))).map(fact => fact.id));
+  ids(titleFactIds, factIds); ids(summaryFactIds, factIds);
+  const used = new Set([...titleFactIds, ...summaryFactIds, ...draft.key_issues.flatMap(item => item.factIds), ...draft.issue_analysis.factIds,
+    ...impacts.flatMap(item => item.factIds), ...draft.scenarios.flatMap(item => item.factIds), ...draft.risks.flatMap(item => item.factIds), ...draft.schedule.flatMap(item => item.factIds)]);
+  const outletNames = documents.filter(doc => newsDoc(doc.id)).flatMap(doc => doc.sources.map(source => source.name));
+  const allowed = [...catalog.entities.map(item => item.name), ...catalog.sectors.map(item => item.name), ...outletNames];
+  const newsTexts = documents.filter(doc => newsDoc(doc.id)).flatMap(doc => [doc.title, doc.text]);
+  // The quotation ban applies whenever news is in the context, even if no news-only fact remains.
+  if (newsTexts.length) assert(!allText.some(part => quotesNews(stripCalculations(part), newsTexts, allowed)), 'NEWS_QUOTE_FORBIDDEN');
+  if (newsOnly.size) {
+    const headline = [draft.title, draft.summary].map(stripCalculations);
+    assert(![...titleFactIds, ...summaryFactIds].some(id => newsOnly.has(id)) &&
+      ![...newsOnly].some(id => numericTokens(facts.find(fact => fact.id === id).statement).some(number => headline.some(part => numericTokens(part).includes(number)))), 'NEWS_FACT_IN_HEADLINE');
+    const usedNews = [...used].filter(id => newsOnly.has(id)).length;
+    assert(usedNews * 2 <= used.size, 'NEWS_SHARE_TOO_HIGH');
+    assert(triage.articleKind !== 'MACRO', 'NEWS_MACRO_NOT_OFFICIAL');
+  }
   // Originals deleted under the retention rule have no text left to compare; the remaining ones are screened.
   // Stored evidence quotes are screened too, so the check still runs when every body has been deleted.
   // The screen compares letters and digits only (whitespace and punctuation removed), so a quote whose document body
@@ -472,7 +518,7 @@ export function validateDraft(raw, { facts, documents, triage, catalog, now }) {
     company_refs: [...new Set([...(triage.articleKind === 'COMPANY' ? [triage.primaryCompanyId] : []), ...impacts.flatMap(item => item.companyIds)])],
     angleKey: digest(impacts.map(item => [item.sectorId, item.direction, item.conditionalDirection, item.category]).sort()),
     // PRIMARY: company/regulator/exchange originals. REPORTED: newsroom or research coverage. Both keep their own link.
-    source_refs: documents.flatMap(doc => doc.sources.map(source => ({ docId: doc.id, url: source.url, name: source.name ?? source.id,
+    source_refs: documents.flatMap(doc => doc.sources.map(source => ({ docId: doc.id, url: source.url, name: (source.author ? `${source.name} ${source.author}` : source.name ?? source.id).slice(0, 100),
       role: source.kind === 'OFFICIAL' ? 'PRIMARY' : 'REPORTED', publishedAt: source.publishedAt, ...(source.report ? { report: source.report } : {}) }))) };
 }
 
