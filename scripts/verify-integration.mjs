@@ -66,6 +66,7 @@ const checks = [
     'tests/overseas-stage-b.test.mjs',
     'tests/overseas-rollback-db.test.mjs',
     'tests/us-gov-sources.test.mjs',
+    'tests/sec-edgar.test.mjs',
     'tests/market-moves.test.mjs',
     'tests/naver-watch.test.mjs',
     'tests/naver-watch-files.test.mjs',

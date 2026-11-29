@@ -35,7 +35,23 @@ export function sourceGrant(config, rawUrl, now) {
   const grant = config.sources.find(item => item.host === url.hostname);
   if (!grant || grant.status !== 'ENABLED' || grant.revokedAt ||
       grant.expiresAt !== null && Date.parse(grant.expiresAt) <= now) return null;
-  return grant;
+  return Array.isArray(grant.secFilers) ? secGrant(grant, url) : grant;
+}
+// SEC EDGAR (docs/sec-edgar-plan.md §2): one host for many companies. Only a filing document of a listed filer is granted
+// (/Archives/edgar/data/<cik>/<18-digit accession>/<file>), and the grant names that filer as the issuer; any other path
+// of www.sec.gov has no grant.
+export const SEC_HOST = 'www.sec.gov';
+export const SEC_PATH = /^\/Archives\/edgar\/data\/([1-9]\d{0,9})\/(\d{18})\/([A-Za-z0-9][A-Za-z0-9._-]{0,120})$/;
+const secIndex = new WeakMap();
+function secGrant(grant, url) {
+  const m = SEC_PATH.exec(url.pathname);
+  if (!m || url.search) return null;
+  let index = secIndex.get(grant);
+  if (!index) { index = new Map(grant.secFilers.map(f => [f.cik.replace(/^0+/, ''), f])); secIndex.set(grant, index); }
+  const filer = index.get(m[1]);
+  if (!filer) return null;
+  const { secFilers, ...rest } = grant;
+  return { ...rest, sec: true, issuerId: filer.issuerId, country: 'US', tickers: filer.tickers, issuerName: filer.name };
 }
 // Overseas feed paths (docs/overseas-company-plan.md §3): never the site root, a sitemap or a compressed file — checked on
 // the fully percent-decoded path with repeated slashes collapsed; anything that cannot be decoded is refused (fail closed).
@@ -97,6 +113,17 @@ export function validateConfig(raw) {
       assert(typeof grant.issuerId === 'string' && /^[a-z]{2}-[a-z0-9-]{1,80}$/.test(grant.issuerId), 'INVALID_ISSUER');
       assert(['US', 'JP', 'TW', 'CN', 'HK', 'EU', 'OTHER'].includes(grant.country), 'INVALID_COUNTRY');
       assert(grant.tickers === undefined || Array.isArray(grant.tickers) && grant.tickers.length <= 5 && grant.tickers.every(t => typeof t === 'string' && /^[A-Z][A-Z0-9.]{0,6}$/.test(t)), 'INVALID_TICKERS');
+    }
+    // SEC EDGAR filers (docs/sec-edgar-plan.md §2): www.sec.gov only, never together with feeds.
+    if (grant.secFilers !== undefined || grant.host === SEC_HOST) {
+      assert(grant.host === SEC_HOST && grant.kind === 'OFFICIAL' && grant.feeds === undefined && grant.issuerId === undefined && grant.country === undefined, 'INVALID_SEC_SOURCE');
+      assert(Array.isArray(grant.secFilers) && grant.secFilers.length >= 1 && grant.secFilers.length <= 1000, 'INVALID_SEC_FILERS');
+      for (const f of grant.secFilers) {
+        assert(f && /^\d{10}$/.test(f.cik) && /^0*[1-9]\d*$/.test(f.cik) && typeof f.issuerId === 'string' && /^[a-z]{2}-[a-z0-9-]{1,80}$/.test(f.issuerId), 'INVALID_SEC_FILER');
+        text(f.name, 200);
+        assert(Array.isArray(f.tickers) && f.tickers.length <= 5 && f.tickers.every(t => typeof t === 'string' && /^[A-Z][A-Z0-9.]{0,6}$/.test(t)), 'INVALID_SEC_FILER');
+      }
+      assert(new Set(grant.secFilers.map(f => f.cik)).size === grant.secFilers.length && new Set(grant.secFilers.map(f => f.issuerId)).size === grant.secFilers.length, 'DUPLICATE_SEC_FILER');
     }
   }
   return value;

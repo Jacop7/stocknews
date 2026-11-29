@@ -17,7 +17,7 @@ export function buildIssuerSectors(membersText, issuers) {
   const out = new Map();
   for (const issuer of issuers ?? []) {
     if (issuer.country !== 'US') continue;
-    const sectors = new Set((issuer.tickers ?? []).flatMap(t => [...(bySymbol.get(t) ?? [])]));
+    const sectors = new Set([...(out.get(issuer.issuerId) ?? []), ...(issuer.tickers ?? []).flatMap(t => [...(bySymbol.get(t) ?? [])])]);
     if (sectors.size) out.set(issuer.issuerId, sectors);
   }
   return out;
@@ -27,7 +27,9 @@ export function issuerSectors() {
   try {
     const members = readFileSync(new URL('../../../data/us-sector-members.json', import.meta.url), 'utf8');
     const issuers = JSON.parse(readFileSync(new URL('../../../data/overseas-issuers.json', import.meta.url), 'utf8')).issuers;
-    cached = buildIssuerSectors(members, issuers);
+    // SEC EDGAR filers (docs/sec-edgar-plan.md §4): the same sheet links, by the filer's tickers.
+    const filers = JSON.parse(readFileSync(new URL('../../../data/sec-filers.json', import.meta.url), 'utf8')).filers.map(f => ({ issuerId: f.issuerId, country: 'US', tickers: f.tickers }));
+    cached = buildIssuerSectors(members, [...issuers, ...filers]);
   } catch { cached = new Map(); }
   return cached;
 }

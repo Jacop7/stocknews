@@ -52,13 +52,13 @@ sudo -n docker exec $c node -e "let p='off';try{const v=JSON.parse(require('node
   return
 }
 
-$dirty = git -C $repo status --porcelain -- workers/ai-processing packages/contracts/src workers/collectors/src data/dart-corp-codes.tsv data/real-source-hosts.json data/sector-queries.json data/sector-members.json data/us-sector-members.json data/foreign-terms.json data/overseas-issuers.json data/us-gov-sources.json data/policy-sectors.json data/stock-master.json
+$dirty = git -C $repo status --porcelain -- workers/ai-processing packages/contracts/src workers/collectors/src data/dart-corp-codes.tsv data/real-source-hosts.json data/sector-queries.json data/sector-members.json data/us-sector-members.json data/foreign-terms.json data/overseas-issuers.json data/sec-filers.json data/us-gov-sources.json data/policy-sectors.json data/stock-master.json
 if ($dirty) { throw 'AI runtime sources have uncommitted changes; commit first.' }
 $config = Join-Path $repo '.local-data\ai\config.json'; $key = Join-Path $repo '.local-data\ai\openai.key'; $dartKey = Join-Path $repo '.local-data\dart\opendart.key'; $gnewsKey = Join-Path $repo '.local-data\gnews\gnews.key'; $finlightKey = Join-Path $repo '.local-data\finlight\finlight.key'; $kisAppkey = Join-Path $repo '.local-data\kis\kis-appkey.key'; $kisAppsecret = Join-Path $repo '.local-data\kis\kis-appsecret.key'
 foreach ($file in $config, $key, $dartKey, $gnewsKey, $finlightKey, $kisAppkey, $kisAppsecret) { if (-not (Test-Path $file)) { throw "Missing $file" } }
 $commit = (git -C $repo rev-parse --short HEAD).Trim()
 $stage = Join-Path $env:TEMP "judoju-ai-$commit"; Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory $stage | Out-Null
-git -C $repo archive --format=tar -o (Join-Path $stage 'runtime.tar') HEAD workers/ai-processing/runtime workers/ai-processing/src workers/collectors/src packages/contracts/src data/dart-corp-codes.tsv data/real-source-hosts.json data/sector-queries.json data/sector-members.json data/us-sector-members.json data/foreign-terms.json data/overseas-issuers.json data/us-gov-sources.json data/policy-sectors.json data/stock-master.json
+git -C $repo archive --format=tar -o (Join-Path $stage 'runtime.tar') HEAD workers/ai-processing/runtime workers/ai-processing/src workers/collectors/src packages/contracts/src data/dart-corp-codes.tsv data/real-source-hosts.json data/sector-queries.json data/sector-members.json data/us-sector-members.json data/foreign-terms.json data/overseas-issuers.json data/sec-filers.json data/us-gov-sources.json data/policy-sectors.json data/stock-master.json
 if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }
 # Publish stage 2A: the cloud intake client (node-postgres, pure JavaScript, exact version, no install scripts) is installed
 # here and added next to the runtime (workers/ai-processing/node_modules), so the image needs no network or build step.
@@ -177,6 +177,9 @@ scp.exe @ssh $kisAppsecret "${server}:$remote/kis-appsecret.key"; if ($LASTEXITC
 # Optional Google (Serper) key: only when the owner saved one locally; it goes the same private way into secrets/optional.
 $serperKey = Join-Path $repo '.local-data\serper\serper.key'
 if (Test-Path $serperKey) { scp.exe @ssh $serperKey "${server}:$remote/serper.key"; if ($LASTEXITCODE -ne 0) { throw 'Serper key upload failed' } }
+# SEC contact address (docs/sec-edgar-plan.md §3; owner 2026-11-30): the same private way into secrets/optional.
+$secContact = Join-Path $repo '.local-data\sec\sec-contact.key'
+if (Test-Path $secContact) { scp.exe @ssh $secContact "${server}:$remote/sec-contact.key"; if ($LASTEXITCODE -ne 0) { throw 'SEC contact upload failed' } }
 } catch {
   # A failed or stopped upload leaves no key or config in the release folder.
   ssh.exe @ssh $server "rm -f $remote/*.key $remote/config.json" | Out-Null; throw
@@ -207,7 +210,9 @@ for k in kis-appkey kis-appsecret; do install -m 600 "$R/$k.key" "$B/secrets/.$k
 mv -f "$B/secrets/.kis-appkey.key.new" "$B/secrets/kis-appkey.key" && mv -f "$B/secrets/.kis-appsecret.key.new" "$B/secrets/kis-appsecret.key"
 rm -f "$R/kis-appkey.key" "$R/kis-appsecret.key"
 if [ -f "$R/serper.key" ] && [ ! -L "$R/serper.key" ] && [ -s "$R/serper.key" ]; then install -m 600 "$R/serper.key" "$B/secrets/optional/.serper.key.new" && mv -f "$B/secrets/optional/.serper.key.new" "$B/secrets/optional/serper.key"; fi
-rm -f "$R/serper.key"; chmod 711 "$B/secrets/optional"
+rm -f "$R/serper.key"
+if [ -f "$R/sec-contact.key" ] && [ ! -L "$R/sec-contact.key" ] && [ -s "$R/sec-contact.key" ]; then install -m 600 "$R/sec-contact.key" "$B/secrets/optional/.sec-contact.key.new" && mv -f "$B/secrets/optional/.sec-contact.key.new" "$B/secrets/optional/sec-contact.key"; else rm -f "$B/secrets/optional/sec-contact.key"; fi
+rm -f "$R/sec-contact.key"; chmod 711 "$B/secrets/optional"
 rm -f "$R/config.json" "$R"/openai.key "$R"/opendart.key "$R"/gnews.key "$R"/finlight.key
 ln -sfn "$R" "$B/current"
 cd "$B/current" && sudo -n docker compose up -d --no-build --force-recreate processor pdf-extractor

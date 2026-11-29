@@ -36,6 +36,14 @@ ordered.forEach((issuer, index) => {
     if (on) enabled++;
   }
 });
+// SEC EDGAR (docs/sec-edgar-plan.md §2, owner 2026-11-30): one www.sec.gov source naming every filer of data/sec-filers.json.
+const sec = JSON.parse(readFileSync(new URL('../../data/sec-filers.json', import.meta.url), 'utf8'));
+const EVIDENCE_SEC = 'USER_APPROVED_20261130: SEC EDGAR 8-K 첨부 보도자료(사용자가 2026-11-30 연락처 User-Agent용 전용 주소 사용 승인, 주소는 서버 비공개 파일). data.sec.gov 제출 목록 API와 /Archives 문서만 읽음(robots.txt가 막는 /cgi-bin·/search 미사용), 초당 1회 미만, 429/5xx 대기, 401/403/451이면 격리, 미국 연방정부 공개 공시, 원문 7일 보관.';
+const secSource = { host: 'www.sec.gov', id: 'sec-edgar', version: 'sec-edgar-20261130', name: 'SEC EDGAR', status: 'ENABLED', kind: 'OFFICIAL',
+  basis: 'EXPLICIT_INTERNAL_REVIEW', publicationAuthorized: false, evidence: [EVIDENCE_SEC], expiresAt: null, revokedAt: byHost.get('www.sec.gov')?.revokedAt ?? null,
+  retentionDays: 7, provenanceVerified: true, originGroupId: null, newsroomId: null, ownerGroupId: null,
+  secFilers: sec.filers.map(f => ({ cik: f.cik, issuerId: f.issuerId, name: f.name, tickers: f.tickers })) };
+if (byHost.get('www.sec.gov')) { const old = byHost.get('www.sec.gov'); for (const k of Object.keys(old)) delete old[k]; Object.assign(old, secSource); } else { config.sources.push(secSource); added++; }
 validateConfig(config);
 if (!process.argv.includes('--dry-run')) writeFileSync(file, JSON.stringify(config, null, 1) + '\n');
 console.log(JSON.stringify({ limit, enabled, added, skipped, overseasTotal: config.sources.filter(s => s.feeds).length, sources: config.sources.length, dryRun: process.argv.includes('--dry-run') }));

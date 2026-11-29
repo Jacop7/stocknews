@@ -49,8 +49,11 @@ const LIMITS = { key_issues: 12, risks: 20, company_refs: 30, impacts: 30, sched
 // Keeps a key the DB accepts; anything else becomes a stable hash of itself.
 const safeKey = value => (typeof value === 'string' && KEY.test(value) ? value : 'h:' + sha(String(value)).slice(0, 40));
 
-export function toIntakePayload(snapshot, { overseas = OVERSEAS_SOURCES_IN_CLOUD } = {}) {
-  const OVERSEAS_HOSTS = overseas ? OVERSEAS_ALL : new Map();
+// SEC EDGAR (docs/sec-edgar-plan.md §5): www.sec.gov is an official US source once CLOUD18 has it in the cloud lists.
+// Set with CLOUD18 (deploy order: CLOUD18 applied and verified first, then the processor).
+export const SEC_IN_CLOUD = true;
+export function toIntakePayload(snapshot, { overseas = OVERSEAS_SOURCES_IN_CLOUD, sec = SEC_IN_CLOUD } = {}) {
+  const OVERSEAS_HOSTS = new Map([...(overseas ? OVERSEAS_ALL : []), ...(overseas && sec ? [['www.sec.gov', 'US']] : [])]);
   const officialHost = name => OFFICIAL_HOSTS.has(name) || OVERSEAS_HOSTS.has(name);
   if (snapshot?.format !== 'AI_DRAFT_EXPORT_V1') return hold('EXPORT_FORMAT');
   const { issueId, version, draft, facts, catalogRef } = snapshot;

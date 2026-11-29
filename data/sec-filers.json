@@ -1,0 +1,2627 @@
+{
+ "format": "sec-filers-v1",
+ "plan": "docs/sec-edgar-plan.md",
+ "source": "https://www.sec.gov/files/company_tickers.json",
+ "builtAt": "2026-11-29",
+ "forms": [
+  "8-K"
+ ],
+ "items": [
+  "1.01",
+  "2.01",
+  "2.02",
+  "7.01",
+  "8.01"
+ ],
+ "filers": [
+  {
+   "cik": "0000001800",
+   "issuerId": "us-abbott-laboratories",
+   "name": "ABBOTT LABORATORIES",
+   "tickers": [
+    "ABT"
+   ]
+  },
+  {
+   "cik": "0001551152",
+   "issuerId": "us-abbvie",
+   "name": "AbbVie",
+   "tickers": [
+    "ABBV"
+   ]
+  },
+  {
+   "cik": "0001680062",
+   "issuerId": "us-acm-research",
+   "name": "ACM Research, Inc.",
+   "tickers": [
+    "ACMR"
+   ]
+  },
+  {
+   "cik": "0000926282",
+   "issuerId": "us-adtran-holdings",
+   "name": "ADTRAN Holdings, Inc.",
+   "tickers": [
+    "ADTN"
+   ]
+  },
+  {
+   "cik": "0000868857",
+   "issuerId": "us-aecom",
+   "name": "AECOM",
+   "tickers": [
+    "ACM"
+   ]
+  },
+  {
+   "cik": "0001368622",
+   "issuerId": "us-aerovironment",
+   "name": "AeroVironment",
+   "tickers": [
+    "AVAV"
+   ]
+  },
+  {
+   "cik": "0001789029",
+   "issuerId": "us-aeva",
+   "name": "Aeva",
+   "tickers": [
+    "AEVA"
+   ]
+  },
+  {
+   "cik": "0000004977",
+   "issuerId": "us-aflac",
+   "name": "Aflac",
+   "tickers": [
+    "AFL"
+   ]
+  },
+  {
+   "cik": "0000766421",
+   "issuerId": "us-alaska-air",
+   "name": "Alaska Air",
+   "tickers": [
+    "ALK"
+   ]
+  },
+  {
+   "cik": "0001362468",
+   "issuerId": "us-allegiant-travel",
+   "name": "Allegiant Travel CO",
+   "tickers": [
+    "ALGT"
+   ]
+  },
+  {
+   "cik": "0000046129",
+   "issuerId": "us-allient",
+   "name": "ALLIENT INC",
+   "tickers": [
+    "ALNT"
+   ]
+  },
+  {
+   "cik": "0001411207",
+   "issuerId": "us-allison-transmission",
+   "name": "Allison Transmission",
+   "tickers": [
+    "ALSN"
+   ]
+  },
+  {
+   "cik": "0000899051",
+   "issuerId": "us-allstate",
+   "name": "ALLSTATE CORP",
+   "tickers": [
+    "ALL"
+   ]
+  },
+  {
+   "cik": "0001178670",
+   "issuerId": "us-alnylam-pharmaceuticals",
+   "name": "ALNYLAM PHARMACEUTICALS, INC.",
+   "tickers": [
+    "ALNY"
+   ]
+  },
+  {
+   "cik": "0001652044",
+   "issuerId": "us-alphabet",
+   "name": "Alphabet Inc.",
+   "tickers": [
+    "GOOGL"
+   ]
+  },
+  {
+   "cik": "0001280263",
+   "issuerId": "us-ambarella",
+   "name": "Ambarella",
+   "tickers": [
+    "AMBA"
+   ]
+  },
+  {
+   "cik": "0000002488",
+   "issuerId": "us-amd",
+   "name": "AMD",
+   "tickers": [
+    "AMD"
+   ]
+  },
+  {
+   "cik": "0002011286",
+   "issuerId": "us-amentum-holdings",
+   "name": "Amentum Holdings, Inc.",
+   "tickers": [
+    "AMTM"
+   ]
+  },
+  {
+   "cik": "0000006201",
+   "issuerId": "us-american-airlines-group",
+   "name": "American Airlines Group Inc.",
+   "tickers": [
+    "AAL"
+   ]
+  },
+  {
+   "cik": "0001576873",
+   "issuerId": "us-american-battery-technology",
+   "name": "AMERICAN BATTERY TECHNOLOGY Co",
+   "tickers": [
+    "ABAT"
+   ]
+  },
+  {
+   "cik": "0001590715",
+   "issuerId": "us-american-resources",
+   "name": "American Resources Corp",
+   "tickers": [
+    "AREC"
+   ]
+  },
+  {
+   "cik": "0000880807",
+   "issuerId": "us-american-superconductor",
+   "name": "American Superconductor",
+   "tickers": [
+    "AMSC"
+   ]
+  },
+  {
+   "cik": "0000318154",
+   "issuerId": "us-amgen",
+   "name": "Amgen",
+   "tickers": [
+    "AMGN"
+   ]
+  },
+  {
+   "cik": "0001047127",
+   "issuerId": "us-amkor-technology",
+   "name": "Amkor Technology",
+   "tickers": [
+    "AMKR"
+   ]
+  },
+  {
+   "cik": "0000820313",
+   "issuerId": "us-amphenol-corp-de",
+   "name": "AMPHENOL CORP /DE/",
+   "tickers": [
+    "APH"
+   ]
+  },
+  {
+   "cik": "0001899287",
+   "issuerId": "us-amprius",
+   "name": "Amprius",
+   "tickers": [
+    "AMPX"
+   ]
+  },
+  {
+   "cik": "0000006951",
+   "issuerId": "us-applied-materials",
+   "name": "Applied Materials",
+   "tickers": [
+    "AMAT"
+   ]
+  },
+  {
+   "cik": "0001158114",
+   "issuerId": "us-applied-optoelectronics",
+   "name": "Applied Optoelectronics",
+   "tickers": [
+    "AAOI"
+   ]
+  },
+  {
+   "cik": "0000719135",
+   "issuerId": "us-apyx-medical",
+   "name": "Apyx Medical Corp",
+   "tickers": [
+    "APYX"
+   ]
+  },
+  {
+   "cik": "0001621832",
+   "issuerId": "us-aqua-metals",
+   "name": "Aqua Metals, Inc.",
+   "tickers": [
+    "AQMS"
+   ]
+  },
+  {
+   "cik": "0001820721",
+   "issuerId": "us-array-technologies",
+   "name": "Array Technologies",
+   "tickers": [
+    "ARRY"
+   ]
+  },
+  {
+   "cik": "0000007536",
+   "issuerId": "us-arrow-electronics",
+   "name": "ARROW ELECTRONICS, INC.",
+   "tickers": [
+    "ARW"
+   ]
+  },
+  {
+   "cik": "0000879407",
+   "issuerId": "us-arrowhead",
+   "name": "Arrowhead",
+   "tickers": [
+    "ARWR"
+   ]
+  },
+  {
+   "cik": "0001667011",
+   "issuerId": "us-arteris",
+   "name": "Arteris, Inc.",
+   "tickers": [
+    "AIP"
+   ]
+  },
+  {
+   "cik": "0000354190",
+   "issuerId": "us-arthur-j-gallagher-and",
+   "name": "Arthur J. Gallagher & Co.",
+   "tickers": [
+    "AJG"
+   ]
+  },
+  {
+   "cik": "0001145986",
+   "issuerId": "us-aspen-aerogels",
+   "name": "ASPEN AEROGELS INC",
+   "tickers": [
+    "ASPN"
+   ]
+  },
+  {
+   "cik": "0001780312",
+   "issuerId": "us-ast-spacemobile",
+   "name": "AST SpaceMobile, Inc.",
+   "tickers": [
+    "ASTS"
+   ]
+  },
+  {
+   "cik": "0000792987",
+   "issuerId": "us-astec-industries",
+   "name": "ASTEC INDUSTRIES INC",
+   "tickers": [
+    "ASTE"
+   ]
+  },
+  {
+   "cik": "0000732717",
+   "issuerId": "us-at-and-t",
+   "name": "AT&T INC.",
+   "tickers": [
+    "T"
+   ]
+  },
+  {
+   "cik": "0001018963",
+   "issuerId": "us-ati",
+   "name": "ATI INC",
+   "tickers": [
+    "ATI"
+   ]
+  },
+  {
+   "cik": "0001828108",
+   "issuerId": "us-aurora-innovation",
+   "name": "Aurora Innovation",
+   "tickers": [
+    "AUR"
+   ]
+  },
+  {
+   "cik": "0001113232",
+   "issuerId": "us-axcelis",
+   "name": "Axcelis",
+   "tickers": [
+    "ACLS"
+   ]
+  },
+  {
+   "cik": "0000070858",
+   "issuerId": "us-bank-of-america-corp-de",
+   "name": "BANK OF AMERICA CORP /DE/",
+   "tickers": [
+    "BAC"
+   ]
+  },
+  {
+   "cik": "0001390777",
+   "issuerId": "us-bank-of-new-york-mellon",
+   "name": "Bank of New York Mellon Corp",
+   "tickers": [
+    "BNY"
+   ]
+  },
+  {
+   "cik": "0000913142",
+   "issuerId": "us-belden",
+   "name": "BELDEN INC.",
+   "tickers": [
+    "BDC"
+   ]
+  },
+  {
+   "cik": "0000011544",
+   "issuerId": "us-berkley-w-r",
+   "name": "BERKLEY W R CORP",
+   "tickers": [
+    "WRB"
+   ]
+  },
+  {
+   "cik": "0000875045",
+   "issuerId": "us-biogen",
+   "name": "Biogen",
+   "tickers": [
+    "BIIB"
+   ]
+  },
+  {
+   "cik": "0001664703",
+   "issuerId": "us-bloom-energy",
+   "name": "Bloom Energy Corp",
+   "tickers": [
+    "BE"
+   ]
+  },
+  {
+   "cik": "0000012927",
+   "issuerId": "us-boeing",
+   "name": "Boeing",
+   "tickers": [
+    "BA"
+   ]
+  },
+  {
+   "cik": "0000949870",
+   "issuerId": "us-boston-beer",
+   "name": "Boston Beer",
+   "tickers": [
+    "SAM"
+   ]
+  },
+  {
+   "cik": "0000885725",
+   "issuerId": "us-boston-scientific",
+   "name": "Boston Scientific",
+   "tickers": [
+    "BSX"
+   ]
+  },
+  {
+   "cik": "0000906553",
+   "issuerId": "us-boyd-gaming",
+   "name": "Boyd Gaming",
+   "tickers": [
+    "BYD"
+   ]
+  },
+  {
+   "cik": "0000014272",
+   "issuerId": "us-bristol-myers-squibb",
+   "name": "BRISTOL MYERS SQUIBB CO",
+   "tickers": [
+    "BMY"
+   ]
+  },
+  {
+   "cik": "0001730168",
+   "issuerId": "us-broadcom",
+   "name": "Broadcom",
+   "tickers": [
+    "AVGO"
+   ]
+  },
+  {
+   "cik": "0000014693",
+   "issuerId": "us-brown-forman",
+   "name": "BROWN FORMAN CORP",
+   "tickers": [
+    "BF.B"
+   ]
+  },
+  {
+   "cik": "0001109354",
+   "issuerId": "us-bruker",
+   "name": "BRUKER CORP",
+   "tickers": [
+    "BRKR"
+   ]
+  },
+  {
+   "cik": "0001804176",
+   "issuerId": "us-butterfly-network",
+   "name": "Butterfly Network, Inc.",
+   "tickers": [
+    "BFLY"
+   ]
+  },
+  {
+   "cik": "0001486957",
+   "issuerId": "us-bwx-technologies",
+   "name": "BWX Technologies",
+   "tickers": [
+    "BWXT"
+   ]
+  },
+  {
+   "cik": "0000016040",
+   "issuerId": "us-cabot",
+   "name": "CABOT CORP",
+   "tickers": [
+    "CBT"
+   ]
+  },
+  {
+   "cik": "0000813672",
+   "issuerId": "us-cadence-design-systems",
+   "name": "CADENCE DESIGN SYSTEMS INC",
+   "tickers": [
+    "CDNS"
+   ]
+  },
+  {
+   "cik": "0001590895",
+   "issuerId": "us-caesars-entertainment",
+   "name": "Caesars Entertainment, Inc.",
+   "tickers": [
+    "CZR"
+   ]
+  },
+  {
+   "cik": "0000016732",
+   "issuerId": "us-campbell-s",
+   "name": "Campbell's",
+   "tickers": [
+    "CPB"
+   ]
+  },
+  {
+   "cik": "0000927628",
+   "issuerId": "us-capital-one",
+   "name": "Capital One",
+   "tickers": [
+    "COF"
+   ]
+  },
+  {
+   "cik": "0001530721",
+   "issuerId": "us-capri-holdings",
+   "name": "Capri Holdings Ltd",
+   "tickers": [
+    "CPRI"
+   ]
+  },
+  {
+   "cik": "0000017843",
+   "issuerId": "us-carpenter-technology",
+   "name": "CARPENTER TECHNOLOGY CORP",
+   "tickers": [
+    "CRS"
+   ]
+  },
+  {
+   "cik": "0000018230",
+   "issuerId": "us-caterpillar",
+   "name": "CATERPILLAR INC",
+   "tickers": [
+    "CAT"
+   ]
+  },
+  {
+   "cik": "0001173489",
+   "issuerId": "us-ceva",
+   "name": "CEVA INC",
+   "tickers": [
+    "CEVA"
+   ]
+  },
+  {
+   "cik": "0001091667",
+   "issuerId": "us-charter-communications",
+   "name": "Charter Communications",
+   "tickers": [
+    "CHTR"
+   ]
+  },
+  {
+   "cik": "0001627223",
+   "issuerId": "us-chemours",
+   "name": "Chemours",
+   "tickers": [
+    "CC"
+   ]
+  },
+  {
+   "cik": "0001046311",
+   "issuerId": "us-choice-hotels-international-inc-de",
+   "name": "CHOICE HOTELS INTERNATIONAL INC /DE",
+   "tickers": [
+    "CHH"
+   ]
+  },
+  {
+   "cik": "0000313927",
+   "issuerId": "us-church-and-dwight-co-inc-de",
+   "name": "CHURCH & DWIGHT CO INC /DE/",
+   "tickers": [
+    "CHD"
+   ]
+  },
+  {
+   "cik": "0000936395",
+   "issuerId": "us-ciena",
+   "name": "CIENA CORP",
+   "tickers": [
+    "CIEN"
+   ]
+  },
+  {
+   "cik": "0000772406",
+   "issuerId": "us-cirrus-logic",
+   "name": "CIRRUS LOGIC, INC.",
+   "tickers": [
+    "CRUS"
+   ]
+  },
+  {
+   "cik": "0000858877",
+   "issuerId": "us-cisco-systems",
+   "name": "CISCO SYSTEMS, INC.",
+   "tickers": [
+    "CSCO"
+   ]
+  },
+  {
+   "cik": "0000831001",
+   "issuerId": "us-citigroup",
+   "name": "CITIGROUP INC",
+   "tickers": [
+    "C"
+   ]
+  },
+  {
+   "cik": "0000764065",
+   "issuerId": "us-cleveland-cliffs",
+   "name": "Cleveland-Cliffs",
+   "tickers": [
+    "CLF"
+   ]
+  },
+  {
+   "cik": "0000021344",
+   "issuerId": "us-coca-cola",
+   "name": "Coca-Cola",
+   "tickers": [
+    "KO"
+   ]
+  },
+  {
+   "cik": "0000851205",
+   "issuerId": "us-cognex",
+   "name": "COGNEX CORP",
+   "tickers": [
+    "CGNX"
+   ]
+  },
+  {
+   "cik": "0000820318",
+   "issuerId": "us-coherent",
+   "name": "Coherent",
+   "tickers": [
+    "COHR"
+   ]
+  },
+  {
+   "cik": "0000021535",
+   "issuerId": "us-cohu",
+   "name": "Cohu",
+   "tickers": [
+    "COHU"
+   ]
+  },
+  {
+   "cik": "0001050797",
+   "issuerId": "us-columbia-sportswear",
+   "name": "Columbia Sportswear",
+   "tickers": [
+    "COLM"
+   ]
+  },
+  {
+   "cik": "0001166691",
+   "issuerId": "us-comcast",
+   "name": "Comcast",
+   "tickers": [
+    "CMCSA"
+   ]
+  },
+  {
+   "cik": "0001035983",
+   "issuerId": "us-comfort-systems-usa",
+   "name": "Comfort Systems USA",
+   "tickers": [
+    "FIX"
+   ]
+  },
+  {
+   "cik": "0000022444",
+   "issuerId": "us-commercial-metals",
+   "name": "Commercial Metals",
+   "tickers": [
+    "CMC"
+   ]
+  },
+  {
+   "cik": "0000023217",
+   "issuerId": "us-conagra-brands",
+   "name": "CONAGRA BRANDS INC.",
+   "tickers": [
+    "CAG"
+   ]
+  },
+  {
+   "cik": "0000016918",
+   "issuerId": "us-constellation-brands",
+   "name": "Constellation Brands",
+   "tickers": [
+    "STZ"
+   ]
+  },
+  {
+   "cik": "0000024741",
+   "issuerId": "us-corning-inc-ny",
+   "name": "CORNING INC /NY",
+   "tickers": [
+    "GLW"
+   ]
+  },
+  {
+   "cik": "0001024305",
+   "issuerId": "us-coty",
+   "name": "COTY INC.",
+   "tickers": [
+    "COTY"
+   ]
+  },
+  {
+   "cik": "0001944013",
+   "issuerId": "us-crane",
+   "name": "Crane Co",
+   "tickers": [
+    "CR"
+   ]
+  },
+  {
+   "cik": "0000026172",
+   "issuerId": "us-cummins",
+   "name": "CUMMINS INC",
+   "tickers": [
+    "CMI"
+   ]
+  },
+  {
+   "cik": "0000026324",
+   "issuerId": "us-curtiss-wright",
+   "name": "CURTISS WRIGHT CORP",
+   "tickers": [
+    "CW"
+   ]
+  },
+  {
+   "cik": "0000313616",
+   "issuerId": "us-danaher",
+   "name": "Danaher",
+   "tickers": [
+    "DHR"
+   ]
+  },
+  {
+   "cik": "0000910521",
+   "issuerId": "us-deckers-outdoor",
+   "name": "Deckers Outdoor",
+   "tickers": [
+    "DECK"
+   ]
+  },
+  {
+   "cik": "0000315189",
+   "issuerId": "us-deere-and",
+   "name": "DEERE & CO",
+   "tickers": [
+    "DE"
+   ]
+  },
+  {
+   "cik": "0000027904",
+   "issuerId": "us-delta-air-lines",
+   "name": "Delta Air Lines",
+   "tickers": [
+    "DAL"
+   ]
+  },
+  {
+   "cik": "0001093557",
+   "issuerId": "us-dexcom",
+   "name": "DEXCOM INC",
+   "tickers": [
+    "DXCM"
+   ]
+  },
+  {
+   "cik": "0000028917",
+   "issuerId": "us-dillard-s",
+   "name": "Dillard's",
+   "tickers": [
+    "DDS"
+   ]
+  },
+  {
+   "cik": "0001596993",
+   "issuerId": "us-dorian-lpg",
+   "name": "DORIAN LPG LTD.",
+   "tickers": [
+    "LPG"
+   ]
+  },
+  {
+   "cik": "0001751788",
+   "issuerId": "us-dow",
+   "name": "DOW INC.",
+   "tickers": [
+    "DOW"
+   ]
+  },
+  {
+   "cik": "0001600033",
+   "issuerId": "us-e-l-f-beauty",
+   "name": "e.l.f. Beauty, Inc.",
+   "tickers": [
+    "ELF"
+   ]
+  },
+  {
+   "cik": "0001415404",
+   "issuerId": "us-echostar",
+   "name": "EchoStar",
+   "tickers": [
+    "ECHO"
+   ]
+  },
+  {
+   "cik": "0000059478",
+   "issuerId": "us-eli-lilly",
+   "name": "Eli Lilly",
+   "tickers": [
+    "LLY"
+   ]
+  },
+  {
+   "cik": "0000105634",
+   "issuerId": "us-emcor-group",
+   "name": "EMCOR Group, Inc.",
+   "tickers": [
+    "EME"
+   ]
+  },
+  {
+   "cik": "0000032604",
+   "issuerId": "us-emerson",
+   "name": "Emerson",
+   "tickers": [
+    "EMR"
+   ]
+  },
+  {
+   "cik": "0001828536",
+   "issuerId": "us-energy-vault-holdings",
+   "name": "Energy Vault Holdings, Inc.",
+   "tickers": [
+    "NRGV"
+   ]
+  },
+  {
+   "cik": "0001828318",
+   "issuerId": "us-enovix",
+   "name": "Enovix",
+   "tickers": [
+    "ENVX"
+   ]
+  },
+  {
+   "cik": "0001463101",
+   "issuerId": "us-enphase-energy",
+   "name": "Enphase Energy",
+   "tickers": [
+    "ENPH"
+   ]
+  },
+  {
+   "cik": "0001101302",
+   "issuerId": "us-entegris",
+   "name": "ENTEGRIS INC",
+   "tickers": [
+    "ENTG"
+   ]
+  },
+  {
+   "cik": "0001805077",
+   "issuerId": "us-eos-energy",
+   "name": "Eos Energy",
+   "tickers": [
+    "EOSE"
+   ]
+  },
+  {
+   "cik": "0001001250",
+   "issuerId": "us-estee-lauder-companies",
+   "name": "ESTEE LAUDER COMPANIES INC",
+   "tickers": [
+    "EL"
+   ]
+  },
+  {
+   "cik": "0001360901",
+   "issuerId": "us-evercore",
+   "name": "Evercore",
+   "tickers": [
+    "EVR"
+   ]
+  },
+  {
+   "cik": "0001438423",
+   "issuerId": "us-everspin",
+   "name": "Everspin",
+   "tickers": [
+    "MRAM"
+   ]
+  },
+  {
+   "cik": "0001570562",
+   "issuerId": "us-evolus",
+   "name": "Evolus, Inc.",
+   "tickers": [
+    "EOLS"
+   ]
+  },
+  {
+   "cik": "0002115436",
+   "issuerId": "us-exxonmobil",
+   "name": "ExxonMobil",
+   "tickers": [
+    "XOM"
+   ]
+  },
+  {
+   "cik": "0000035527",
+   "issuerId": "us-fifth-third-bancorp",
+   "name": "FIFTH THIRD BANCORP",
+   "tickers": [
+    "FITB"
+   ]
+  },
+  {
+   "cik": "0001274494",
+   "issuerId": "us-first-solar",
+   "name": "FIRST SOLAR, INC.",
+   "tickers": [
+    "FSLR"
+   ]
+  },
+  {
+   "cik": "0000030625",
+   "issuerId": "us-flowserve",
+   "name": "FLOWSERVE CORP",
+   "tickers": [
+    "FLS"
+   ]
+  },
+  {
+   "cik": "0001868941",
+   "issuerId": "us-fluence-energy",
+   "name": "Fluence Energy",
+   "tickers": [
+    "FLNC"
+   ]
+  },
+  {
+   "cik": "0001124198",
+   "issuerId": "us-fluor",
+   "name": "FLUOR CORP",
+   "tickers": [
+    "FLR"
+   ]
+  },
+  {
+   "cik": "0000037996",
+   "issuerId": "us-ford-motor",
+   "name": "FORD MOTOR CO",
+   "tickers": [
+    "F"
+   ]
+  },
+  {
+   "cik": "0001039399",
+   "issuerId": "us-formfactor",
+   "name": "FormFactor",
+   "tickers": [
+    "FORM"
+   ]
+  },
+  {
+   "cik": "0001670076",
+   "issuerId": "us-frontier-group-holdings",
+   "name": "Frontier Group Holdings, Inc.",
+   "tickers": [
+    "ULCC"
+   ]
+  },
+  {
+   "cik": "0001828161",
+   "issuerId": "us-ftc-solar",
+   "name": "FTC Solar",
+   "tickers": [
+    "FTCI"
+   ]
+  },
+  {
+   "cik": "0000821002",
+   "issuerId": "us-g-iii-apparel",
+   "name": "G-III Apparel",
+   "tickers": [
+    "GIII"
+   ]
+  },
+  {
+   "cik": "0001932393",
+   "issuerId": "us-ge-healthcare",
+   "name": "GE HealthCare",
+   "tickers": [
+    "GEHC"
+   ]
+  },
+  {
+   "cik": "0001996810",
+   "issuerId": "us-ge-vernova",
+   "name": "GE Vernova Inc.",
+   "tickers": [
+    "GEV"
+   ]
+  },
+  {
+   "cik": "0001326200",
+   "issuerId": "us-genco-shipping-and-trading",
+   "name": "GENCO SHIPPING & TRADING LTD",
+   "tickers": [
+    "GNK"
+   ]
+  },
+  {
+   "cik": "0001474735",
+   "issuerId": "us-generac",
+   "name": "Generac",
+   "tickers": [
+    "GNRC"
+   ]
+  },
+  {
+   "cik": "0000040533",
+   "issuerId": "us-general-dynamics",
+   "name": "GENERAL DYNAMICS CORP",
+   "tickers": [
+    "GD"
+   ]
+  },
+  {
+   "cik": "0000040545",
+   "issuerId": "us-general-electric",
+   "name": "GENERAL ELECTRIC CO",
+   "tickers": [
+    "GE"
+   ]
+  },
+  {
+   "cik": "0000040704",
+   "issuerId": "us-general-mills",
+   "name": "GENERAL MILLS INC",
+   "tickers": [
+    "GIS"
+   ]
+  },
+  {
+   "cik": "0001467858",
+   "issuerId": "us-general-motors",
+   "name": "General Motors",
+   "tickers": [
+    "GM"
+   ]
+  },
+  {
+   "cik": "0000882095",
+   "issuerId": "us-gilead-sciences",
+   "name": "GILEAD SCIENCES, INC.",
+   "tickers": [
+    "GILD"
+   ]
+  },
+  {
+   "cik": "0001709048",
+   "issuerId": "us-globalfoundries",
+   "name": "GlobalFoundries",
+   "tickers": [
+    "GFS"
+   ]
+  },
+  {
+   "cik": "0001366868",
+   "issuerId": "us-globalstar",
+   "name": "Globalstar",
+   "tickers": [
+    "GSAT"
+   ]
+  },
+  {
+   "cik": "0000886982",
+   "issuerId": "us-goldman-sachs-group",
+   "name": "GOLDMAN SACHS GROUP INC",
+   "tickers": [
+    "GS"
+   ]
+  },
+  {
+   "cik": "0000042582",
+   "issuerId": "us-goodyear-tire-and-rubber-co-oh",
+   "name": "GOODYEAR TIRE & RUBBER CO /OH/",
+   "tickers": [
+    "GT"
+   ]
+  },
+  {
+   "cik": "0001576280",
+   "issuerId": "us-guardant-health",
+   "name": "Guardant Health, Inc.",
+   "tickers": [
+    "GH"
+   ]
+  },
+  {
+   "cik": "0001159036",
+   "issuerId": "us-halozyme",
+   "name": "Halozyme",
+   "tickers": [
+    "HALO"
+   ]
+  },
+  {
+   "cik": "0000874766",
+   "issuerId": "us-hartford-insurance-group",
+   "name": "HARTFORD INSURANCE GROUP, INC.",
+   "tickers": [
+    "HIG"
+   ]
+  },
+  {
+   "cik": "0000717605",
+   "issuerId": "us-hexcel-corp-de",
+   "name": "HEXCEL CORP /DE/",
+   "tickers": [
+    "HXL"
+   ]
+  },
+  {
+   "cik": "0001585689",
+   "issuerId": "us-hilton",
+   "name": "Hilton",
+   "tickers": [
+    "HLT"
+   ]
+  },
+  {
+   "cik": "0000773840",
+   "issuerId": "us-honeywell-international",
+   "name": "HONEYWELL INTERNATIONAL INC",
+   "tickers": [
+    "HON"
+   ]
+  },
+  {
+   "cik": "0000048465",
+   "issuerId": "us-hormel-foods-corp-de",
+   "name": "HORMEL FOODS CORP /DE/",
+   "tickers": [
+    "HRL"
+   ]
+  },
+  {
+   "cik": "0000882184",
+   "issuerId": "us-horton-d-r-inc-de",
+   "name": "HORTON D R INC /DE/",
+   "tickers": [
+    "DHI"
+   ]
+  },
+  {
+   "cik": "0000004281",
+   "issuerId": "us-howmet-aerospace",
+   "name": "Howmet Aerospace Inc.",
+   "tickers": [
+    "HWM"
+   ]
+  },
+  {
+   "cik": "0000048898",
+   "issuerId": "us-hubbell",
+   "name": "HUBBELL INC",
+   "tickers": [
+    "HUBB"
+   ]
+  },
+  {
+   "cik": "0000049196",
+   "issuerId": "us-huntington-bancshares",
+   "name": "Huntington Bancshares",
+   "tickers": [
+    "HBAN"
+   ]
+  },
+  {
+   "cik": "0001501585",
+   "issuerId": "us-huntington-ingalls-industries",
+   "name": "HUNTINGTON INGALLS INDUSTRIES, INC.",
+   "tickers": [
+    "HII"
+   ]
+  },
+  {
+   "cik": "0001468174",
+   "issuerId": "us-hyatt",
+   "name": "Hyatt",
+   "tickers": [
+    "H"
+   ]
+  },
+  {
+   "cik": "0001652535",
+   "issuerId": "us-ichor-holdings",
+   "name": "ICHOR HOLDINGS, LTD.",
+   "tickers": [
+    "ICHR"
+   ]
+  },
+  {
+   "cik": "0001110803",
+   "issuerId": "us-illumina",
+   "name": "Illumina",
+   "tickers": [
+    "ILMN"
+   ]
+  },
+  {
+   "cik": "0001145197",
+   "issuerId": "us-insulet",
+   "name": "INSULET CORP",
+   "tickers": [
+    "PODD"
+   ]
+  },
+  {
+   "cik": "0000050863",
+   "issuerId": "us-intel",
+   "name": "INTEL CORP",
+   "tickers": [
+    "INTC"
+   ]
+  },
+  {
+   "cik": "0001381197",
+   "issuerId": "us-interactive-brokers-group",
+   "name": "Interactive Brokers Group, Inc.",
+   "tickers": [
+    "IBKR"
+   ]
+  },
+  {
+   "cik": "0001679049",
+   "issuerId": "us-international-seaways",
+   "name": "International Seaways, Inc.",
+   "tickers": [
+    "INSW"
+   ]
+  },
+  {
+   "cik": "0000822663",
+   "issuerId": "us-interparfums",
+   "name": "INTERPARFUMS INC",
+   "tickers": [
+    "IPAR"
+   ]
+  },
+  {
+   "cik": "0001035267",
+   "issuerId": "us-intuitive-surgical",
+   "name": "INTUITIVE SURGICAL INC",
+   "tickers": [
+    "ISRG"
+   ]
+  },
+  {
+   "cik": "0000874015",
+   "issuerId": "us-ionis",
+   "name": "Ionis",
+   "tickers": [
+    "IONS"
+   ]
+  },
+  {
+   "cik": "0001824920",
+   "issuerId": "us-ionq",
+   "name": "IonQ, Inc.",
+   "tickers": [
+    "IONQ"
+   ]
+  },
+  {
+   "cik": "0001388658",
+   "issuerId": "us-irhythm-holdings",
+   "name": "iRhythm Holdings, Inc.",
+   "tickers": [
+    "IRTC"
+   ]
+  },
+  {
+   "cik": "0001418819",
+   "issuerId": "us-iridium-communications",
+   "name": "Iridium Communications Inc.",
+   "tickers": [
+    "IRDM"
+   ]
+  },
+  {
+   "cik": "0000216228",
+   "issuerId": "us-itt",
+   "name": "ITT",
+   "tickers": [
+    "ITT"
+   ]
+  },
+  {
+   "cik": "0000091419",
+   "issuerId": "us-j-m-smucker",
+   "name": "J M SMUCKER Co",
+   "tickers": [
+    "SJM"
+   ]
+  },
+  {
+   "cik": "0000052988",
+   "issuerId": "us-jacobs-solutions",
+   "name": "JACOBS SOLUTIONS INC.",
+   "tickers": [
+    "J"
+   ]
+  },
+  {
+   "cik": "0000096223",
+   "issuerId": "us-jefferies",
+   "name": "Jefferies",
+   "tickers": [
+    "JEF"
+   ]
+  },
+  {
+   "cik": "0001158463",
+   "issuerId": "us-jetblue-airways",
+   "name": "JETBLUE AIRWAYS CORP",
+   "tickers": [
+    "JBLU"
+   ]
+  },
+  {
+   "cik": "0000200406",
+   "issuerId": "us-johnson-and-johnson",
+   "name": "JOHNSON & JOHNSON",
+   "tickers": [
+    "JNJ"
+   ]
+  },
+  {
+   "cik": "0000019617",
+   "issuerId": "us-jpmorgan-chase-and",
+   "name": "JPMORGAN CHASE & CO",
+   "tickers": [
+    "JPM"
+   ]
+  },
+  {
+   "cik": "0000811596",
+   "issuerId": "us-kaiser-aluminum",
+   "name": "Kaiser Aluminum",
+   "tickers": [
+    "KALU"
+   ]
+  },
+  {
+   "cik": "0001357615",
+   "issuerId": "us-kbr",
+   "name": "KBR",
+   "tickers": [
+    "KBR"
+   ]
+  },
+  {
+   "cik": "0000091576",
+   "issuerId": "us-keycorp-new",
+   "name": "KEYCORP /NEW/",
+   "tickers": [
+    "KEY"
+   ]
+  },
+  {
+   "cik": "0000056047",
+   "issuerId": "us-kirby",
+   "name": "Kirby",
+   "tickers": [
+    "KEX"
+   ]
+  },
+  {
+   "cik": "0000319201",
+   "issuerId": "us-kla",
+   "name": "KLA",
+   "tickers": [
+    "KLAC"
+   ]
+  },
+  {
+   "cik": "0001587523",
+   "issuerId": "us-knowles",
+   "name": "Knowles Corp",
+   "tickers": [
+    "KN"
+   ]
+  },
+  {
+   "cik": "0000885639",
+   "issuerId": "us-kohls",
+   "name": "KOHLS Corp",
+   "tickers": [
+    "KSS"
+   ]
+  },
+  {
+   "cik": "0001760965",
+   "issuerId": "us-kontoor-brands",
+   "name": "Kontoor Brands, Inc.",
+   "tickers": [
+    "KTB"
+   ]
+  },
+  {
+   "cik": "0000771266",
+   "issuerId": "us-kopin",
+   "name": "Kopin",
+   "tickers": [
+    "KOPN"
+   ]
+  },
+  {
+   "cik": "0001637459",
+   "issuerId": "us-kraft-heinz",
+   "name": "Kraft Heinz Co",
+   "tickers": [
+    "KHC"
+   ]
+  },
+  {
+   "cik": "0001069258",
+   "issuerId": "us-kratos",
+   "name": "Kratos",
+   "tickers": [
+    "KTOS"
+   ]
+  },
+  {
+   "cik": "0000202058",
+   "issuerId": "us-l3harris-technologies-inc-de",
+   "name": "L3HARRIS TECHNOLOGIES, INC. /DE/",
+   "tickers": [
+    "LHX"
+   ]
+  },
+  {
+   "cik": "0000707549",
+   "issuerId": "us-lam-research",
+   "name": "LAM RESEARCH CORP",
+   "tickers": [
+    "LRCX"
+   ]
+  },
+  {
+   "cik": "0001679273",
+   "issuerId": "us-lamb-weston",
+   "name": "Lamb Weston",
+   "tickers": [
+    "LW"
+   ]
+  },
+  {
+   "cik": "0001300514",
+   "issuerId": "us-las-vegas-sands",
+   "name": "LAS VEGAS SANDS CORP",
+   "tickers": [
+    "LVS"
+   ]
+  },
+  {
+   "cik": "0000855658",
+   "issuerId": "us-lattice-semiconductor",
+   "name": "Lattice Semiconductor",
+   "tickers": [
+    "LSCC"
+   ]
+  },
+  {
+   "cik": "0000920760",
+   "issuerId": "us-lennar-corp-new",
+   "name": "LENNAR CORP /NEW/",
+   "tickers": [
+    "LEN"
+   ]
+  },
+  {
+   "cik": "0000094845",
+   "issuerId": "us-levi-strauss-and",
+   "name": "LEVI STRAUSS & CO",
+   "tickers": [
+    "LEVI"
+   ]
+  },
+  {
+   "cik": "0001335258",
+   "issuerId": "us-live-nation-entertainment",
+   "name": "Live Nation Entertainment, Inc.",
+   "tickers": [
+    "LYV"
+   ]
+  },
+  {
+   "cik": "0000936468",
+   "issuerId": "us-lockheed-martin",
+   "name": "Lockheed Martin",
+   "tickers": [
+    "LMT"
+   ]
+  },
+  {
+   "cik": "0001397911",
+   "issuerId": "us-lpl-financial",
+   "name": "LPL Financial",
+   "tickers": [
+    "LPLA"
+   ]
+  },
+  {
+   "cik": "0001811210",
+   "issuerId": "us-lucid",
+   "name": "Lucid",
+   "tickers": [
+    "LCID"
+   ]
+  },
+  {
+   "cik": "0000018926",
+   "issuerId": "us-lumen-technologies",
+   "name": "Lumen Technologies, Inc.",
+   "tickers": [
+    "LUMN"
+   ]
+  },
+  {
+   "cik": "0001633978",
+   "issuerId": "us-lumentum",
+   "name": "Lumentum",
+   "tickers": [
+    "LITE"
+   ]
+  },
+  {
+   "cik": "0000036270",
+   "issuerId": "us-m-t-bank",
+   "name": "M&T Bank",
+   "tickers": [
+    "MTB"
+   ]
+  },
+  {
+   "cik": "0000794367",
+   "issuerId": "us-macy-s",
+   "name": "Macy's, Inc.",
+   "tickers": [
+    "M"
+   ]
+  },
+  {
+   "cik": "0001952073",
+   "issuerId": "us-madison-square-garden-entertainment",
+   "name": "Madison Square Garden Entertainment Corp.",
+   "tickers": [
+    "MSGE"
+   ]
+  },
+  {
+   "cik": "0000061986",
+   "issuerId": "us-manitowoc-co",
+   "name": "MANITOWOC CO INC",
+   "tickers": [
+    "MTW"
+   ]
+  },
+  {
+   "cik": "0001048286",
+   "issuerId": "us-marriott-international-inc-md",
+   "name": "MARRIOTT INTERNATIONAL INC /MD/",
+   "tickers": [
+    "MAR"
+   ]
+  },
+  {
+   "cik": "0000062709",
+   "issuerId": "us-marsh-and-mclennan-companies",
+   "name": "MARSH & MCLENNAN COMPANIES, INC.",
+   "tickers": [
+    "MRSH"
+   ]
+  },
+  {
+   "cik": "0001835632",
+   "issuerId": "us-marvell",
+   "name": "Marvell",
+   "tickers": [
+    "MRVL"
+   ]
+  },
+  {
+   "cik": "0000015615",
+   "issuerId": "us-mastec",
+   "name": "MasTec",
+   "tickers": [
+    "MTZ"
+   ]
+  },
+  {
+   "cik": "0001104657",
+   "issuerId": "us-materion",
+   "name": "MATERION Corp",
+   "tickers": [
+    "MTRN"
+   ]
+  },
+  {
+   "cik": "0000003453",
+   "issuerId": "us-matson",
+   "name": "Matson",
+   "tickers": [
+    "MATX"
+   ]
+  },
+  {
+   "cik": "0000063754",
+   "issuerId": "us-mccormick-and-co",
+   "name": "MCCORMICK & CO INC",
+   "tickers": [
+    "MKC"
+   ]
+  },
+  {
+   "cik": "0000310158",
+   "issuerId": "us-merck-and-co",
+   "name": "Merck & Co., Inc.",
+   "tickers": [
+    "MRK"
+   ]
+  },
+  {
+   "cik": "0001326801",
+   "issuerId": "us-meta-platforms",
+   "name": "Meta Platforms, Inc.",
+   "tickers": [
+    "META"
+   ]
+  },
+  {
+   "cik": "0001099219",
+   "issuerId": "us-metlife",
+   "name": "METLIFE INC",
+   "tickers": [
+    "MET"
+   ]
+  },
+  {
+   "cik": "0000789570",
+   "issuerId": "us-mgm-resorts",
+   "name": "MGM Resorts",
+   "tickers": [
+    "MGM"
+   ]
+  },
+  {
+   "cik": "0000723125",
+   "issuerId": "us-micron-technology",
+   "name": "MICRON TECHNOLOGY INC",
+   "tickers": [
+    "MU"
+   ]
+  },
+  {
+   "cik": "0000789019",
+   "issuerId": "us-microsoft",
+   "name": "MICROSOFT CORP",
+   "tickers": [
+    "MSFT"
+   ]
+  },
+  {
+   "cik": "0001809987",
+   "issuerId": "us-mirion-technologies",
+   "name": "Mirion Technologies",
+   "tickers": [
+    "MIR"
+   ]
+  },
+  {
+   "cik": "0001049502",
+   "issuerId": "us-mks",
+   "name": "MKS",
+   "tickers": [
+    "MKSI"
+   ]
+  },
+  {
+   "cik": "0001682852",
+   "issuerId": "us-moderna",
+   "name": "Moderna, Inc.",
+   "tickers": [
+    "MRNA"
+   ]
+  },
+  {
+   "cik": "0000024545",
+   "issuerId": "us-molson-coors-beverage",
+   "name": "MOLSON COORS BEVERAGE CO",
+   "tickers": [
+    "TAP"
+   ]
+  },
+  {
+   "cik": "0001103982",
+   "issuerId": "us-mondelez",
+   "name": "Mondelez",
+   "tickers": [
+    "MDLZ"
+   ]
+  },
+  {
+   "cik": "0001280452",
+   "issuerId": "us-monolithic-power-systems",
+   "name": "MONOLITHIC POWER SYSTEMS, INC.",
+   "tickers": [
+    "MPWR"
+   ]
+  },
+  {
+   "cik": "0000067887",
+   "issuerId": "us-moog",
+   "name": "MOOG INC.",
+   "tickers": [
+    "MOG.A"
+   ]
+  },
+  {
+   "cik": "0000895421",
+   "issuerId": "us-morgan-stanley",
+   "name": "MORGAN STANLEY",
+   "tickers": [
+    "MS"
+   ]
+  },
+  {
+   "cik": "0001923891",
+   "issuerId": "us-nano-nuclear-energy",
+   "name": "NANO Nuclear Energy",
+   "tickers": [
+    "NNE"
+   ]
+  },
+  {
+   "cik": "0001604821",
+   "issuerId": "us-natera",
+   "name": "Natera, Inc.",
+   "tickers": [
+    "NTRA"
+   ]
+  },
+  {
+   "cik": "0001852131",
+   "issuerId": "us-nextpower",
+   "name": "Nextpower Inc.",
+   "tickers": [
+    "NXT"
+   ]
+  },
+  {
+   "cik": "0000320187",
+   "issuerId": "us-nike",
+   "name": "Nike",
+   "tickers": [
+    "NKE"
+   ]
+  },
+  {
+   "cik": "0000072331",
+   "issuerId": "us-nordson",
+   "name": "NORDSON CORP",
+   "tickers": [
+    "NDSN"
+   ]
+  },
+  {
+   "cik": "0001133421",
+   "issuerId": "us-northrop-grumman",
+   "name": "Northrop Grumman",
+   "tickers": [
+    "NOC"
+   ]
+  },
+  {
+   "cik": "0001076930",
+   "issuerId": "us-novanta",
+   "name": "NOVANTA INC",
+   "tickers": [
+    "NOVT"
+   ]
+  },
+  {
+   "cik": "0000073309",
+   "issuerId": "us-nucor",
+   "name": "NUCOR CORP",
+   "tickers": [
+    "NUE"
+   ]
+  },
+  {
+   "cik": "0001822966",
+   "issuerId": "us-nuscale-power",
+   "name": "NUSCALE POWER Corp",
+   "tickers": [
+    "SMR"
+   ]
+  },
+  {
+   "cik": "0001045810",
+   "issuerId": "us-nvidia",
+   "name": "NVIDIA CORP",
+   "tickers": [
+    "NVDA"
+   ]
+  },
+  {
+   "cik": "0001849056",
+   "issuerId": "us-oklo",
+   "name": "Oklo Inc.",
+   "tickers": [
+    "OKLO"
+   ]
+  },
+  {
+   "cik": "0001097864",
+   "issuerId": "us-onsemi",
+   "name": "onsemi",
+   "tickers": [
+    "ON"
+   ]
+  },
+  {
+   "cik": "0000704532",
+   "issuerId": "us-onto-innovation",
+   "name": "ONTO INNOVATION INC.",
+   "tickers": [
+    "ONTO"
+   ]
+  },
+  {
+   "cik": "0000775158",
+   "issuerId": "us-oshkosh",
+   "name": "OSHKOSH CORP",
+   "tickers": [
+    "OSK"
+   ]
+  },
+  {
+   "cik": "0001816581",
+   "issuerId": "us-ouster",
+   "name": "Ouster",
+   "tickers": [
+    "OUST"
+   ]
+  },
+  {
+   "cik": "0001370946",
+   "issuerId": "us-owens-corning",
+   "name": "Owens Corning",
+   "tickers": [
+    "OC"
+   ]
+  },
+  {
+   "cik": "0000076334",
+   "issuerId": "us-parker-hannifin",
+   "name": "Parker-Hannifin",
+   "tickers": [
+    "PH"
+   ]
+  },
+  {
+   "cik": "0000077476",
+   "issuerId": "us-pepsico",
+   "name": "PEPSICO INC",
+   "tickers": [
+    "PEP"
+   ]
+  },
+  {
+   "cik": "0000078003",
+   "issuerId": "us-pfizer",
+   "name": "PFIZER INC",
+   "tickers": [
+    "PFE"
+   ]
+  },
+  {
+   "cik": "0001230245",
+   "issuerId": "us-piper-sandler-companies",
+   "name": "PIPER SANDLER COMPANIES",
+   "tickers": [
+    "PIPR"
+   ]
+  },
+  {
+   "cik": "0001836833",
+   "issuerId": "us-planet-labs-pbc",
+   "name": "Planet Labs PBC",
+   "tickers": [
+    "PL"
+   ]
+  },
+  {
+   "cik": "0001828016",
+   "issuerId": "us-playtika",
+   "name": "Playtika",
+   "tickers": [
+    "PLTK"
+   ]
+  },
+  {
+   "cik": "0000713676",
+   "issuerId": "us-pnc-financial",
+   "name": "PNC Financial",
+   "tickers": [
+    "PNC"
+   ]
+  },
+  {
+   "cik": "0001530950",
+   "issuerId": "us-post-holdings",
+   "name": "Post Holdings, Inc.",
+   "tickers": [
+    "POST"
+   ]
+  },
+  {
+   "cik": "0000080420",
+   "issuerId": "us-powell-industries",
+   "name": "POWELL INDUSTRIES INC",
+   "tickers": [
+    "POWL"
+   ]
+  },
+  {
+   "cik": "0000080424",
+   "issuerId": "us-procter-and-gamble",
+   "name": "PROCTER & GAMBLE Co",
+   "tickers": [
+    "PG"
+   ]
+  },
+  {
+   "cik": "0000080661",
+   "issuerId": "us-progressive-corp-oh",
+   "name": "PROGRESSIVE CORP/OH/",
+   "tickers": [
+    "PGR"
+   ]
+  },
+  {
+   "cik": "0001137774",
+   "issuerId": "us-prudential-financial",
+   "name": "Prudential Financial",
+   "tickers": [
+    "PRU"
+   ]
+  },
+  {
+   "cik": "0000857005",
+   "issuerId": "us-ptc",
+   "name": "PTC INC.",
+   "tickers": [
+    "PTC"
+   ]
+  },
+  {
+   "cik": "0000822416",
+   "issuerId": "us-pultegroup-inc-mi",
+   "name": "PULTEGROUP INC/MI/",
+   "tickers": [
+    "PHM"
+   ]
+  },
+  {
+   "cik": "0000078239",
+   "issuerId": "us-pvh-corp-de",
+   "name": "PVH CORP. /DE/",
+   "tickers": [
+    "PVH"
+   ]
+  },
+  {
+   "cik": "0002058873",
+   "issuerId": "us-qnity",
+   "name": "Qnity",
+   "tickers": [
+    "Q"
+   ]
+  },
+  {
+   "cik": "0000804328",
+   "issuerId": "us-qualcomm-inc-de",
+   "name": "QUALCOMM INC/DE",
+   "tickers": [
+    "QCOM"
+   ]
+  },
+  {
+   "cik": "0001050915",
+   "issuerId": "us-quanta-services",
+   "name": "Quanta Services",
+   "tickers": [
+    "PWR"
+   ]
+  },
+  {
+   "cik": "0001811414",
+   "issuerId": "us-quantumscape",
+   "name": "QuantumScape",
+   "tickers": [
+    "QS"
+   ]
+  },
+  {
+   "cik": "0001037038",
+   "issuerId": "us-ralph-lauren",
+   "name": "Ralph Lauren",
+   "tickers": [
+    "RL"
+   ]
+  },
+  {
+   "cik": "0000917273",
+   "issuerId": "us-rambus",
+   "name": "Rambus",
+   "tickers": [
+    "RMBS"
+   ]
+  },
+  {
+   "cik": "0000720005",
+   "issuerId": "us-raymond-james-financial",
+   "name": "RAYMOND JAMES FINANCIAL INC",
+   "tickers": [
+    "RJF"
+   ]
+  },
+  {
+   "cik": "0001819810",
+   "issuerId": "us-redwire",
+   "name": "Redwire Corp",
+   "tickers": [
+    "RDW"
+   ]
+  },
+  {
+   "cik": "0000082811",
+   "issuerId": "us-regal-rexnord",
+   "name": "REGAL REXNORD CORP",
+   "tickers": [
+    "RRX"
+   ]
+  },
+  {
+   "cik": "0000872589",
+   "issuerId": "us-regeneron",
+   "name": "Regeneron",
+   "tickers": [
+    "REGN"
+   ]
+  },
+  {
+   "cik": "0001281761",
+   "issuerId": "us-regions-financial",
+   "name": "REGIONS FINANCIAL CORP",
+   "tickers": [
+    "RF"
+   ]
+  },
+  {
+   "cik": "0001824403",
+   "issuerId": "us-reservoir-media",
+   "name": "Reservoir Media, Inc.",
+   "tickers": [
+    "RSVR"
+   ]
+  },
+  {
+   "cik": "0001874178",
+   "issuerId": "us-rivian-automotive-inc-de",
+   "name": "Rivian Automotive, Inc. / DE",
+   "tickers": [
+    "RIVN"
+   ]
+  },
+  {
+   "cik": "0001783879",
+   "issuerId": "us-robinhood",
+   "name": "Robinhood",
+   "tickers": [
+    "HOOD"
+   ]
+  },
+  {
+   "cik": "0001315098",
+   "issuerId": "us-roblox",
+   "name": "Roblox Corp",
+   "tickers": [
+    "RBLX"
+   ]
+  },
+  {
+   "cik": "0001819994",
+   "issuerId": "us-rocket-lab",
+   "name": "Rocket Lab",
+   "tickers": [
+    "RKLB"
+   ]
+  },
+  {
+   "cik": "0001024478",
+   "issuerId": "us-rockwell-automation",
+   "name": "ROCKWELL AUTOMATION, INC",
+   "tickers": [
+    "ROK"
+   ]
+  },
+  {
+   "cik": "0000101829",
+   "issuerId": "us-rtx",
+   "name": "RTX Corp",
+   "tickers": [
+    "RTX"
+   ]
+  },
+  {
+   "cik": "0001481582",
+   "issuerId": "us-ryerson-holding",
+   "name": "Ryerson Holding Corp",
+   "tickers": [
+    "RYZ"
+   ]
+  },
+  {
+   "cik": "0002023554",
+   "issuerId": "us-sandisk",
+   "name": "Sandisk",
+   "tickers": [
+    "SNDK"
+   ]
+  },
+  {
+   "cik": "0000316709",
+   "issuerId": "us-schwab-charles",
+   "name": "SCHWAB CHARLES CORP",
+   "tickers": [
+    "SCHW"
+   ]
+  },
+  {
+   "cik": "0001831651",
+   "issuerId": "us-shoals-technologies-group",
+   "name": "Shoals Technologies Group, Inc.",
+   "tickers": [
+    "SHLS"
+   ]
+  },
+  {
+   "cik": "0001943289",
+   "issuerId": "us-silvaco",
+   "name": "Silvaco",
+   "tickers": [
+    "SVCO"
+   ]
+  },
+  {
+   "cik": "0000908937",
+   "issuerId": "us-sirius-xm",
+   "name": "Sirius XM",
+   "tickers": [
+    "SIRI"
+   ]
+  },
+  {
+   "cik": "0001564408",
+   "issuerId": "us-snap",
+   "name": "Snap",
+   "tickers": [
+    "SNAP"
+   ]
+  },
+  {
+   "cik": "0001844862",
+   "issuerId": "us-solid-power",
+   "name": "Solid Power, Inc.",
+   "tickers": [
+    "SLDP"
+   ]
+  },
+  {
+   "cik": "0001881551",
+   "issuerId": "us-solidion-technology",
+   "name": "Solidion Technology Inc.",
+   "tickers": [
+    "STI"
+   ]
+  },
+  {
+   "cik": "0000092380",
+   "issuerId": "us-southwest-airlines",
+   "name": "Southwest Airlines",
+   "tickers": [
+    "LUV"
+   ]
+  },
+  {
+   "cik": "0001181412",
+   "issuerId": "us-space-exploration-technologies",
+   "name": "SPACE EXPLORATION TECHNOLOGIES CORP",
+   "tickers": [
+    "SPCX"
+   ]
+  },
+  {
+   "cik": "0001795250",
+   "issuerId": "us-sphere-entertainment",
+   "name": "Sphere Entertainment Co.",
+   "tickers": [
+    "SPHR"
+   ]
+  },
+  {
+   "cik": "0000093751",
+   "issuerId": "us-state-street",
+   "name": "STATE STREET CORP",
+   "tickers": [
+    "STT"
+   ]
+  },
+  {
+   "cik": "0001022671",
+   "issuerId": "us-steel-dynamics",
+   "name": "Steel Dynamics",
+   "tickers": [
+    "STLD"
+   ]
+  },
+  {
+   "cik": "0001758766",
+   "issuerId": "us-stem",
+   "name": "Stem",
+   "tickers": [
+    "STEM"
+   ]
+  },
+  {
+   "cik": "0000720672",
+   "issuerId": "us-stifel-financial",
+   "name": "STIFEL FINANCIAL CORP",
+   "tickers": [
+    "SF"
+   ]
+  },
+  {
+   "cik": "0000310764",
+   "issuerId": "us-stryker",
+   "name": "STRYKER CORP",
+   "tickers": [
+    "SYK"
+   ]
+  },
+  {
+   "cik": "0001837240",
+   "issuerId": "us-symbotic",
+   "name": "Symbotic",
+   "tickers": [
+    "SYM"
+   ]
+  },
+  {
+   "cik": "0000883241",
+   "issuerId": "us-synopsys",
+   "name": "Synopsys",
+   "tickers": [
+    "SNPS"
+   ]
+  },
+  {
+   "cik": "0001283699",
+   "issuerId": "us-t-mobile-us",
+   "name": "T-Mobile US",
+   "tickers": [
+    "TMUS"
+   ]
+  },
+  {
+   "cik": "0001992243",
+   "issuerId": "us-t1-energy",
+   "name": "T1 Energy",
+   "tickers": [
+    "TE"
+   ]
+  },
+  {
+   "cik": "0000946581",
+   "issuerId": "us-take-two-interactive-software",
+   "name": "TAKE TWO INTERACTIVE SOFTWARE INC",
+   "tickers": [
+    "TTWO"
+   ]
+  },
+  {
+   "cik": "0001116132",
+   "issuerId": "us-tapestry",
+   "name": "Tapestry",
+   "tickers": [
+    "TPR"
+   ]
+  },
+  {
+   "cik": "0001094285",
+   "issuerId": "us-teledyne-technologies",
+   "name": "TELEDYNE TECHNOLOGIES INC",
+   "tickers": [
+    "TDY"
+   ]
+  },
+  {
+   "cik": "0001717115",
+   "issuerId": "us-tempus-ai",
+   "name": "Tempus AI, Inc.",
+   "tickers": [
+    "TEM"
+   ]
+  },
+  {
+   "cik": "0000097210",
+   "issuerId": "us-teradyne",
+   "name": "Teradyne",
+   "tickers": [
+    "TER"
+   ]
+  },
+  {
+   "cik": "0000097216",
+   "issuerId": "us-terex",
+   "name": "TEREX CORP",
+   "tickers": [
+    "TEX"
+   ]
+  },
+  {
+   "cik": "0001318605",
+   "issuerId": "us-tesla",
+   "name": "Tesla, Inc.",
+   "tickers": [
+    "TSLA"
+   ]
+  },
+  {
+   "cik": "0000097745",
+   "issuerId": "us-thermo-fisher-scientific",
+   "name": "THERMO FISHER SCIENTIFIC INC.",
+   "tickers": [
+    "TMO"
+   ]
+  },
+  {
+   "cik": "0000098362",
+   "issuerId": "us-timken",
+   "name": "TIMKEN CO",
+   "tickers": [
+    "TKR"
+   ]
+  },
+  {
+   "cik": "0000899751",
+   "issuerId": "us-titan-international",
+   "name": "TITAN INTERNATIONAL INC",
+   "tickers": [
+    "TWI"
+   ]
+  },
+  {
+   "cik": "0000794170",
+   "issuerId": "us-toll-brothers",
+   "name": "Toll Brothers, Inc.",
+   "tickers": [
+    "TOL"
+   ]
+  },
+  {
+   "cik": "0001361658",
+   "issuerId": "us-travel-leisure",
+   "name": "Travel + Leisure",
+   "tickers": [
+    "TNL"
+   ]
+  },
+  {
+   "cik": "0000086312",
+   "issuerId": "us-travelers",
+   "name": "Travelers",
+   "tickers": [
+    "TRV"
+   ]
+  },
+  {
+   "cik": "0000092230",
+   "issuerId": "us-truist",
+   "name": "Truist",
+   "tickers": [
+    "TFC"
+   ]
+  },
+  {
+   "cik": "0001116942",
+   "issuerId": "us-ttm-technologies",
+   "name": "TTM Technologies",
+   "tickers": [
+    "TTMI"
+   ]
+  },
+  {
+   "cik": "0000100493",
+   "issuerId": "us-tyson-foods",
+   "name": "TYSON FOODS, INC.",
+   "tickers": [
+    "TSN"
+   ]
+  },
+  {
+   "cik": "0001403568",
+   "issuerId": "us-ulta-beauty",
+   "name": "Ulta Beauty, Inc.",
+   "tickers": [
+    "ULTA"
+   ]
+  },
+  {
+   "cik": "0001275014",
+   "issuerId": "us-ultra-clean-holdings",
+   "name": "Ultra Clean Holdings",
+   "tickers": [
+    "UCTT"
+   ]
+  },
+  {
+   "cik": "0001336917",
+   "issuerId": "us-under-armour",
+   "name": "Under Armour, Inc.",
+   "tickers": [
+    "UAA"
+   ]
+  },
+  {
+   "cik": "0000100517",
+   "issuerId": "us-united-airlines",
+   "name": "United Airlines",
+   "tickers": [
+    "UAL"
+   ]
+  },
+  {
+   "cik": "0001810806",
+   "issuerId": "us-unity-software",
+   "name": "Unity Software Inc.",
+   "tickers": [
+    "U"
+   ]
+  },
+  {
+   "cik": "0000036104",
+   "issuerId": "us-us-bancorp-de",
+   "name": "US BANCORP \\DE\\",
+   "tickers": [
+    "USB"
+   ]
+  },
+  {
+   "cik": "0000103145",
+   "issuerId": "us-veeco-instruments",
+   "name": "VEECO INSTRUMENTS INC",
+   "tickers": [
+    "VECO"
+   ]
+  },
+  {
+   "cik": "0000732712",
+   "issuerId": "us-verizon-communications",
+   "name": "VERIZON COMMUNICATIONS INC",
+   "tickers": [
+    "VZ"
+   ]
+  },
+  {
+   "cik": "0001674101",
+   "issuerId": "us-vertiv-holdings",
+   "name": "Vertiv Holdings Co",
+   "tickers": [
+    "VRT"
+   ]
+  },
+  {
+   "cik": "0000103379",
+   "issuerId": "us-vf",
+   "name": "VF",
+   "tickers": [
+    "VFC"
+   ]
+  },
+  {
+   "cik": "0000797721",
+   "issuerId": "us-viasat",
+   "name": "Viasat",
+   "tickers": [
+    "VSAT"
+   ]
+  },
+  {
+   "cik": "0000912093",
+   "issuerId": "us-viavi-solutions",
+   "name": "VIAVI SOLUTIONS INC.",
+   "tickers": [
+    "VIAV"
+   ]
+  },
+  {
+   "cik": "0000103730",
+   "issuerId": "us-vishay",
+   "name": "Vishay",
+   "tickers": [
+    "VSH"
+   ]
+  },
+  {
+   "cik": "0001463972",
+   "issuerId": "us-vuzix",
+   "name": "Vuzix",
+   "tickers": [
+    "VUZI"
+   ]
+  },
+  {
+   "cik": "0001319161",
+   "issuerId": "us-warner-music-group",
+   "name": "Warner Music Group Corp.",
+   "tickers": [
+    "WMG"
+   ]
+  },
+  {
+   "cik": "0001000697",
+   "issuerId": "us-waters-corp-de",
+   "name": "WATERS CORP /DE/",
+   "tickers": [
+    "WAT"
+   ]
+  },
+  {
+   "cik": "0000072971",
+   "issuerId": "us-wells-fargo-and-company-mn",
+   "name": "WELLS FARGO & COMPANY/MN",
+   "tickers": [
+    "WFC"
+   ]
+  },
+  {
+   "cik": "0001968487",
+   "issuerId": "us-worthington-steel",
+   "name": "Worthington Steel, Inc.",
+   "tickers": [
+    "WS"
+   ]
+  },
+  {
+   "cik": "0001722684",
+   "issuerId": "us-wyndham-hotels",
+   "name": "Wyndham Hotels",
+   "tickers": [
+    "WH"
+   ]
+  },
+  {
+   "cik": "0001174922",
+   "issuerId": "us-wynn-resorts",
+   "name": "Wynn Resorts",
+   "tickers": [
+    "WYNN"
+   ]
+  },
+  {
+   "cik": "0000877212",
+   "issuerId": "us-zebra-technologies",
+   "name": "ZEBRA TECHNOLOGIES CORP",
+   "tickers": [
+    "ZBRA"
+   ]
+  },
+  {
+   "cik": "0001136869",
+   "issuerId": "us-zimmer-biomet-holdings",
+   "name": "ZIMMER BIOMET HOLDINGS, INC.",
+   "tickers": [
+    "ZBH"
+   ]
+  }
+ ],
+ "notListed": []
+}

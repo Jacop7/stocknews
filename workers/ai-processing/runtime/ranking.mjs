@@ -6,6 +6,7 @@ import { sourceForSignal } from './foreign.mjs';
 import { outletDomain } from './store.mjs';
 import { namesInTitle } from './evidence-match.mjs';
 import { korean } from './news-report.mjs';
+import { SEC_PATH } from './contracts.mjs';
 
 export const RANKING_POLICY = 'HOME_V2_R1';
 export const DIMENSIONS = ['transmission', 'scope', 'magnitude', 'durability'];
@@ -75,6 +76,8 @@ export function institutionOf(source, document, config) {
   const grant = (config.sources ?? []).find(s => s.host === host && s.kind === 'OFFICIAL' && s.status === 'ENABLED' && !s.revokedAt);
   // Overseas company press releases (docs/overseas-company-plan.md §4): the institution is the issuer.
   if (grant && Array.isArray(grant.feeds) && typeof grant.issuerId === 'string') return 'issuer:' + grant.issuerId;
+  // SEC EDGAR filings (docs/sec-edgar-plan.md §2): the institution is the filer named by the CIK in the path.
+  if (grant && Array.isArray(grant.secFilers)) { const m = SEC_PATH.exec(new URL(source.url).pathname); const f = m && grant.secFilers.find(x => x.cik.replace(/^0+/, '') === m[1]); return f ? 'issuer:' + f.issuerId : null; }
   const match = grant && typeof grant.name === 'string' ? entities.filter(e => e.name === grant.name) : [];
   return match.length === 1 ? 'company:' + match[0].id : null;
 }

@@ -14,7 +14,8 @@ import { inWeekendQuiet } from './cadence.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { BacklogStore } from './store.mjs';
 import { validateConfig } from './contracts.mjs';
-import { createOriginalReader, createOriginalTransport } from './original.mjs';
+import { createOriginalReader, createOriginalTransport, setSecContact } from './original.mjs';
+import { createSecFilings } from './sec-filings.mjs';
 import { createCompanyFeedDiscovery, startCompanyFeedLoop } from './company-feeds.mjs';
 import { createOverseasFeeds } from './overseas-feeds.mjs';
 import { recordOpenDay } from './market-basis.mjs';
@@ -39,7 +40,7 @@ const env = process.env;
 const paths = { db: env.JUDOJU_AI_DB ?? '/ai/processing.sqlite', config: env.JUDOJU_AI_CONFIG ?? '/ai/config.json',
   telegram: env.JUDOJU_TELEGRAM_DB ?? '/collector/telegram-links.sqlite', web: env.JUDOJU_WEB_DB ?? '/collector/collection.sqlite',
   key: env.JUDOJU_AI_KEY_FILE ?? '/run/secrets/openai.key', dartKey: env.JUDOJU_DART_KEY_FILE ?? '/run/secrets/opendart.key', gnewsKey: env.JUDOJU_GNEWS_KEY_FILE ?? '/run/secrets/gnews.key', finlightKey: env.JUDOJU_FINLIGHT_KEY_FILE ?? '/run/secrets/finlight.key',
-  kisAppkey: env.JUDOJU_KIS_APPKEY_FILE ?? '/run/secrets/kis-appkey.key', kisAppsecret: env.JUDOJU_KIS_APPSECRET_FILE ?? '/run/secrets/kis-appsecret.key', kisToken: env.JUDOJU_KIS_TOKEN ?? '/ai/kis-token.json', kisExchanges: env.JUDOJU_KIS_EXCHANGES ?? '/ai/kis-us-exchanges.json', googleKey: env.JUDOJU_GOOGLE_KEY_FILE ?? '/run/secrets/optional/serper.key',
+  kisAppkey: env.JUDOJU_KIS_APPKEY_FILE ?? '/run/secrets/kis-appkey.key', kisAppsecret: env.JUDOJU_KIS_APPSECRET_FILE ?? '/run/secrets/kis-appsecret.key', kisToken: env.JUDOJU_KIS_TOKEN ?? '/ai/kis-token.json', kisExchanges: env.JUDOJU_KIS_EXCHANGES ?? '/ai/kis-us-exchanges.json', googleKey: env.JUDOJU_GOOGLE_KEY_FILE ?? '/run/secrets/optional/serper.key', secContact: env.JUDOJU_SEC_CONTACT_FILE ?? '/run/secrets/optional/sec-contact.key',
   usSectorMembers: new URL('../../../data/us-sector-members.json', import.meta.url), foreignTerms: new URL('../../../data/foreign-terms.json', import.meta.url),
   corpCodes: env.JUDOJU_DART_CORP_CODES ?? new URL('../../../data/dart-corp-codes.tsv', import.meta.url),
   sectorQueries: new URL('../../../data/sector-queries.json', import.meta.url), sectorMembers: new URL('../../../data/sector-members.json', import.meta.url),
@@ -80,6 +81,11 @@ async function main() {
   // Overseas company press-release feeds (docs/overseas-company-plan.md §3): their own fixed-rate loop.
   const overseas = createOverseasFeeds({ transport: createOriginalTransport(), store, sleep: pause, signal: stop.signal });
   const overseasLoop = overseas.start({ loadConfig, importLinks: links => store.importLinks(links, Date.now()), log });
+  // SEC EDGAR 8-K exhibits (docs/sec-edgar-plan.md): only with the contact address of the private server file.
+  let secReady = false; try { secReady = existsSync(paths.secContact) && setSecContact(readFileSync(paths.secContact, 'utf8')); } catch { secReady = false; }
+  log({ event: 'AI_SEC_CONTACT', ready: secReady });
+  const sec = createSecFilings({ transport: createOriginalTransport(), store, sleep: pause, signal: stop.signal });
+  const secLoop = sec.start({ loadConfig, importLinks: links => store.importLinks(links, Date.now()), log });
   // GNews Essential (2026-11-28): news discovery as signals only, every 15 minutes (<=300 requests a day).
   // Signals only, recorded straight into news_signals (never queued for reading); its own background loop.
   // Sector news (docs/sector-news-plan.md §2): the query file and the market data files are used only when their bytes
@@ -189,7 +195,7 @@ async function main() {
       try { writeFileSync(paths.heartbeat, String(Date.now())); } catch { log({ event: 'AI_HEARTBEAT_FAILED' }); }
       // Per-source status (24 hours), refreshed once a minute.
       if (Date.now() >= nextSources) {
-        try { const m = market(); const base = sourceStatus(store.db, Date.now()); sources = { ...base, overseas: overseas.status(loadConfig()), gnews: base.gnews ? { ...base.gnews, foreign24h: foreignTerms ? foreignStatus(store.db, Date.now()) : null } : base.gnews, market: { mode: m.mode, reason: m.reason, source: m.source ?? (m.mode === 'KR' ? 'UPLOAD' : null), kis: kis ? kis.status() : null, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
+        try { const m = market(); const base = sourceStatus(store.db, Date.now()); sources = { ...base, overseas: overseas.status(loadConfig()), sec: sec.status(loadConfig()), gnews: base.gnews ? { ...base.gnews, foreign24h: foreignTerms ? foreignStatus(store.db, Date.now()) : null } : base.gnews, market: { mode: m.mode, reason: m.reason, source: m.source ?? (m.mode === 'KR' ? 'UPLOAD' : null), kis: kis ? kis.status() : null, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
         try { matches = matchStatus(store.db, Date.now()); } catch { matches = null; }
         nextSources = Date.now() + 60_000;
       }
@@ -203,7 +209,7 @@ async function main() {
   } finally {
     stop.abort();
     // Let an in-flight feed request finish (8 s timeout) before the database closes.
-    await Promise.race([Promise.all([companyLoop, overseasLoop, gnewsLoop, finlightLoop, kisLoop, moverLoop]), sleep(10_000)]).catch(() => {});
+    await Promise.race([Promise.all([companyLoop, overseasLoop, secLoop, gnewsLoop, finlightLoop, kisLoop, moverLoop]), sleep(10_000)]).catch(() => {});
     store.close();
   }
 }
