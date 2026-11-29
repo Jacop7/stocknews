@@ -5,6 +5,7 @@ import { digest, canonical, day, urlKey, sourceGrant } from './contracts.mjs';
 import { ensureDeliveries, enqueueSubmit, enqueueWithdraw, releaseReportHolds, releaseOverseasHolds } from './delivery.mjs';
 import { ensureReportTables } from './reports.mjs';
 import { marketBasisAt } from './market-basis.mjs';
+import { sectorLinked } from './sector-links.mjs';
 
 const decode = row => row ? { ...row, payload: JSON.parse(row.payload) } : null;
 // Retention (2026-11-26 user decision): an original's title/body is deleted as soon as its analysis is written
@@ -432,14 +433,26 @@ export class BacklogStore {
     const overseasOnly = fact => fact.refs.length > 0 && fact.refs.every(ref => overseasDoc(ref.docId));
     const anchor = fact => !overseasOnly(fact) || fact.subjectId !== null;
     const anchors = new Set(facts.filter(anchor).map(fact => fact.id));
-    // Only a draft with impacts can carry overseas facts on its anchors (a draft without impacts has no path to ride on).
-    const anchored = anchors.size > 0 && (draft.impacts ?? []).length > 0 && draft.impacts.every(item => (item.factIds ?? []).some(id => anchors.has(id)));
+    // Rev 5: an impact has a Korea path when it cites an anchor fact, or a fact from an overseas issuer that the catalog
+    // sheet links to the impact's sector (sector-links.mjs). Only a draft with impacts, every one of them with a path, can
+    // carry its overseas facts (a draft without impacts has no path to ride on).
+    const byId = new Map(facts.map(fact => [fact.id, fact]));
+    const issuersOf = fact => (fact?.refs ?? []).flatMap(ref => docSources(ref.docId).map(row => row.issuer)).filter(Boolean);
+    // Decided fact by fact: an overseas-only fact is verified only when an impact cites it and that impact cites an anchor
+    // fact, or the fact's own issuer is linked to that impact's sector. A fact used only outside impacts, or only in impacts
+    // with no path, stays unverified and holds the draft (the cloud trusts this flag for every claim).
+    const onPath = fact => (draft.impacts ?? []).some(item => (item.factIds ?? []).includes(fact.id)
+      && ((item.factIds ?? []).some(id => anchors.has(id)) || issuersOf(fact).some(issuer => sectorLinked(issuer, item.sectorId))));
+    // And every impact must have a path of its own (an anchor fact, or a cited fact from an issuer linked to its sector):
+    // otherwise an overseas fact on one linked impact would also vouch for an unlinked one.
+    const impactPath = item => (item.factIds ?? []).some(id => anchors.has(id) || issuersOf(byId.get(id)).some(issuer => sectorLinked(issuer, item.sectorId)));
+    const allPaths = (draft.impacts ?? []).length > 0 && draft.impacts.every(impactPath);
     const foreignIssuers = [...new Set((draft.source_refs ?? []).flatMap(ref => docSources(ref.docId).map(row => row.issuer)).filter(Boolean))].sort();
     const snapshot = { format: 'AI_DRAFT_EXPORT_V1', issueId, version, storyKey, angleKey: draft.angleKey, draft, catalogRef, verifiedAt: now,
       facts: facts.map(fact => {
         const sources = [...new Map(fact.refs.flatMap(ref => sourcesOf(ref.docId)).map(source => [source.url, source])).values()];
         return { id: fact.id, subjectId: fact.subjectId, predicate: fact.predicate, value: fact.value, unit: fact.unit, period: fact.period,
-          statement: fact.statement, verificationClass: fact.verificationClass, independentlyVerified: true, koreaPathVerified: anchors.has(fact.id) || anchored, recordedAt: now,
+          statement: fact.statement, verificationClass: fact.verificationClass, independentlyVerified: true, koreaPathVerified: anchors.has(fact.id) || (allPaths && onPath(fact)), recordedAt: now,
           sources, sourceUrls: sources.map(source => source.url) };
       }),
       // Top level only, never inside draft: the cloud mapper builds AI_DRAFT_V1 from known fields and leaves it out.

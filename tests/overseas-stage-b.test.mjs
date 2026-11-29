@@ -181,3 +181,39 @@ test('a cited document with no source rows counts as overseas (fail closed)', ()
     assert.deepEqual(snap.facts.map(f => f.koreaPathVerified), [false, false]);
   } finally { s.close(); }
 });
+
+test('rev 5: an overseas issuer\'s announcement is a Korea path to the sectors the catalog sheet links it to', async () => {
+  const { buildIssuerSectors, issuerSectors } = await import('../workers/ai-processing/runtime/sector-links.mjs');
+  const members = JSON.parse(readFileSync(new URL('../data/us-sector-members.json', import.meta.url), 'utf8'));
+  const linked = members.sectors.find(s => s.tickers.includes('AMD')).sectorId, unlinked = members.sectors.find(s => !s.tickers.includes('AMD')).sectorId;
+  assert.ok(issuerSectors().get('us-amd')?.has(linked));
+  const run = sectorId => { const s = new BacklogStore(':memory:'); try {
+    return exportWith(s, { facts: [fact('f-ov', ['d-ov'])], impacts: [{ ...base().draft.impacts[1], sectorId, factIds: ['f-ov'] }] }); } finally { s.close(); } };
+  assert.deepEqual(run(linked).facts.map(f => f.koreaPathVerified), [true], 'AMD → its linked Korean sector, no domestic fact needed');
+  assert.deepEqual(run(unlinked).facts.map(f => f.koreaPathVerified), [false], 'AMD → a sector the sheet does not link: held');
+  // Mixed: one linked impact and one unlinked impact without a domestic anchor still holds the draft.
+  const s = new BacklogStore(':memory:');
+  try {
+    const snap = exportWith(s, { facts: [fact('f-ov', ['d-ov'])], impacts: [{ ...base().draft.impacts[1], sectorId: linked, factIds: ['f-ov'] }, { ...base().draft.impacts[0], sectorId: unlinked, factIds: ['f-ov'] }] });
+    assert.deepEqual(snap.facts.map(f => f.koreaPathVerified), [false]);
+  } finally { s.close(); }
+  // A sheet whose bytes do not match the pinned hash gives no links (fail closed).
+  assert.equal(buildIssuerSectors(JSON.stringify(members) + ' ', [{ issuerId: 'us-amd', country: 'US', tickers: ['AMD'] }]).size, 0);
+});
+
+test('rev 5 per fact: an overseas fact outside every impact stays unverified even when the impacts have paths', () => {
+  const members = JSON.parse(readFileSync(new URL('../data/us-sector-members.json', import.meta.url), 'utf8'));
+  const linked = members.sectors.find(s => s.tickers.includes('AMD')).sectorId;
+  const s = new BacklogStore(':memory:');
+  try {
+    // Two AMD facts: one cited by the linked impact, one used only in key issues (no impact cites it).
+    const snap = exportWith(s, { facts: [fact('f-ov', ['d-ov']), { ...fact('f-ov2', ['d-ov']), predicate: 'q' }], impacts: [{ ...base().draft.impacts[1], sectorId: linked, factIds: ['f-ov'] }] });
+    assert.deepEqual(snap.facts.map(f => f.koreaPathVerified), [true, false]);
+  } finally { s.close(); }
+  const s2 = new BacklogStore(':memory:');
+  try {
+    // A domestic anchor elsewhere does not vouch for an overseas fact that no impact with a path cites.
+    const snap = exportWith(s2, { facts: [fact('f-kr', ['d-kr']), fact('f-ov', ['d-ov'])], impacts: [{ ...base().draft.impacts[1], factIds: ['f-kr'] }] });
+    assert.deepEqual(snap.facts.map(f => f.koreaPathVerified), [true, false]);
+  } finally { s2.close(); }
+});
