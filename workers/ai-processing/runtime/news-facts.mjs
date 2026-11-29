@@ -227,7 +227,8 @@ export function newsStatus(db, now) {
   let today = {}; try { today = JSON.parse(db.prepare('SELECT stats FROM news_stats WHERE day=?').get(kstDay(now))?.stats ?? '{}'); } catch { today = {}; }
   // Holds by news reason in the last 24 hours (copy drops are counted as droppedFacts; attribution holds share the writer's reason).
   let holds = {};
-  try { holds = Object.fromEntries(db.prepare("SELECT reason,count(*) n FROM events WHERE observed_at>? AND (reason LIKE 'NEWS\\_%' ESCAPE '\\' OR reason='REPORTED_FACT_UNATTRIBUTED') GROUP BY reason").all(now - day).map(r => [r.reason, r.n])); } catch { holds = {}; }
+  const reasons = ['NEWS_FACT_IN_HEADLINE', 'NEWS_SHARE_TOO_HIGH', 'NEWS_MACRO_NOT_OFFICIAL', 'NEWS_QUOTE_FORBIDDEN', 'REPORTED_FACT_UNATTRIBUTED'];
+  try { holds = Object.fromEntries(db.prepare(`SELECT reason,count(*) n FROM events WHERE observed_at>? AND reason IN (${reasons.map(() => '?').join(',')}) GROUP BY reason`).all(now - day, ...reasons).map(r => [r.reason, r.n])); } catch { holds = {}; }
   return { snapshots: db.prepare('SELECT count(*) n FROM news_snapshots WHERE expires_at>?').get(now).n, attached: db.prepare('SELECT count(DISTINCT news_doc_id) n FROM triage_news WHERE expires_at>?').get(now).n,
     newsFacts: db.prepare('SELECT count(*) n FROM news_facts WHERE expires_at>?').get(now).n, holds, today };
 }

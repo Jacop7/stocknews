@@ -211,6 +211,7 @@ export class BacklogStore {
   // sources and expiry. Returns counts only.
   // topic (sector news, docs/sector-news-plan.md §2.4): { queryId, topic, locale } of the search that found the entries;
   // its provenance rows and the query's success time are written in the same transaction as the signals.
+  newsAllowed = () => true;
   recordNewsSignals(entries, now, topic = null) {
     assert(Array.isArray(entries) && entries.length <= 1000, 'SIGNAL_LIMIT');
     assert(topic === null || (/^[A-Za-z0-9-]+:(ko|en)$/.test(topic.queryId ?? '') && /^[A-Za-z0-9-]{1,60}$/.test(topic.topic ?? '') && ['ko', 'en'].includes(topic.locale)), 'SIGNAL_TOPIC_INVALID');
@@ -231,7 +232,8 @@ export class BacklogStore {
         const outlet = outletDomain(host);
         if (outlet && entry.sourceId.startsWith('gnews:')) this.db.prepare('INSERT INTO news_outlets VALUES (?,?) ON CONFLICT(domain) DO UPDATE SET gnews_seen=max(gnews_seen,excluded.gnews_seen)').run(outlet, now);
         // News facts (docs/news-facts-plan.md §1): a listed outlet's licensed title and summary, while a paid subscription is on record.
-        if (typeof entry.summary === 'string') saveSnapshot(this.db, entry, now);
+        // newsAllowed (set by the service from the configuration): an outlet the configuration excludes is never stored.
+        if (typeof entry.summary === 'string' && this.newsAllowed(entry.url)) saveSnapshot(this.db, entry, now);
         if (topic) this.db.prepare(`INSERT INTO news_signal_topics VALUES (?,?,?,?,?,?) ON CONFLICT(url,query_id) DO UPDATE SET last_seen=max(last_seen,excluded.last_seen)`)
           .run(url, topic.queryId, topic.topic, topic.locale, now, now);
         prior ? updated++ : added++;

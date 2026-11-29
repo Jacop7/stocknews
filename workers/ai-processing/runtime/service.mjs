@@ -13,7 +13,7 @@ import { loadForeignTerms, detectCandidates, linkCandidates, nextSearchTerm, res
 import { inWeekendQuiet } from './cadence.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { BacklogStore } from './store.mjs';
-import { validateConfig } from './contracts.mjs';
+import { validateConfig, sourceGrant } from './contracts.mjs';
 import { createOriginalReader, createOriginalTransport, setSecContact } from './original.mjs';
 import { createSecFilings } from './sec-filings.mjs';
 import { createFederalRegister } from './federal-register.mjs';
@@ -73,6 +73,8 @@ async function main() {
   let reportMaster = null; try { reportMaster = JSON.parse(readFileSync(new URL('../../../data/stock-master.json', import.meta.url), 'utf8')); } catch { reportMaster = null; }
   const reports = reportMaster ? { master: reportMaster, names: reportMaster.companies.map(c => c.name).sort((a, b) => b.length - a.length || (a < b ? -1 : 1)) } : null;
   // News facts use only providers whose key is installed (docs/news-facts-plan.md §6).
+  // An outlet the configuration excludes (earlier media decisions, deletion requests) is never stored as a news snapshot.
+  store.newsAllowed = url => { try { return Boolean(sourceGrant(loadConfig(), url, Date.now())); } catch { return false; } };
   const newsProviders = new Set([...(existsSync(paths.gnewsKey) ? ['gnews'] : []), ...(existsSync(paths.finlightKey) ? ['finlight'] : [])]);
   const processor = createBacklogProcessor({ store, loadConfig, model, readOriginal, resolveLink: createLinkResolver(robots), reports, newsProviders });
   const stop = new AbortController(); process.once('SIGTERM', () => stop.abort()); process.once('SIGINT', () => stop.abort());

@@ -308,3 +308,19 @@ test('lede length without the dateline; confirmation dates are Korean calendar d
   assert.ok(subscriptionActive(p, 'gnews', Date.parse('2026-11-29T16:00:00Z')), 'KST 2026-11-30 01:00 is on the confirmation day');
   assert.ok(!subscriptionActive(p, 'gnews', Date.parse('2026-11-29T14:00:00Z')), 'KST 2026-11-29 23:00 is before it');
 });
+
+test('an outlet the configuration excludes is never stored; status counts news holds only', async () => {
+  const { newsStatus } = await import('../workers/ai-processing/runtime/news-facts.mjs');
+  const store = new BacklogStore(':memory:');
+  try {
+    const cfg = { ...config(), excludedDomains: ['yna.co.kr'], sources: [...config().sources, newsGrant(), newsGrant('www.mk.co.kr', '매일경제')] };
+    store.newsAllowed = u => Boolean(sourceGrant(cfg, u, stamp));
+    const both = { ...plan, subscriptions: plan.subscriptions };
+    // recordNewsSignals stores snapshots with the real plan; here the allow hook alone is checked.
+    assert.equal(store.newsAllowed(NEWS_URL), false); assert.equal(store.newsAllowed('https://www.mk.co.kr/news/1'), true);
+    store.db.prepare("INSERT INTO events(job_id,state,reason,observed_at) VALUES ('j','HOLD','NEWS_OUTLET_NOT_COVERED',?)").run(stamp);
+    store.db.prepare("INSERT INTO events(job_id,state,reason,observed_at) VALUES ('j','HOLD','NEWS_QUOTE_FORBIDDEN',?)").run(stamp);
+    assert.deepEqual(newsStatus(store.db, stamp + 1000).holds, { NEWS_QUOTE_FORBIDDEN: 1 });
+    void both;
+  } finally { store.close(); }
+});
