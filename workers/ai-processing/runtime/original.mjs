@@ -4,7 +4,7 @@ import { metaRefreshTarget } from './resolver.mjs';
 import robotsParser from 'robots-parser';
 import { pinnedHttps, publicAddress } from '../../../scripts/providers/probe.mjs';
 import { retryAfterTime } from '../../../scripts/providers/public-watch.mjs';
-import { urlKey, digest, sourceGrant, SEC_HOST, SEC_PATH } from './contracts.mjs';
+import { urlKey, digest, sourceGrant, SEC_HOST, SEC_PATH, FR_HOST, FR_PATH } from './contracts.mjs';
 
 const agent = 'JudojuNews-OriginalReview/1.0';
 // SEC hosts (docs/sec-edgar-plan.md §3, owner 2026-11-30): the SEC asks automated clients to name themselves with a contact
@@ -52,9 +52,33 @@ export function parseSecExhibit(html, fetchedUrl, issuerName) {
     if (body.length < 100) return { state: 'HOLD', reason: 'ARTICLE_BODY_NOT_IDENTIFIED' };
     if (body.length > 40000 || Buffer.byteLength(body, 'utf8') > 60000) return { state: 'HOLD', reason: 'BODY_PARTIAL_LIMIT' };
     const file = new URL(fetchedUrl).pathname.split('/').pop();
-    return { state: 'ORIGINAL', url: urlKey(fetchedUrl), title: (String(issuerName ?? '').trim() + ' SEC 8-K exhibit ' + file).trim().slice(0, 500), text: body,
+    return { state: 'ORIGINAL', url: urlKey(fetchedUrl), title: (String(issuerName ?? '').trim() + ' SEC filing ' + file).trim().slice(0, 500), text: body,
       publishedAt: null, bodyHash: digest(body.normalize('NFKC').replace(/\s+/g, ' ')) };
   } finally { dropReportParts = false; inlineSpace = false; }
+}
+// Federal Register full text (docs/federal-register-plan.md §3): the whole document, tables kept as lines (an Entity List
+// rule names the companies in its table). A rule longer than the body limit keeps its beginning (agency, action, summary,
+// dates and the first sections) up to a line boundary, marked as cut; the title is set from the API record by the pipeline.
+export const FR_CUT_MARK = '\n[Federal Register text continues; cut at the body limit]';
+export function parseFrDocument(html, fetchedUrl) {
+  inlineSpace = true;
+  try {
+    const doc = parse(html), stack = [doc];
+    let bodyNode = null;
+    while (stack.length && !bodyNode) { const n = stack.pop(); if (n.tagName === 'body') bodyNode = n; else for (const c of n.childNodes ?? []) stack.push(c); }
+    let body = clean(words(bodyNode ?? doc).replace(/\u00a0/g, ' '));
+    if (body.length < 100) return { state: 'HOLD', reason: 'ARTICLE_BODY_NOT_IDENTIFIED' };
+    const limit = 40000 - FR_CUT_MARK.length;
+    if (body.length > 40000 || Buffer.byteLength(body, 'utf8') > 60000) {
+      let cut = body.slice(0, limit);
+      while (Buffer.byteLength(cut, 'utf8') > 60000 - 200) cut = cut.slice(0, Math.floor(cut.length * 0.9));
+      const line = cut.lastIndexOf('\n');
+      body = (line > limit / 2 ? cut.slice(0, line) : cut) + FR_CUT_MARK;
+    }
+    const number = FR_PATH.exec(new URL(fetchedUrl).pathname)?.[4] ?? '';
+    return { state: 'ORIGINAL', url: urlKey(fetchedUrl), title: ('Federal Register ' + number).trim(), text: body,
+      publishedAt: null, bodyHash: digest(body.normalize('NFKC').replace(/\s+/g, ' ')) };
+  } finally { inlineSpace = false; }
 }
 export function parseOriginal(html, fetchedUrl, { report = false } = {}) {
   dropReportParts = report;
@@ -151,6 +175,12 @@ export function createOriginalReader({ transport = createOriginalTransport(), no
       if (SEC_HOSTS.has(new URL(target).hostname) && (response.status === 429 || response.status >= 500)) {
         return { state: 'HOLD', reason: 'RATE_LIMIT', nextAt: pauseSec(reserveHost, now(), retryAfterTime(response.retryAfter, now())) };
       }
+      // The Federal Register (docs/federal-register-plan.md §3): 429 or 5xx pauses the host at least 1 hour, Retry-After in full.
+      if (new URL(target).hostname === FR_HOST && (response.status === 429 || response.status >= 500)) {
+        const nextAt = Math.max(retryAfterTime(response.retryAfter, now()), now() + SEC_PAUSE);
+        reserveHost(FR_HOST, now(), nextAt - now(), true);
+        return { state: 'HOLD', reason: 'RATE_LIMIT', nextAt };
+      }
       if (response.status === 429 || [401, 403, 451].includes(response.status)) {
         const nextAt = Math.max(retryAfterTime(response.retryAfter, now()), now() + (response.status === 429 ? 900000 : 3600000));
         reserveHost(new URL(target).hostname, now(), nextAt - now(), true);
@@ -199,6 +229,7 @@ export function createOriginalReader({ transport = createOriginalTransport(), no
         }
       }
       if (!report && grant.sec === true && new URL(url).hostname === SEC_HOST && SEC_PATH.test(new URL(url).pathname)) return parseSecExhibit(html, url, grant.issuerName);
+      if (!report && grant.fr === true && new URL(url).hostname === FR_HOST && FR_PATH.test(new URL(url).pathname)) return parseFrDocument(html, url);
       return parseOriginal(html, url, { report });
     } catch (error) {
       return { state: 'HOLD', reason: ['NON_PUBLIC_DNS', 'AUTHORITY_CHANGED', 'UNSAFE_URL', 'SEC_CONTACT_REQUIRED'].includes(error.message) ? error.message : 'ORIGINAL_READ_FAILED' };

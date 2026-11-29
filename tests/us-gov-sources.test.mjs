@@ -23,7 +23,7 @@ test('policy table: pinned, every sector resolves, no bare tariff term', () => {
     assert.ok(p.sectors.every(n => names.has(n)), p.id);
     assert.ok(!p.terms.some(t => ['관세', 'tariff', 'ira', '30d'].includes(t.replace(/\s+/g, '').toLowerCase())), p.id);
   }
-  assert.equal(policyLinks().govIssuers.size, 4);
+  assert.equal(policyLinks().govIssuers.size, 5, 'four feeds and the Federal Register');
   assert.equal(buildPolicyLinks(text + ' ', read('data/us-sector-members.json'), read('data/us-gov-sources.json')).policies.length, 0, 'wrong hash → no table');
 });
 
@@ -98,7 +98,7 @@ test('Latin policy terms match whole words only (no NASA in NASDAQ, no port fee 
 test('the deploy archive ships every data file the processor runtime reads', () => {
   const ps = read('scripts/ops/ai-processor.ps1').split(/\r?\n/), archive = ps.find(line => line.includes('git -C $repo archive'));
   assert.ok(archive);
-  const runtime = ['contracts', 'company-feeds', 'overseas-feeds', 'pipeline', 'store', 'publish-map', 'delivery', 'sector-links', 'market-basis', 'service', 'evidence-match', 'ranking', 'kis', 'gnews', 'finlight', 'foreign', 'reports', 'movers', 'sec-filings']
+  const runtime = ['contracts', 'company-feeds', 'overseas-feeds', 'pipeline', 'store', 'publish-map', 'delivery', 'sector-links', 'market-basis', 'service', 'evidence-match', 'ranking', 'kis', 'gnews', 'finlight', 'foreign', 'reports', 'movers', 'sec-filings', 'federal-register']
     .map(name => { try { return read(`workers/ai-processing/runtime/${name}.mjs`); } catch { return ''; } }).join('\n');
   const files = new Set([...runtime.matchAll(/data\/([a-z0-9-]+\.(?:json|tsv))/g)].map(m => m[1]));
   for (const m of runtime.matchAll(/read\('([a-z0-9-]+\.json)'\)/g)) files.add(m[1]);

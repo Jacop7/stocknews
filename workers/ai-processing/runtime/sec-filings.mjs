@@ -1,7 +1,8 @@
 // SEC EDGAR current reports (docs/sec-edgar-plan.md, owner 2026-11-30): for each filer of the www.sec.gov source
 // (data/sec-filers.json, the planning sheet's US companies) the SEC's own submissions API is read, and a new 8-K with a
 // listed item (1.01, 2.01, 2.02, 7.01, 8.01) has its filing index read once to find the press-release exhibit (EX-99.x),
-// which is queued as an ordinary job (read later by the original reader under the usual rules).
+// which is queued as an ordinary job (read later by the original reader under the usual rules). A foreign private issuer's
+// 6-K (no items; docs/sec-edgar-plan.md rev 2) is taken the same way: its EX-99.x, else the 6-K document itself.
 // Politeness: the SEC contact User-Agent (original.mjs; no request without it), robots.txt of each host, one filer at a
 // time with a new one started at most every 15 s, each filer every 2 hours, at most 2 filing indexes per filer scan,
 // 1 s between requests to data.sec.gov and 5 s to www.sec.gov (far below the SEC's 10 requests per second). 429 or 5xx
@@ -10,7 +11,7 @@
 // are never requested.
 import robotsParser from 'robots-parser';
 import { createHash } from 'node:crypto';
-import { sourceGrant, SEC_HOST, SEC_PATH, day } from './contracts.mjs';
+import { sourceGrant, hostExcluded, SEC_HOST, SEC_PATH, day } from './contracts.mjs';
 import { isQuarantined, quarantine } from './overseas-feeds.mjs';
 import { secContactSet, pauseSec } from './original.mjs';
 import { retryAfterTime } from '../../../scripts/providers/public-watch.mjs';
@@ -39,11 +40,12 @@ export function secAcceptedAt(db, url) {
 export const secOffset = cik => parseInt(createHash('sha256').update('sec:' + cik).digest('hex').slice(0, 8), 16) % SEC_EVERY;
 export function secSource(config, at) {
   const s = (config.sources ?? []).find(x => x.host === SEC_HOST);
-  return s && s.kind === 'OFFICIAL' && Array.isArray(s.secFilers) && s.status === 'ENABLED' && !s.revokedAt && (s.expiresAt === null || Date.parse(s.expiresAt) > at) ? s : null;
+  return s && s.kind === 'OFFICIAL' && Array.isArray(s.secFilers) && s.status === 'ENABLED' && !s.revokedAt && (s.expiresAt === null || Date.parse(s.expiresAt) > at)
+    && !hostExcluded(config, SEC_HOST) && !hostExcluded(config, 'data.sec.gov') ? s : null;
 }
-// The press-release exhibit of a filing index page: the row whose type is EX-99.1 (else the first EX-99.x), its link a
-// document of the same filing.
-export function exhibitOf(html, cik, accession) {
+// The press-release exhibit of a filing index page: the row whose type is EX-99.1 (else the first EX-99.x; for a 6-K, else
+// the 6-K document itself), its link a document of the same filing.
+export function exhibitOf(html, cik, accession, form = '8-K') {
   const dir = `/Archives/edgar/data/${Number(cik)}/${accession.replace(/-/g, '')}/`;
   const rows = [], stack = [parse(html)];
   const text = n => n.nodeName === '#text' ? n.value : (n.childNodes ?? []).map(text).join('');
@@ -51,7 +53,7 @@ export function exhibitOf(html, cik, accession) {
     const n = stack.pop();
     if (n.tagName === 'tr') {
       const cells = (n.childNodes ?? []).filter(c => c.tagName === 'td');
-      const type = cells.map(c => text(c).trim()).find(t => /^EX-99(?:\.\d{1,2})?$/i.test(t));
+      const type = cells.map(c => text(c).trim()).find(t => /^EX-99(?:\.\d{1,2})?$/i.test(t) || (form === '6-K' && t === '6-K'));
       const links = []; const inner = [...cells];
       while (inner.length) { const c = inner.pop(); if (c.tagName === 'a') links.push(c.attrs?.find(a => a.name === 'href')?.value ?? ''); for (const k of [...(c.childNodes ?? [])].reverse()) inner.push(k); }
       const href = links.find(h => /\.html?$/i.test(h));
@@ -61,7 +63,7 @@ export function exhibitOf(html, cik, accession) {
     for (const c of [...(n.childNodes ?? [])].reverse()) stack.push(c);
   }
   const ok = r => { try { const u = new URL(r.href, 'https://' + SEC_HOST); return u.hostname === SEC_HOST && !u.search && u.pathname.startsWith(dir) && SEC_PATH.test(u.pathname) ? 'https://' + SEC_HOST + u.pathname : null; } catch { return null; } };
-  const pick = rows.find(r => r.type === 'EX-99.1' && ok(r)) ?? rows.find(r => ok(r));
+  const pick = rows.find(r => r.type === 'EX-99.1' && ok(r)) ?? rows.find(r => r.type.startsWith('EX-99') && ok(r)) ?? rows.find(r => r.type === '6-K' && ok(r));
   return pick ? ok(pick) : null;
 }
 
@@ -161,12 +163,13 @@ export function createSecFilings({ transport, store, now = Date.now, sleep = ms 
       const n = Math.min(Array.isArray(recent.accessionNumber) ? recent.accessionNumber.length : 0, 200);
       for (let i = 0; i < n; i++) {
         const accession = recent.accessionNumber[i], when = Date.parse(recent.acceptanceDateTime?.[i]);
-        if (recent.form?.[i] !== '8-K' || typeof accession !== 'string' || !/^\d{10}-\d{2}-\d{6}$/.test(accession)) continue;
+        const form = recent.form?.[i];
+        if (!['8-K', '6-K'].includes(form) || typeof accession !== 'string' || !/^\d{10}-\d{2}-\d{6}$/.test(accession)) continue;
         if (!Number.isFinite(when) || when < since || when > until) continue;
         const items = String(recent.items?.[i] ?? '').split(',').map(s => s.trim()).filter(Boolean);
-        if (!items.some(x => ITEMS.has(x))) continue;
+        if (form === '8-K' && !items.some(x => ITEMS.has(x))) continue;
         if (db.prepare('SELECT 1 FROM sec_seen WHERE accession=?').get(accession)) continue;
-        candidates.push({ accession, when, items });
+        candidates.push({ accession, when, items, form });
       }
       candidates.sort((a, b) => b.when - a.when);
       const links = [];
@@ -176,10 +179,10 @@ export function createSecFilings({ transport, store, now = Date.now, sleep = ms 
         // A missing index (404/410) is remembered like a filing without an exhibit; other answers are tried next round.
         if ([404, 410].includes(index.status)) { db.prepare('INSERT OR IGNORE INTO sec_seen(accession,cik,exhibit,accepted_at,expires_at) VALUES (?,?,NULL,?,?)').run(c.accession, filer.cik, c.when, now() + WINDOW + day); continue; }
         if (index.status !== 200 || !index.body) continue;
-        const exhibit = exhibitOf(index.body.toString('utf8'), filer.cik, c.accession);
+        const exhibit = exhibitOf(index.body.toString('utf8'), filer.cik, c.accession, c.form);
         db.prepare('INSERT OR IGNORE INTO sec_seen(accession,cik,exhibit,accepted_at,expires_at) VALUES (?,?,?,?,?)').run(c.accession, filer.cik, exhibit, c.when, now() + WINDOW + day);
         if (exhibit && sourceGrant(loadConfig(), exhibit, now())) links.push({ sourceId: 'sec:' + filer.cik, url: exhibit,
-          title: `${filer.name} 8-K (Items ${c.items.join(', ')})`.slice(0, 300), publishedAt: c.when, lastSeen: now(), expiresAt: now() + WINDOW });
+          title: (c.form === '6-K' ? `${filer.name} 6-K` : `${filer.name} 8-K (Items ${c.items.join(', ')})`).slice(0, 300), publishedAt: c.when, lastSeen: now(), expiresAt: now() + WINDOW });
       }
       db.prepare('DELETE FROM sec_seen WHERE expires_at<=?').run(now());
       return finish(links.length ? 'FOUND' : 'NO_RECENT', { next_at: at + SEC_EVERY, fails: 0, last_ok: at, found: links.length }, links);

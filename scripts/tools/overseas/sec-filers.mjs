@@ -26,10 +26,18 @@ for (const ticker of [...new Set(members.sectors.flatMap(s => s.tickers))].sort(
   if (known.get(ticker)) { entry.issuerId = known.get(ticker).issuerId; entry.name = known.get(ticker).name; }
   byCik.set(cik, entry);
 }
+// Foreign private issuers (6-K) from the reviewed table data/sec-foreign-filers.json (docs/sec-edgar-plan.md rev 2 §1).
+for (const f of read('data/sec-foreign-filers.json').filers) {
+  const sec = secByTicker.get(f.ticker);
+  if (!sec) { missing.push(f.ticker); continue; }
+  const cik = String(sec.cik_str).padStart(10, '0');
+  if (byCik.has(cik)) throw new Error('foreign filer already in the sheet: ' + f.ticker);
+  byCik.set(cik, { cik, issuerId: f.issuerId, name: f.name, tickers: [f.ticker], foreign: true });
+}
 const filers = [...byCik.values()].sort((a, b) => a.issuerId.localeCompare(b.issuerId));
 const ids = new Set();
 for (const f of filers) { if (ids.has(f.issuerId)) f.issuerId = (f.issuerId + '-' + f.cik.replace(/^0+/, '')).slice(0, 80); ids.add(f.issuerId); f.tickers = f.tickers.slice(0, 5); }
 const out = { format: 'sec-filers-v1', plan: 'docs/sec-edgar-plan.md', source: 'https://www.sec.gov/files/company_tickers.json', builtAt: new Date().toISOString().slice(0, 10),
-  forms: ['8-K'], items: ['1.01', '2.01', '2.02', '7.01', '8.01'], filers, notListed: missing };
+  forms: ['8-K', '6-K'], items: ['1.01', '2.01', '2.02', '7.01', '8.01'], filers, notListed: missing };
 writeFileSync(new URL('data/sec-filers.json', root), JSON.stringify(out, null, 1) + '\n');
 console.log(JSON.stringify({ filers: filers.length, notListed: missing.length, missing }));

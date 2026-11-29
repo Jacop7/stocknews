@@ -1,0 +1,31 @@
+{
+ "format": "federal-register-v1",
+ "plan": "docs/federal-register-plan.md",
+ "issuerId": "us-gov-federal-register",
+ "name": "Federal Register",
+ "host": "www.federalregister.gov",
+ "agencies": [
+  "industry-and-security-bureau",
+  "international-trade-administration",
+  "trade-representative-office-of-united-states",
+  "foreign-assets-control-office",
+  "executive-office-of-the-president",
+  "commerce-department",
+  "treasury-department",
+  "international-trade-commission",
+  "energy-department"
+ ],
+ "coreAgencies": [
+  "industry-and-security-bureau",
+  "international-trade-administration",
+  "trade-representative-office-of-united-states",
+  "foreign-assets-control-office",
+  "executive-office-of-the-president"
+ ],
+ "coreTypes": ["Rule", "Proposed Rule", "Presidential Document"],
+ "presidentialTitleWords": ["import", "imports", "tariff", "tariffs", "trade", "export", "exports", "sanction", "sanctions", "duty", "duties", "section 232", "section 301", "semiconductor", "semiconductors", "steel", "aluminum", "copper", "lumber", "energy", "mineral", "minerals", "shipbuilding", "reciprocal", "pharmaceutical", "automobile", "automobiles", "nuclear"],
+ "excluded": [
+  { "source": "www.commerce.gov", "reason": "Cloudflare bot check (2026-11-29); Commerce rules and notices come through the Federal Register API instead" },
+  { "source": "home.treasury.gov / www.bis.gov", "reason": "no press-release RSS; their Federal Register documents are covered here" }
+ ]
+}

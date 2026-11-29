@@ -4,7 +4,8 @@
  "source": "https://www.sec.gov/files/company_tickers.json",
  "builtAt": "2026-11-29",
  "forms": [
-  "8-K"
+  "8-K",
+  "6-K"
  ],
  "items": [
   "1.01",
@@ -14,6 +15,105 @@
   "8.01"
  ],
  "filers": [
+  {
+   "cik": "0000353278",
+   "issuerId": "dk-novo-nordisk",
+   "name": "Novo Nordisk",
+   "tickers": [
+    "NVO"
+   ],
+   "foreign": true
+  },
+  {
+   "cik": "0000924613",
+   "issuerId": "fi-nokia",
+   "name": "Nokia",
+   "tickers": [
+    "NOK"
+   ],
+   "foreign": true
+  },
+  {
+   "cik": "0001973239",
+   "issuerId": "gb-arm-holdings",
+   "name": "Arm Holdings",
+   "tickers": [
+    "ARM"
+   ],
+   "foreign": true
+  },
+  {
+   "cik": "0000715153",
+   "issuerId": "jp-honda-motor",
+   "name": "Honda Motor",
+   "tickers": [
+    "HMC"
+   ],
+   "foreign": true
+  },
+  {
+   "cik": "0000313838",
+   "issuerId": "jp-sony-group",
+   "name": "Sony Group",
+   "tickers": [
+    "SONY"
+   ],
+   "foreign": true
+  },
+  {
+   "cik": "0001094517",
+   "issuerId": "jp-toyota-motor",
+   "name": "Toyota Motor",
+   "tickers": [
+    "TM"
+   ],
+   "foreign": true
+  },
+  {
+   "cik": "0000937966",
+   "issuerId": "nl-asml",
+   "name": "ASML",
+   "tickers": [
+    "ASML"
+   ],
+   "foreign": true
+  },
+  {
+   "cik": "0000717826",
+   "issuerId": "se-ericsson",
+   "name": "Ericsson",
+   "tickers": [
+    "ERIC"
+   ],
+   "foreign": true
+  },
+  {
+   "cik": "0001122411",
+   "issuerId": "tw-ase-technology",
+   "name": "ASE Technology",
+   "tickers": [
+    "ASX"
+   ],
+   "foreign": true
+  },
+  {
+   "cik": "0001046179",
+   "issuerId": "tw-tsmc",
+   "name": "TSMC",
+   "tickers": [
+    "TSM"
+   ],
+   "foreign": true
+  },
+  {
+   "cik": "0001033767",
+   "issuerId": "tw-umc",
+   "name": "UMC",
+   "tickers": [
+    "UMC"
+   ],
+   "foreign": true
+  },
   {
    "cik": "0000001800",
    "issuerId": "us-abbott-laboratories",

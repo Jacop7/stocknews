@@ -8,6 +8,7 @@ import { prose, reportTitle, reportDate, reportCompany, reportAnalyst, MIN_PROSE
 import { gateReportTx, kstDay } from './reports.mjs';
 import { isQuarantined, quarantine } from './overseas-feeds.mjs';
 import { secAcceptedAt } from './sec-filings.mjs';
+import { frRecord } from './federal-register.mjs';
 
 // Retryable read outcomes (full review 2026-11-29): a rate limit, a refusal that names a retry time, a server error or a
 // failed read is tried again later (15 min, 1 h, 4 h) instead of being held for good; after three tries it is held.
@@ -133,7 +134,7 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
           if (telegramReport && (job.payload.redirects ?? 0) > 3) return settle('HOLD_ORIGINAL', job.payload, 'REDIRECT_LIMIT');
           // Overseas company hosts (docs/overseas-company-plan.md §3): a quarantined host is not read; a refusal (401/403/451)
           // of one of its articles quarantines the whole host at once and for good.
-          const overseasGrant = sourceGrant(config, job.payload.fetchUrl, now()), overseasHost = Array.isArray(overseasGrant?.feeds) || overseasGrant?.sec === true;
+          const overseasGrant = sourceGrant(config, job.payload.fetchUrl, now()), overseasHost = Array.isArray(overseasGrant?.feeds) || overseasGrant?.sec === true || overseasGrant?.fr === true;
           if (overseasHost && isQuarantined(store.db, host)) return settle('HOLD_ORIGINAL', job.payload, 'SOURCE_QUARANTINED');
           const original = await readOriginal({ url: job.payload.fetchUrl, redirects: job.payload.redirects, ...(telegramReport ? { maxRedirects: 3, report: true } : {}),
             loadConfig: () => validateConfig(loadConfig()), expectedConfig, authorize: () => authority() && !(overseasHost && isQuarantined(store.db, host)),
@@ -145,6 +146,10 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
           const grant = sourceGrant(config, original.url, now()); assert(grant, 'AUTHORITY_CHANGED');
           // SEC exhibits (docs/sec-edgar-plan.md §3): dated by the SEC acceptance time the scanner recorded.
           if (!telegramReport && grant.sec === true && !original.publishedAt) return store.saveOriginal(job, { ...original, publishedAt: secAcceptedAt(store.db, original.url) }, grant, expectedConfig, now());
+          // Federal Register documents (docs/federal-register-plan.md §3): title and publication date from the API record the
+          // scanner kept; a document it did not queue stays held for its date.
+          if (!telegramReport && grant.fr === true) { const rec = frRecord(store.db, original.url);
+            return store.saveOriginal(job, { ...original, ...(rec ? { title: rec.title || original.title, publishedAt: rec.publishedAt } : { publishedAt: null }) }, grant, expectedConfig, now()); }
           if (!telegramReport) return store.saveOriginal(job, original, grant, expectedConfig, now());
           // Only a REPORT grant at the document's final host (an OFFICIAL grant there would bypass the report rules).
           if (grant.kind !== 'REPORT') return settle('HOLD_ORIGINAL', job.payload, 'REPORT_GRANT_REQUIRED');

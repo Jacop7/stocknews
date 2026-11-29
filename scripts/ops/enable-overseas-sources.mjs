@@ -44,6 +44,12 @@ const secSource = { host: 'www.sec.gov', id: 'sec-edgar', version: 'sec-edgar-20
   retentionDays: 7, provenanceVerified: true, originGroupId: null, newsroomId: null, ownerGroupId: null,
   secFilers: sec.filers.map(f => ({ cik: f.cik, issuerId: f.issuerId, name: f.name, tickers: f.tickers })) };
 if (byHost.get('www.sec.gov')) { const old = byHost.get('www.sec.gov'); for (const k of Object.keys(old)) delete old[k]; Object.assign(old, secSource); } else { config.sources.push(secSource); added++; }
+// Federal Register (docs/federal-register-plan.md §2, owner 2026-11-30 "이부분 해주고"): full-text documents only.
+const EVIDENCE_FR = 'USER_APPROVED_20261130: 미국 관보(Federal Register) 공식 API와 문서 전문 HTML(17 U.S.C. §105 연방정부 저작물). 상무부·BIS·ITA·재무부·OFAC·USTR·ITC·에너지부·대통령 문서, 한 시간에 API 1회, robots.txt 준수(검색 경로 미사용), 리디렉션(차단 확인 페이지) 미추적, 401/403/451이면 격리, 원문 7일 보관.';
+const frSource = { host: 'www.federalregister.gov', id: 'federal-register', version: 'federal-register-20261130', name: 'Federal Register', status: 'ENABLED', kind: 'OFFICIAL',
+  basis: 'EXPLICIT_INTERNAL_REVIEW', publicationAuthorized: false, evidence: [EVIDENCE_FR], expiresAt: null, revokedAt: byHost.get('www.federalregister.gov')?.revokedAt ?? null,
+  retentionDays: 7, provenanceVerified: true, originGroupId: null, newsroomId: null, ownerGroupId: null, federalRegister: true };
+if (byHost.get('www.federalregister.gov')) { const old = byHost.get('www.federalregister.gov'); for (const k of Object.keys(old)) delete old[k]; Object.assign(old, frSource); } else { config.sources.push(frSource); added++; }
 validateConfig(config);
 if (!process.argv.includes('--dry-run')) writeFileSync(file, JSON.stringify(config, null, 1) + '\n');
 console.log(JSON.stringify({ limit, enabled, added, skipped, overseasTotal: config.sources.filter(s => s.feeds).length, sources: config.sources.length, dryRun: process.argv.includes('--dry-run') }));

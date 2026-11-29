@@ -77,7 +77,7 @@ test('exhibit text: whole document without tables, filer in the title', () => {
   assert.equal(out.state, 'ORIGINAL');
   assert.ok(out.text.includes('AMD Reports Third Quarter'), out.text);
   assert.ok(!out.text.includes('5,678'), 'tables dropped');
-  assert.match(out.title, /^AMD SEC 8-K exhibit q32026991\.htm$/);
+  assert.match(out.title, /^AMD SEC filing q32026991\.htm$/);
   assert.equal(parseSecExhibit('<html><body><p>short</p></body></html>', EX, 'AMD').reason, 'ARTICLE_BODY_NOT_IDENTIFIED');
 });
 
@@ -243,3 +243,34 @@ test('review fixes: EX-99 order, SEC-wide pause from the reader and robots, the 
   assert.match(read('scripts/ops/ai-processor.ps1'), /else rm -f "\$B\/secrets\/optional\/sec-contact\.key"; fi/);
   assert.match(read('scripts/tools/overseas/sec-filers.mjs'), /redirect: 'error'/);
 });
+
+test('6-K: a foreign issuer\'s EX-99.x, else its 6-K document; the reviewed table links it to Korean sectors', async () => {
+  const acc = '0001046179-26-000800';
+  const only6k = indexHtml(1046179, acc, [['6-K', 'statement.htm']]);
+  assert.match(exhibitOf(only6k, '0001046179', acc, '6-K'), /statement\.htm$/);
+  assert.equal(exhibitOf(only6k, '0001046179', acc, '8-K'), null, 'an 8-K never falls back to its cover document');
+  assert.match(exhibitOf(indexHtml(1046179, acc, [['6-K', 'cover.htm'], ['EX-99.1', 'pr.htm']]), '0001046179', acc, '6-K'), /pr\.htm$/);
+  const { buildForeignFilerSectors, FOREIGN_FILERS_SHA256 } = await import('../workers/ai-processing/runtime/sector-links.mjs');
+  const text = read('data/sec-foreign-filers.json'), members = JSON.parse(read('data/us-sector-members.json'));
+  const links = buildForeignFilerSectors(text, read('data/us-sector-members.json'));
+  assert.equal(links.size, JSON.parse(text).filers.length, 'every sector name resolves');
+  assert.ok(links.get('tw-tsmc').has(members.sectors.find(s => s.name === '파운드리').sectorId));
+  assert.equal(buildForeignFilerSectors(text + ' ', read('data/us-sector-members.json')).size, 0, 'wrong hash → no links');
+  assert.match(FOREIGN_FILERS_SHA256, /^[0-9a-f]{64}$/);
+  const filers = JSON.parse(read('data/sec-filers.json')).filers;
+  assert.ok(JSON.parse(text).filers.every(f => filers.some(x => x.issuerId === f.issuerId && x.foreign === true)), 'every table filer has its CIK');
+  assert.ok(issuerSectors().get('nl-asml')?.size >= 1);
+});
+
+test('6-K scan: a foreign filer\'s 6-K is queued without items', () => withStore(async store => {
+  setSecContact('owner@example.org');
+  const tsmc = { cik: '0001046179', issuerId: 'tw-tsmc', name: 'TSMC', tickers: ['TSM'] }, clock = { t: NOW };
+  const sub = 'https://data.sec.gov/submissions/CIK0001046179.json', idx = 'https://www.sec.gov/Archives/edgar/data/1046179/000104617926000800/0001046179-26-000800-index.htm';
+  const { transport } = sec({ 'https://www.sec.gov/robots.txt': { type: 'text/plain', body: '' },
+    [sub]: { body: submissions([['0001046179-26-000800', '6-K', NOW - HOUR, '']]) },
+    [idx]: { type: 'text/html', body: indexHtml(1046179, '0001046179-26-000800', [['6-K', 'statement.htm']]) } });
+  const s = createSecFilings({ transport, store, now: () => clock.t, sleep: async ms => { clock.t += ms; } });
+  const out = await s.scan(tsmc, () => config([secGrant({ secFilers: [...filers, tsmc] })]));
+  assert.deepEqual(out.links.map(l => l.title), ['TSMC 6-K']);
+  assert.equal(sourceGrant(config([secGrant({ secFilers: [...filers, tsmc] })]), out.links[0].url, NOW).issuerId, 'tw-tsmc');
+}));

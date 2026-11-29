@@ -28,6 +28,8 @@ export function text(value, max = 4000, blank = false) {
 }
 export function list(value, max = 100) { assert(Array.isArray(value) && value.length <= max, 'INVALID_LIST'); return value; }
 export const numericTokens = value => [...new Set(value.match(/[+-]?\d+(?:[,.]\d+)*(?:%p|%|조원|억원|달러|원)?/gi) ?? [])];
+// A host the configuration excludes (excludedDomains) has no grant and is never requested, scanner APIs included.
+export const hostExcluded = (config, host) => (config.excludedDomains ?? []).some(h => host === h || host.endsWith('.' + h));
 export function sourceGrant(config, rawUrl, now) {
   const url = new URL(urlKey(rawUrl));
   if (config.excludedDomains.some(host => url.hostname === host || url.hostname.endsWith('.' + host))) return null;
@@ -35,7 +37,16 @@ export function sourceGrant(config, rawUrl, now) {
   const grant = config.sources.find(item => item.host === url.hostname);
   if (!grant || grant.status !== 'ENABLED' || grant.revokedAt ||
       grant.expiresAt !== null && Date.parse(grant.expiresAt) <= now) return null;
-  return Array.isArray(grant.secFilers) ? secGrant(grant, url) : grant;
+  return Array.isArray(grant.secFilers) ? secGrant(grant, url) : grant.federalRegister === true ? frGrant(grant, url) : grant;
+}
+// Federal Register (docs/federal-register-plan.md §2): only the full-text HTML of a document is granted
+// (/documents/full_text/html/YYYY/MM/DD/<document number>.html, no query); the issuer is the Federal Register.
+export const FR_HOST = 'www.federalregister.gov', FR_ISSUER = 'us-gov-federal-register';
+export const FR_PATH = /^\/documents\/full_text\/html\/(\d{4})\/(\d{2})\/(\d{2})\/((?:[A-Z]\d-)?\d{4}-\d{4,6})\.html$/;
+function frGrant(grant, url) {
+  if (!FR_PATH.test(url.pathname) || url.search) return null;
+  const { federalRegister, ...rest } = grant;
+  return { ...rest, fr: true, issuerId: FR_ISSUER, country: 'US' };
 }
 // SEC EDGAR (docs/sec-edgar-plan.md §2): one host for many companies. Only a filing document of a listed filer is granted
 // (/Archives/edgar/data/<cik>/<18-digit accession>/<file>), and the grant names that filer as the issuer; any other path
@@ -124,6 +135,11 @@ export function validateConfig(raw) {
         assert(Array.isArray(f.tickers) && f.tickers.length <= 5 && f.tickers.every(t => typeof t === 'string' && /^[A-Z][A-Z0-9.]{0,6}$/.test(t)), 'INVALID_SEC_FILER');
       }
       assert(new Set(grant.secFilers.map(f => f.cik)).size === grant.secFilers.length && new Set(grant.secFilers.map(f => f.issuerId)).size === grant.secFilers.length, 'DUPLICATE_SEC_FILER');
+    }
+    // Federal Register documents (docs/federal-register-plan.md §2): www.federalregister.gov only, never with feeds.
+    if (grant.federalRegister !== undefined || grant.host === FR_HOST) {
+      assert(grant.host === FR_HOST && grant.federalRegister === true && grant.kind === 'OFFICIAL' && grant.feeds === undefined && grant.issuerId === undefined
+        && grant.country === undefined && grant.secFilers === undefined, 'INVALID_FR_SOURCE');
     }
   }
   return value;

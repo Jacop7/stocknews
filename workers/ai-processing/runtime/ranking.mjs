@@ -77,6 +77,8 @@ export function institutionOf(source, document, config) {
   // Overseas company press releases (docs/overseas-company-plan.md §4): the institution is the issuer.
   if (grant && Array.isArray(grant.feeds) && typeof grant.issuerId === 'string') return 'issuer:' + grant.issuerId;
   // SEC EDGAR filings (docs/sec-edgar-plan.md §2): the institution is the filer named by the CIK in the path.
+  // Federal Register documents (docs/federal-register-plan.md §4): one government institution.
+  if (grant && grant.federalRegister === true) return 'issuer:us-gov-federal-register';
   if (grant && Array.isArray(grant.secFilers)) { const m = SEC_PATH.exec(new URL(source.url).pathname); const f = m && grant.secFilers.find(x => x.cik.replace(/^0+/, '') === m[1]); return f ? 'issuer:' + f.issuerId : null; }
   const match = grant && typeof grant.name === 'string' ? entities.filter(e => e.name === grant.name) : [];
   return match.length === 1 ? 'company:' + match[0].id : null;

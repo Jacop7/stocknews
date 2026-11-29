@@ -52,8 +52,10 @@ const safeKey = value => (typeof value === 'string' && KEY.test(value) ? value :
 // SEC EDGAR (docs/sec-edgar-plan.md §5): www.sec.gov is an official US source once CLOUD18 has it in the cloud lists.
 // Set with CLOUD18 (deploy order: CLOUD18 applied and verified first, then the processor).
 export const SEC_IN_CLOUD = true;
-export function toIntakePayload(snapshot, { overseas = OVERSEAS_SOURCES_IN_CLOUD, sec = SEC_IN_CLOUD } = {}) {
-  const OVERSEAS_HOSTS = new Map([...(overseas ? OVERSEAS_ALL : []), ...(overseas && sec ? [['www.sec.gov', 'US']] : [])]);
+// Federal Register (docs/federal-register-plan.md §5): www.federalregister.gov once CLOUD19 has it (deploy order: CLOUD19 first).
+export const FR_IN_CLOUD = true;
+export function toIntakePayload(snapshot, { overseas = OVERSEAS_SOURCES_IN_CLOUD, sec = SEC_IN_CLOUD, fr = FR_IN_CLOUD } = {}) {
+  const OVERSEAS_HOSTS = new Map([...(overseas ? OVERSEAS_ALL : []), ...(overseas && sec ? [['www.sec.gov', 'US']] : []), ...(overseas && fr ? [['www.federalregister.gov', 'US']] : [])]);
   const officialHost = name => OFFICIAL_HOSTS.has(name) || OVERSEAS_HOSTS.has(name);
   if (snapshot?.format !== 'AI_DRAFT_EXPORT_V1') return hold('EXPORT_FORMAT');
   const { issueId, version, draft, facts, catalogRef } = snapshot;

@@ -16,6 +16,7 @@ import { BacklogStore } from './store.mjs';
 import { validateConfig } from './contracts.mjs';
 import { createOriginalReader, createOriginalTransport, setSecContact } from './original.mjs';
 import { createSecFilings } from './sec-filings.mjs';
+import { createFederalRegister } from './federal-register.mjs';
 import { createCompanyFeedDiscovery, startCompanyFeedLoop } from './company-feeds.mjs';
 import { createOverseasFeeds } from './overseas-feeds.mjs';
 import { recordOpenDay } from './market-basis.mjs';
@@ -86,6 +87,9 @@ async function main() {
   log({ event: 'AI_SEC_CONTACT', ready: secReady });
   const sec = createSecFilings({ transport: createOriginalTransport(), store, sleep: pause, signal: stop.signal });
   const secLoop = sec.start({ loadConfig, importLinks: links => store.importLinks(links, Date.now()), log });
+  // Federal Register API (docs/federal-register-plan.md): hourly.
+  const fedReg = createFederalRegister({ transport: createOriginalTransport(), store, sleep: pause, signal: stop.signal });
+  const fedRegLoop = fedReg.start({ loadConfig, importLinks: links => store.importLinks(links, Date.now()), log });
   // GNews Essential (2026-11-28): news discovery as signals only, every 15 minutes (<=300 requests a day).
   // Signals only, recorded straight into news_signals (never queued for reading); its own background loop.
   // Sector news (docs/sector-news-plan.md §2): the query file and the market data files are used only when their bytes
@@ -195,7 +199,7 @@ async function main() {
       try { writeFileSync(paths.heartbeat, String(Date.now())); } catch { log({ event: 'AI_HEARTBEAT_FAILED' }); }
       // Per-source status (24 hours), refreshed once a minute.
       if (Date.now() >= nextSources) {
-        try { const m = market(); const base = sourceStatus(store.db, Date.now()); sources = { ...base, overseas: overseas.status(loadConfig()), sec: sec.status(loadConfig()), gnews: base.gnews ? { ...base.gnews, foreign24h: foreignTerms ? foreignStatus(store.db, Date.now()) : null } : base.gnews, market: { mode: m.mode, reason: m.reason, source: m.source ?? (m.mode === 'KR' ? 'UPLOAD' : null), kis: kis ? kis.status() : null, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
+        try { const m = market(); const base = sourceStatus(store.db, Date.now()); sources = { ...base, overseas: overseas.status(loadConfig()), sec: sec.status(loadConfig()), federalRegister: fedReg.status(loadConfig()), gnews: base.gnews ? { ...base.gnews, foreign24h: foreignTerms ? foreignStatus(store.db, Date.now()) : null } : base.gnews, market: { mode: m.mode, reason: m.reason, source: m.source ?? (m.mode === 'KR' ? 'UPLOAD' : null), kis: kis ? kis.status() : null, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
         try { matches = matchStatus(store.db, Date.now()); } catch { matches = null; }
         nextSources = Date.now() + 60_000;
       }
@@ -209,7 +213,7 @@ async function main() {
   } finally {
     stop.abort();
     // Let an in-flight feed request finish (8 s timeout) before the database closes.
-    await Promise.race([Promise.all([companyLoop, overseasLoop, secLoop, gnewsLoop, finlightLoop, kisLoop, moverLoop]), sleep(10_000)]).catch(() => {});
+    await Promise.race([Promise.all([companyLoop, overseasLoop, secLoop, fedRegLoop, gnewsLoop, finlightLoop, kisLoop, moverLoop]), sleep(10_000)]).catch(() => {});
     store.close();
   }
 }

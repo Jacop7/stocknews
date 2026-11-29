@@ -47,3 +47,11 @@
   스캔(항목·서식·창 필터, 색인 1회), 429 전체 정지, 403 격리, 디스패치 조건, 한국 경로·랭킹·게시 매핑, CLOUD18 생성기.
 - `tests/overseas-rollback-db.test.mjs`: CLOUD18 전진·재실행 거부·SEC 초안이 있으면 복원 거부·깨끗한 복원.
 - 필수 검사(`verify:integration`) PASS와 같은 후보에 대한 Claude 독립 검수 READY·Codex 검수 READY.
+
+## rev 2 (2026-11-30): 6-K 외국 상장사
+- 사용자 "이부분 해주고": 대만·네덜란드 등 외국 상장사(6-K)를 추가한다. 기획 시트에는 외국 상장사가 없으므로, 검수된 별도 표
+  `data/sec-foreign-filers.json`(TSMC, ASML, UMC, ASE, Arm, Sony, Novo Nordisk, Toyota, Honda, Ericsson, Nokia — 각 회사의 한국 섹터
+  이름과 이유)을 두고 해시(`FOREIGN_FILERS_SHA256`)로 고정한다. 섹터 이름이 하나라도 시트에 없거나 바이트가 다르면 연결 없음.
+- `data/sec-filers.json`은 이 표의 CIK를 SEC 종목 파일로 찾아 `foreign: true`로 더한다(337곳).
+- 6-K는 항목 번호가 없으므로 모두 대상이다. 첨부 EX-99.1(없으면 첫 EX-99.x), 그것도 없으면 6-K 문서 자체를 읽는다
+  (TSMC는 본문 문서에 내용을 싣고, ASML은 첨부에 싣는다). 8-K는 표지 문서로 대체하지 않는다.

@@ -1,0 +1,18 @@
+{
+ "format": "sec-foreign-filers-v1",
+ "plan": "docs/sec-edgar-plan.md rev 2 §1",
+ "note": "Foreign private issuers (6-K filers) the planning sheet does not list, each linked to Korean catalog sectors by name. Reviewed table; its bytes are pinned in sector-links.mjs (FOREIGN_FILERS_SHA256).",
+ "filers": [
+  { "ticker": "TSM", "issuerId": "tw-tsmc", "name": "TSMC", "sectors": ["파운드리", "반도체 후공정/패키징"], "why": "world's largest foundry; advanced packaging (CoWoS)" },
+  { "ticker": "ASML", "issuerId": "nl-asml", "name": "ASML", "sectors": ["반도체 노광공정(EUV)", "반도체 전공정"], "why": "sole EUV lithography supplier" },
+  { "ticker": "UMC", "issuerId": "tw-umc", "name": "UMC", "sectors": ["파운드리"], "why": "mature-node foundry" },
+  { "ticker": "ASX", "issuerId": "tw-ase-technology", "name": "ASE Technology", "sectors": ["반도체 OSAT", "반도체 후공정/패키징"], "why": "largest OSAT" },
+  { "ticker": "ARM", "issuerId": "gb-arm-holdings", "name": "Arm Holdings", "sectors": ["반도체 IP"], "why": "CPU architecture licensing" },
+  { "ticker": "SONY", "issuerId": "jp-sony-group", "name": "Sony Group", "sectors": ["게임", "엔터"], "why": "PlayStation, music and film" },
+  { "ticker": "NVO", "issuerId": "dk-novo-nordisk", "name": "Novo Nordisk", "sectors": ["바이오"], "why": "obesity and diabetes drugs" },
+  { "ticker": "TM", "issuerId": "jp-toyota-motor", "name": "Toyota Motor", "sectors": ["전기차"], "why": "largest automaker; hybrid and EV plans" },
+  { "ticker": "HMC", "issuerId": "jp-honda-motor", "name": "Honda Motor", "sectors": ["전기차"], "why": "automaker; EV and battery plans" },
+  { "ticker": "ERIC", "issuerId": "se-ericsson", "name": "Ericsson", "sectors": ["통신"], "why": "telecom network equipment" },
+  { "ticker": "NOK", "issuerId": "fi-nokia", "name": "Nokia", "sectors": ["통신", "광통신"], "why": "telecom network and optical equipment" }
+ ]
+}

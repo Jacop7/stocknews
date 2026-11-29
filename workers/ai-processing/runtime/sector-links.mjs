@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { US_SECTOR_MEMBERS_SHA256 } from './kis.mjs';
+import { FR_ISSUER } from './contracts.mjs';
 
 let cached = null;
 export function buildIssuerSectors(membersText, issuers) {
@@ -22,6 +23,21 @@ export function buildIssuerSectors(membersText, issuers) {
   }
   return out;
 }
+// The 6-K filer table (data/sec-foreign-filers.json), used only when its bytes match the pinned hash and every sector name
+// resolves in the hash-pinned sheet; otherwise no links (fail closed).
+export const FOREIGN_FILERS_SHA256 = 'abe463bf5fb09e518b898b7f6bb7f9359cf4f172c0f61fe8f8178a89310ce9df';
+export function buildForeignFilerSectors(foreignText, membersText) {
+  if (typeof foreignText !== 'string' || createHash('sha256').update(foreignText).digest('hex') !== FOREIGN_FILERS_SHA256) return new Map();
+  if (typeof membersText !== 'string' || createHash('sha256').update(membersText).digest('hex') !== US_SECTOR_MEMBERS_SHA256) return new Map();
+  const ids = new Map((JSON.parse(membersText).sectors ?? []).map(s => [s.name, s.sectorId]));
+  const out = new Map();
+  for (const f of JSON.parse(foreignText).filers ?? []) {
+    const sectors = (f.sectors ?? []).map(name => ids.get(name));
+    if (!sectors.length || sectors.some(id => !id)) return new Map();
+    out.set(f.issuerId, new Set(sectors));
+  }
+  return out;
+}
 export function issuerSectors() {
   if (cached) return cached;
   try {
@@ -30,6 +46,9 @@ export function issuerSectors() {
     // SEC EDGAR filers (docs/sec-edgar-plan.md §4): the same sheet links, by the filer's tickers.
     const filers = JSON.parse(readFileSync(new URL('../../../data/sec-filers.json', import.meta.url), 'utf8')).filers.map(f => ({ issuerId: f.issuerId, country: 'US', tickers: f.tickers }));
     cached = buildIssuerSectors(members, [...issuers, ...filers]);
+    // Foreign private issuers (6-K; docs/sec-edgar-plan.md rev 2 §1): the reviewed table names their Korean sectors.
+    for (const [id, sectors] of buildForeignFilerSectors(readFileSync(new URL('../../../data/sec-foreign-filers.json', import.meta.url), 'utf8'), members))
+      cached.set(id, new Set([...(cached.get(id) ?? []), ...sectors]));
   } catch { cached = new Map(); }
   return cached;
 }
@@ -68,6 +87,8 @@ export function policyLinks() {
   try {
     const read = p => readFileSync(new URL('../../../data/' + p, import.meta.url), 'utf8');
     policyCache = buildPolicyLinks(read('policy-sectors.json'), read('us-sector-members.json'), read('us-gov-sources.json'));
+    // The Federal Register (docs/federal-register-plan.md §4) is a government issuer under the same policy table.
+    if (policyCache.policies.length && JSON.parse(read('federal-register.json')).issuerId === FR_ISSUER) policyCache.govIssuers.add(FR_ISSUER);
   } catch { policyCache = { govIssuers: new Set(), policies: [] }; }
   return policyCache;
 }
