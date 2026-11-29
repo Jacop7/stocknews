@@ -14,6 +14,7 @@
 
 ## 섹터 시세: 한국투자증권 API (2026-11-28)
 
+- 뉴스 사실 보조 출처(2026-11-30, 처리기 `ea0a8c5` 배포·정상): Finlight·GNews 유료 API 제목·요약(목록 언론사 10곳)을 7일 스냅샷으로 두고, 공식 문서 분류에 매칭 뉴스 최대 3건을 덧붙여(모델 호출 추가 없음) 뉴스 사실을 "○○에 따르면" REPORTED로 씀. 직접 인용 금지·제목/요약 불가·절반 이하·한국 경로 기준점 아님·MACRO 불가·7일 삭제·삭제 요청 즉시 제거. 클라우드 dev CLOUD20 적용(버전 20261130000119, 허용 524·공식 506 그대로). 계획 rev 4·구현 Claude·Codex READY. 상태 `status.json sources.newsFacts`(snapshots·attached·newsFacts·holds).
 - 미국 관보 + SEC 6-K(2026-11-30, 처리기 `9791011` 배포·정상): 관보 공식 API를 한 시간에 1회(상무부·BIS·ITA·재무부·OFAC·USTR·ITC·에너지부·대통령 문서; 핵심 기관 규칙, 무역 단어 대통령 문서, 정책표 용어 문서만), 전문 HTML만 권한, 긴 규칙은 앞부분+잘림 표시. 외국 상장사 6-K 11곳(TSMC·ASML·UMC·ASE·Arm·Sony·Novo·Toyota·Honda·Ericsson·Nokia, 해시 고정 섹터 표). 클라우드 dev CLOUD19 적용(버전 20261130000117, 허용 514·공식 506). SEC 첫 회차 92요청 중 90 정상. Claude·Codex READY.
 - 서버 안정성(2026-11-30): 11-29 22:34 메모리 부족(OOM)으로 인스턴스 정지 → Lightsail 콘솔에서 재부팅, 2GB 스왑 파일 추가(`/swapfile`, fstab, swappiness 10).
 - SEC EDGAR 8-K 보도자료(2026-11-30, 커밋 `aeaefa4`→`0e13318`, 배포됨): 기획 시트 미국 종목 326개를 CIK로 연결(`data/sec-filers.json`), data.sec.gov 제출 목록 → 8-K 색인 → EX-99 첨부를 공식 출처로 읽음. 연락처 User-Agent는 사용자 지정 전용 주소(로컬 `.local-data/sec/sec-contact.key`, 서버 `secrets/optional/sec-contact.key`, 저장소에 없음). 클라우드 dev CLOUD18 적용(버전 20261130000115, 허용 513·공식 505, www.sec.gov 공식). Claude·Codex READY, verify PASS. 제출 목록 한도 8MB(JP모건 4.66MB).

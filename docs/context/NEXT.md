@@ -2,6 +2,12 @@
 
 세션이 끝날 때 갱신한다. 위에서부터 순서대로 진행하고, 사용자 입력이 필요한 항목은 따로 모은다.
 
+## 뉴스 사실 (2026-11-30, `ea0a8c5`)
+
+- 확인: `sources.newsFacts`의 snapshots(제공자별)·attached·newsFacts, `holds`(NEWS_QUOTE_FORBIDDEN·NEWS_FACT_IN_HEADLINE·NEWS_SHARE_TOO_HIGH·REPORTED_FACT_UNATTRIBUTED) 건수. 인용 금지(2자 무관용)가 정상 초안을 많이 막으면 기준 재검토(계획 재검수).
+- 구독 확인 유효기한 2027-01-04: 그 전에 사용자에게 유료 결제 유지 재확인 → `data/news-outlets.json` `validThrough` 갱신(해시 갱신 포함).
+- 정식 서비스 전 미디어 저작권 변호사 검토 권고.
+
 ## SEC EDGAR (2026-11-30, `aeaefa4`)
 
 - 처리기 `9791011` 배포됨(SEC 337곳·관보·스왑). 다음 확인: `status.json`의 `sources.sec.today`(links), `sources.federalRegister`(found·seen), 해외 모델 예산(하루 20) 소진 속도 — 6-K 일상 공시·관보가 예산을 많이 쓰면 6-K 항목 필터나 관보 선택 규칙 조정.
