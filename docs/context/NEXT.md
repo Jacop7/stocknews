@@ -6,6 +6,7 @@
 
 - 월 11-30 08:10부터 확인: `AI_MOVERS`(설명 안 된 급변 종목 수·Finlight 결과), GNews `mover` 슬롯, `issue_matches`에 텔레그램 출처 뉴스 연결, 08:10~09:00 KIS coverage(0.5 기준 통과 여부), `BROKER_SITE_NOT_ACCESSED`·`CRAWL_DELAY_LONG` 발생 수.
 - 해외 이슈 재매칭 확인(12-01 이후): `status.json sources.gnews.foreign24h`(대기·재사용·검색·STRONG/RELATED), GNews 해외 검색 하루 사용량(≤60)·정기(≤840), Finlight 급변 원장(≤45). STRONG 연결이 실제 같은 사건인지 표본 확인(제목 기반 추정).
+- **사용자 결정:** 리포트 기반 초안 클라우드 전달 승인 — 클라우드 `real_mode.allowed_source_hosts`에 리포트 호스트 추가(DB 변경, `FOR SHARE` 직렬화 포함, report-plan R4''') + `REPORT_DELIVERY_APPROVED` 변경. 그 전까지 리포트 초안은 처리기에만.
 - **사용자 결정:** 구글 검색(Serper) 키 — serper.dev 가입·결제 후 `.local-data\serper\serper.key`에 숨김 입력, 재배포하면 켜짐. 없으면 구글 단계는 꺼진 채 Finlight·GNews만.
 - **2단계(별도 계획):** 급변 종목의 증권사 리포트로 기사 작성 — 사용자 결정 필요: 증권사 사이트 접속 허용 여부(현재 금지), 저작권·인용 범위, 클라우드 DB 출처 허용 목록 추가.
 - 남은 작은 항목: `data/real-source-hosts.json`(클라우드 허용 목록 생성용)에 증권사 4곳이 남아 있음(수집에는 안 씀), `news.google.com`·`apple.news` 단축 페이지 조회(64KB, 위험 낮음).
