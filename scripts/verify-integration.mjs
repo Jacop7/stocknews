@@ -60,6 +60,7 @@ const checks = [
     'tests/news-cadence.test.mjs',
     'tests/movers.test.mjs',
     'tests/review-fixes.test.mjs',
+    'tests/foreign-issue.test.mjs',
     'tests/market-moves.test.mjs',
     'tests/naver-watch.test.mjs',
     'tests/naver-watch-files.test.mjs',

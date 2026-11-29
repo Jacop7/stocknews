@@ -23,6 +23,9 @@ export const QUERIES = [
   'earnings OR guidance OR "quarterly results"',
 ];
 export const EVERY = 15 * 60_000, MAX_PER_DAY = 900, STARVE_MS = 6 * 3600_000;
+// Foreign-issue English searches (docs/foreign-issue-plan.md §2): their own 60 a UTC day; from the UTC day after the
+// upgrade the regular searches are counted as (total − foreign) and stop at 840, so neither starves the other.
+export const FOREIGN_PER_DAY = 60, REGULAR_PER_DAY = 840;
 // The reviewed query file (data/sector-queries.json) is used only when its bytes hash to this constant.
 export const SECTOR_QUERIES_SHA256 = 'f437bedf957a5ed7958beff861318342b7447980b96756bb146e9af65c87a0bb';
 
@@ -33,22 +36,31 @@ export function loadSectorQueries(text) {
   return body.queries.filter(q => /^[A-Za-z0-9-]+:(ko|en)$/.test(q.queryId) && typeof q.q === 'string' && q.q.length <= 200);
 }
 
-export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.now, signal, queries = null, market = () => ({ mode: 'US', moves: new Map() }), mover = () => null, onMover = () => {} }) {
+export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.now, signal, queries = null, market = () => ({ mode: 'US', moves: new Map() }), mover = () => null, onMover = () => {}, foreign = () => null, onForeign = () => {}, onForeignReserve = () => {} }) {
   if (typeof apiKey !== 'string' || !/^[a-f0-9]{32}$/.test(apiKey)) throw new Error('GNEWS_KEY_INVALID');
   db.exec('CREATE TABLE IF NOT EXISTS gnews_ledger(day TEXT PRIMARY KEY,used INTEGER NOT NULL,turn INTEGER NOT NULL) STRICT');
   db.exec('CREATE TABLE IF NOT EXISTS gnews_queries(query_id TEXT PRIMARY KEY,last_attempted INTEGER NOT NULL DEFAULT 0,last_succeeded INTEGER NOT NULL DEFAULT 0) STRICT');
   db.exec('CREATE TABLE IF NOT EXISTS gnews_meta(key TEXT PRIMARY KEY,value INTEGER NOT NULL) STRICT');
+  db.exec('CREATE TABLE IF NOT EXISTS gnews_foreign_ledger(day TEXT PRIMARY KEY,used INTEGER NOT NULL) STRICT');
+  const dayNumber = ms => Number(new Date(ms).toISOString().slice(0, 10).replaceAll('-', ''));
+  db.prepare("INSERT OR IGNORE INTO gnews_meta VALUES ('foreign_split_from',?)").run(dayNumber(now() + 86400000));
   const today = () => new Date(now()).toISOString().slice(0, 10);
   const used = () => db.prepare('SELECT used FROM gnews_ledger WHERE day=?').get(today())?.used ?? 0;
   // Reserves one request before it is sent (a crash never under-counts). The legacy theme query advances its cursor
   // and a sector/macro query records its attempt in the same transaction, so a refused request changes nothing.
-  function reserve({ theme = false, queryId = null } = {}) {
+  function reserve({ theme = false, queryId = null, kind = 'regular', inside = null } = {}) {
     db.exec('BEGIN IMMEDIATE');
     try {
       const row = db.prepare('SELECT used,turn FROM gnews_ledger WHERE day=?').get(today()) ?? { used: 0, turn: db.prepare('SELECT turn FROM gnews_ledger ORDER BY day DESC LIMIT 1').get()?.turn ?? 0 };
+      const foreignUsed = db.prepare('SELECT used FROM gnews_foreign_ledger WHERE day=?').get(today())?.used ?? 0;
+      const split = dayNumber(now()) >= db.prepare("SELECT value FROM gnews_meta WHERE key='foreign_split_from'").get().value;
       if (row.used >= MAX_PER_DAY) throw new Error('GNEWS_DAILY_BUDGET');
+      if (kind === 'foreign' && (!split || foreignUsed >= FOREIGN_PER_DAY)) throw new Error('GNEWS_FOREIGN_BUDGET');
+      if (kind === 'regular' && split && row.used - foreignUsed >= REGULAR_PER_DAY) throw new Error('GNEWS_DAILY_BUDGET');
+      if (kind === 'foreign') db.prepare('INSERT INTO gnews_foreign_ledger VALUES (?,1) ON CONFLICT(day) DO UPDATE SET used=used+1').run(today());
       db.prepare('INSERT INTO gnews_ledger VALUES (?,?,?) ON CONFLICT(day) DO UPDATE SET used=excluded.used,turn=excluded.turn').run(today(), row.used + 1, row.turn + (theme ? 1 : 0));
       if (queryId) db.prepare('INSERT INTO gnews_queries(query_id,last_attempted) VALUES (?,?) ON CONFLICT(query_id) DO UPDATE SET last_attempted=excluded.last_attempted').run(queryId, now());
+      if (inside) inside(); // e.g. the foreign term's attempt, written with the charge
       db.exec('COMMIT');
       return QUERIES[row.turn % QUERIES.length];
     } catch (error) { if (db.isTransaction) db.exec('ROLLBACK'); throw error; }
@@ -133,6 +145,22 @@ export function createGnewsClient({ apiKey, db, fetchImpl = fetch, now = Date.no
           if (slot.kind === 'mover') { try { onMover(slot.company, null); } catch {} }
           firstError ??= error; slots.push({ kind: slot.kind, queryId: slot.query?.queryId ?? null, failed: reason });
           if (signal?.aborted || reason === 'GNEWS_DAILY_BUDGET') break;
+        }
+      }
+      // One foreign-issue English search after the regular slots, when a term is waiting (own budget).
+      let term = null; try { term = foreign(); } catch { term = null; }
+      if (term && !signal?.aborted) {
+        try {
+          reserve({ kind: 'foreign', inside: () => onForeignReserve(term) });
+          const found = toEntries(await call('search', { lang: 'en', sortby: 'publishedAt', q: term.query, ...keep }), 'gnews:foreign-en', at);
+          if (record) record(found, null);
+          try { onForeign(term, found); } catch {}
+          entries.push(...found); slots.push({ kind: 'foreign', queryId: null, entries: found.length });
+        } catch (error) {
+          const reason = /^GNEWS_[A-Z_0-9]+$/.test(error?.message ?? '') ? error.message : 'GNEWS_FAILED';
+          // Not attempted when the foreign budget refused it (nothing was sent); a sent request that failed is FAILED.
+          if (reason !== 'GNEWS_FOREIGN_BUDGET' && reason !== 'GNEWS_DAILY_BUDGET') { try { onForeign(term, null); } catch {} }
+          slots.push({ kind: 'foreign', queryId: null, failed: reason });
         }
       }
       if (!slots.some(s => !s.failed)) throw firstError ?? new Error('GNEWS_FAILED');

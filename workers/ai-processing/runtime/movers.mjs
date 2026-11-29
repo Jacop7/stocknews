@@ -1,6 +1,6 @@
 // Unexplained movers (docs/news-match-plan.md §2, owner 2026-11-29): during the KR window, a company whose change from the
 // previous close is at least 5% (KIS round, in memory) and that no recent news signal or today's DART filing explains is
-// searched by name — GNews (one moved-sector slot) and Finlight (one search every 15 minutes) — and, only when both
+// searched by name — GNews (one moved-sector slot) and Finlight (one search every 5 minutes, its own 45 a day) — and, only when both
 // answered with no result naming it, by Google (Serper), keeping only the company's own press/IR pages.
 // Stored: when each company was searched by which provider and the outcome (FOUND / NONE / FAILED) — never a price or change.
 import { namesInTitle } from './evidence-match.mjs';
@@ -68,7 +68,7 @@ export function officialLinks(links, mover, hosts, now) {
   });
 }
 
-// One mover step (service loop, every 15 minutes in the KR window): Finlight search for the largest unexplained mover that is
+// One mover step (service loop, every 5 minutes in the KR window): Finlight search for the largest unexplained mover that is
 // due, then Google for the largest one that is eligible. GNews takes its mover inside its own pass (gnewsMover below).
 export async function moverStep({ db, movers, index, finlight, google, record, importLinks, now = Date.now }) {
   ensureMoverTables(db);

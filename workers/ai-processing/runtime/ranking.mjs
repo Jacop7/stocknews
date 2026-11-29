@@ -2,6 +2,7 @@
 // freshness F and a stateless diagnostic preview. Pure functions except where a database is passed. Nothing here
 // reaches the cloud request (publish-map builds AI_DRAFT_V1 from known fields only) or the public home.
 import assert from 'node:assert/strict';
+import { sourceForSignal } from './foreign.mjs';
 import { outletDomain } from './store.mjs';
 import { namesInTitle } from './evidence-match.mjs';
 import { korean } from './news-report.mjs';
@@ -197,7 +198,14 @@ export function homePreview(db, now) {
   const row = r => ({ id: r.id, title: r.title, band: r.band, S: r.S, missingI: r.missingI, effectiveI: r.assessment?.effectiveI ?? null,
     grades: r.assessment ? Object.fromEntries(Object.entries(r.assessment.grades).map(([k, v]) => [k, v.grade])) : null,
     E: r.E, F: Math.round(r.F * 1000) / 1000, legacyTime: r.legacyTime,
-    news: { state: linkState(r, candidates, count(r.id, r.version)), ...(() => { try { return attentionDiagnostics(db, r.id, r.version, now); } catch { return {}; } })() } });
+    news: { state: linkState(r, candidates, count(r.id, r.version)), ...(() => { try { return attentionDiagnostics(db, r.id, r.version, now); } catch { return {}; } })(),
+      // Diagnostic only (foreign-issue plan §2): per linked news, the representative source — a STRONG English original
+      // before the Korean article — and related foreign coverage. Not part of the score, the state or the link count.
+      // Hosts and counts only (the preview carries no URLs).
+      sources: (() => { try { return db.prepare('SELECT signal_url FROM signal_issue_links WHERE issue_id=? AND issue_version=? ORDER BY signal_url').all(r.id, r.version).map(l => {
+        const s = sourceForSignal(db, l.signal_url, now), host = u => { try { return new URL(u).hostname; } catch { return null; } };
+        return { representative: host(s.representative), foreignOriginal: s.representative !== l.signal_url, related: s.related.length };
+      }); } catch { return []; } })() } });
   return { policy: view.policy, diagnostic: true, note: '진단용, 공개 순위 아님', at: new Date(now).toISOString(),
     ranked: view.ranked.map(row), sameStory: view.sameStory.map(r => ({ id: r.id, title: r.title })), invalid: view.invalid };
 }

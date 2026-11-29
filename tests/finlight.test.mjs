@@ -129,3 +129,26 @@ test('daily split: regular passes stop at 255 and skip page 2 from 230; company 
   await assert.rejects(client.search('삼성전자'), /FINLIGHT_BUDGET/, 'the 300 cap holds for searches');
   await assert.rejects(client.search('a"b'), /FINLIGHT_QUERY_INVALID/);
 }));
+
+test('split accounting from the next UTC day: regular 255 regardless of mover use, mover 45, total 300; the upgrade day keeps the shared rule', () => withStore(async store => {
+  const full = async () => ({ ok: true, json: async () => ({ articles: Array.from({ length: 100 }, (_, i) => art(i)) }) });
+  const day1 = new Date(NOW).toISOString().slice(0, 10), next = NOW + 86400000, day2 = new Date(next).toISOString().slice(0, 10);
+  const upgradeDay = createFinlightClient({ apiKey: KEY, db: store.db, fetchImpl: full, now: () => NOW });
+  assert.equal(store.db.prepare("SELECT value FROM finlight_meta WHERE key='split_from'").get().value, day2, 'split starts the next UTC day');
+  // Upgrade day: the shared rule — a total of 255 (mixed) stops regular passes, searches still go to 300.
+  store.db.prepare('INSERT INTO finlight_ledger VALUES (?,255)').run(day1);
+  await assert.rejects(upgradeDay.pass(), /FINLIGHT_BUDGET/);
+  await upgradeDay.search('삼성전자');
+  // Next day: 45 mover searches first; the mover share stops at 45.
+  const client = createFinlightClient({ apiKey: KEY, db: store.db, fetchImpl: full, now: () => next });
+  for (let i = 0; i < 45; i++) await client.search('SK하이닉스');
+  await assert.rejects(client.search('SK하이닉스'), /FINLIGHT_BUDGET/, 'mover stops at 45');
+  const set = regular => store.db.prepare('UPDATE finlight_ledger SET used=? WHERE day=?').run(45 + regular, day2);
+  // Page 2 is counted on regular use only: allowed at regular 229, refused from 230.
+  set(228); assert.equal((await client.pass()).partial, null);
+  assert.equal((await client.pass()).partial, 'FINLIGHT_BUDGET');
+  // Regular reaches 255 although 45 mover searches came first (total 300).
+  set(254); await client.pass();
+  assert.equal(store.db.prepare('SELECT used FROM finlight_ledger WHERE day=?').get(day2).used, 300);
+  await assert.rejects(client.pass(), /FINLIGHT_BUDGET/, 'total 300');
+}));

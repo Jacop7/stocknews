@@ -7,6 +7,8 @@ import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { isReportHost } from './routing.mjs';
 import { moverStep, gnewsMover, recordSearch, namesCompany, ensureMoverTables } from './movers.mjs';
 import { createSerperClient } from './google.mjs';
+import { loadForeignTerms, detectCandidates, linkCandidates, nextSearchTerm, reserveTermAttempt, recordTermSearch, cleanupForeign, foreignStatus } from './foreign.mjs';
+import { inWeekendQuiet } from './cadence.mjs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { BacklogStore } from './store.mjs';
 import { validateConfig } from './contracts.mjs';
@@ -34,7 +36,7 @@ const paths = { db: env.JUDOJU_AI_DB ?? '/ai/processing.sqlite', config: env.JUD
   telegram: env.JUDOJU_TELEGRAM_DB ?? '/collector/telegram-links.sqlite', web: env.JUDOJU_WEB_DB ?? '/collector/collection.sqlite',
   key: env.JUDOJU_AI_KEY_FILE ?? '/run/secrets/openai.key', dartKey: env.JUDOJU_DART_KEY_FILE ?? '/run/secrets/opendart.key', gnewsKey: env.JUDOJU_GNEWS_KEY_FILE ?? '/run/secrets/gnews.key', finlightKey: env.JUDOJU_FINLIGHT_KEY_FILE ?? '/run/secrets/finlight.key',
   kisAppkey: env.JUDOJU_KIS_APPKEY_FILE ?? '/run/secrets/kis-appkey.key', kisAppsecret: env.JUDOJU_KIS_APPSECRET_FILE ?? '/run/secrets/kis-appsecret.key', kisToken: env.JUDOJU_KIS_TOKEN ?? '/ai/kis-token.json', kisExchanges: env.JUDOJU_KIS_EXCHANGES ?? '/ai/kis-us-exchanges.json', googleKey: env.JUDOJU_GOOGLE_KEY_FILE ?? '/run/secrets/optional/serper.key',
-  usSectorMembers: new URL('../../../data/us-sector-members.json', import.meta.url),
+  usSectorMembers: new URL('../../../data/us-sector-members.json', import.meta.url), foreignTerms: new URL('../../../data/foreign-terms.json', import.meta.url),
   corpCodes: env.JUDOJU_DART_CORP_CODES ?? new URL('../../../data/dart-corp-codes.tsv', import.meta.url),
   sectorQueries: new URL('../../../data/sector-queries.json', import.meta.url), sectorMembers: new URL('../../../data/sector-members.json', import.meta.url),
   stockMaster: new URL('../../../data/stock-master.json', import.meta.url), sectorMoves: env.JUDOJU_SECTOR_MOVES ?? '/run/market/sector-moves.json', heartbeat: env.JUDOJU_AI_HEARTBEAT ?? '/ai/heartbeat', status: env.JUDOJU_AI_STATUS ?? '/ai/status.json' };
@@ -92,6 +94,8 @@ async function main() {
   log({ event: 'AI_SECTOR_NEWS', queries: sectorQueries ? sectorQueries.length : 0, marketData: Boolean(marketData), kis: Boolean(kis) });
   // Unexplained movers (docs/news-match-plan.md §2): names come from the company index, built at most every 10 minutes.
   ensureMoverTables(store.db);
+  let foreignTerms = null; try { foreignTerms = loadForeignTerms(readText(paths.foreignTerms)); } catch { foreignTerms = null; }
+  log({ event: 'AI_FOREIGN_TERMS', terms: foreignTerms ? foreignTerms.length : 0 });
   let moverIndex = null, moverIndexAt = 0;
   const companyIndex = () => { if (!moverIndex || Date.now() - moverIndexAt > 10 * 60_000) { moverIndex = buildCompanyIndex(loadConfig(), [...corpCodes.values()]); moverIndexAt = Date.now(); } return moverIndex; };
   const moverFor = () => { const view = kis?.current(); return view?.movers?.length ? gnewsMover(store.db, view.movers, companyIndex().names, Date.now()) : null; };
@@ -99,12 +103,20 @@ async function main() {
   let google = null;
   if (execute && existsSync(paths.googleKey)) { try { google = createSerperClient({ apiKey: readFileSync(paths.googleKey, 'utf8').trim(), signal: stop.signal }); } catch { log({ event: 'AI_GOOGLE_FAILED', reason: 'GOOGLE_KEY_INVALID' }); } }
   const gnews = execute && existsSync(paths.gnewsKey) ? createGnewsClient({ apiKey: readFileSync(paths.gnewsKey, 'utf8').trim(), db: store.db, signal: stop.signal,
-    queries: sectorQueries, market, mover: () => moverFor(), onMover: (company, found) => moverResult(company, found) }) : null;
+    queries: sectorQueries, market, mover: () => moverFor(), onMover: (company, found) => moverResult(company, found),
+    // Foreign-issue English searches: off in the weekend quiet window; the term's waiting Korean articles are linked at once.
+    // Reuse first: English results this pass just recorded are linked before a search term is chosen.
+    foreign: () => { if (!foreignTerms || inWeekendQuiet(Date.now())) return null; detectCandidates(store.db, foreignTerms, Date.now()); linkCandidates(store.db, foreignTerms, Date.now()); return nextSearchTerm(store.db, foreignTerms, Date.now()); },
+    onForeignReserve: term => reserveTermAttempt(store.db, term.termId, Date.now()),
+    onForeign: (term, found) => {
+      const at = Date.now(), linked = found === null ? 0 : linkCandidates(store.db, foreignTerms, at, { termId: term.termId, via: 'SEARCH' }).links;
+      recordTermSearch(store.db, term.termId, found === null ? 'FAILED' : linked ? 'FOUND' : 'NONE', at);
+    } }) : null;
   const gnewsLoop = gnews ? startGnewsLoop({ client: gnews, record: (entries, topic) => store.recordNewsSignals(entries, Date.now(), topic), log, signal: stop.signal, sleep: pause, every: () => gnewsEvery(Date.now()) }) : Promise.resolve();
   // Finlight Pro Light (2026-11-28): Korean news signals with tickers, every 10 minutes, its own background loop.
   const finlight = execute && existsSync(paths.finlightKey) ? createFinlightClient({ apiKey: readFileSync(paths.finlightKey, 'utf8').trim(), db: store.db, signal: stop.signal }) : null;
   const finlightLoop = finlight ? startFinlightLoop({ client: finlight, record: entries => store.recordNewsSignals(entries, Date.now()), log, signal: stop.signal, sleep: pause, every: () => finlightEvery(Date.now()) }) : Promise.resolve();
-  // Mover searches every 15 minutes while a fresh KR view exists (08:10–20:00 KST, open day): Finlight, then Google.
+  // Mover searches every 5 minutes while a fresh KR view exists (08:10–20:00 KST, open day): Finlight, then Google.
   const moverLoop = kis ? (async () => {
     while (!stop.signal.aborted) {
       const view = kis.current();
@@ -113,7 +125,7 @@ async function main() {
           record: entries => store.recordNewsSignals(entries, Date.now()), importLinks: links => store.importLinks(links, Date.now()) }) }); }
         catch { log({ event: 'AI_MOVERS_FAILED' }); }
       }
-      await pause(15 * 60_000).catch(() => {});
+      await pause(5 * 60_000).catch(() => {}); // every 5 minutes (foreign-issue plan §1)
     }
   })() : Promise.resolve();
   let nextImport = 0, nextDart = 0, nextMatch = 0, sources = null, matches = null, nextSources = 0;
@@ -146,6 +158,11 @@ async function main() {
         catch { log({ event: 'AI_ISSUE_MATCH_FAILED' }); }
         // Home ranking v2 R1: news signal → issue links for the diagnostic preview.
         try { log({ event: 'AI_SIGNAL_LINKS', ...linkSignals(store.db, loadConfig(), now) }); } catch { log({ event: 'AI_SIGNAL_LINKS_FAILED' }); }
+        // Foreign-issue candidates: detect, link from searches already made, clean up.
+        if (foreignTerms) {
+          try { log({ event: 'AI_FOREIGN', detected: detectCandidates(store.db, foreignTerms, now), ...linkCandidates(store.db, foreignTerms, now) }); cleanupForeign(store.db, now); }
+          catch { log({ event: 'AI_FOREIGN_FAILED' }); }
+        }
         nextMatch = now + importEvery;
       }
       let result;
@@ -159,7 +176,7 @@ async function main() {
       try { writeFileSync(paths.heartbeat, String(Date.now())); } catch { log({ event: 'AI_HEARTBEAT_FAILED' }); }
       // Per-source status (24 hours), refreshed once a minute.
       if (Date.now() >= nextSources) {
-        try { const m = market(); sources = { ...sourceStatus(store.db, Date.now()), market: { mode: m.mode, reason: m.reason, source: m.source ?? (m.mode === 'KR' ? 'UPLOAD' : null), kis: kis ? kis.status() : null, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
+        try { const m = market(); const base = sourceStatus(store.db, Date.now()); sources = { ...base, gnews: base.gnews ? { ...base.gnews, foreign24h: foreignTerms ? foreignStatus(store.db, Date.now()) : null } : base.gnews, market: { mode: m.mode, reason: m.reason, source: m.source ?? (m.mode === 'KR' ? 'UPLOAD' : null), kis: kis ? kis.status() : null, finishedAt: m.finishedAt ?? null, coverage: m.coverage ?? null, receivedAt: m.receivedAt ?? null } }; } catch { sources = null; }
         try { matches = matchStatus(store.db, Date.now()); } catch { matches = null; }
         nextSources = Date.now() + 60_000;
       }
