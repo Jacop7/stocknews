@@ -56,5 +56,17 @@ test('CLOUD16 rollback: clean restore, and refusal for live article, AI draft an
     reset(); db.ownerSql(`update private.real_mode set allowed_source_hosts=${arr(before)}, official_source_hosts=${arr(real.hosts)};`);
     assert.equal(run(), 'GUARD');
     assert.equal(allowedNow(), before.join(','), 'left as it was');
+
+    // The CLOUD16 forward SQL as generated (cloud-only identity/migration guards stripped): from the CLOUD15 state it
+    // applies; a report host already official, or any other pre-state, is refused before any change.
+    const forward = out.cloud.split('\n').filter(line => !/current_user<>'postgres'|environment_identity|schema_migrations/.test(line)).join('\n');
+    const runForward = () => { try { db.ownerSql(forward); return 'OK'; } catch (error) { return error.sqlState === 'P0001' ? 'GUARD' : 'OTHER:' + error.sqlState; } };
+    db.ownerSql(`update private.real_mode set allowed_source_hosts=${arr(before)}, official_source_hosts=${arr(real.hosts)};`);
+    assert.equal(runForward(), 'OK');
+    assert.equal(allowedNow(), out.allowed.join(','));
+    assert.equal(db.ownerSql("select array_to_string(official_source_hosts,',') from private.real_mode").trim(), out.official.join(','));
+    assert.equal(runForward(), 'GUARD', 'a second run stops at the pre-state guard');
+    db.ownerSql(`update private.real_mode set allowed_source_hosts=${arr(before)}, official_source_hosts=${arr([...real.hosts.slice(0, -1), real.reportHosts[0]])};`);
+    assert.equal(runForward(), 'GUARD', 'the CLOUD15 fingerprint no longer matches');
   } finally { await db.close(); }
 });

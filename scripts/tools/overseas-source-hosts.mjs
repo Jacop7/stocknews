@@ -61,7 +61,7 @@ set local statement_timeout='30s';
 select pg_advisory_xact_lock(hashtext('judoju-cloud-schema-change'));
 ${cloudGuard('CLOUD16', '20261129000110')}
 ${listsAre('CLOUD16_PRE', beforeAllowed, beforeOfficial)}
-  if (select count(*) from unnest(${arr(reportHosts)}::text[]) h where h=any((select official_source_hosts from private.real_mode where id=1))) <> 0 then raise exception 'CLOUD16_PRE_REPORT_OFFICIAL';end if;
+  if (select official_source_hosts && ${arr(reportHosts)}::text[] from private.real_mode where id=1) then raise exception 'CLOUD16_PRE_REPORT_OFFICIAL';end if;
 end$guard$;
 ${set(allowed, official)}
 do $post$
