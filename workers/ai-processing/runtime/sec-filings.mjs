@@ -18,7 +18,7 @@ import { parse } from 'parse5';
 
 export const SEC_EVERY = 2 * 3600_000, SEC_DISPATCH = 15_000, SEC_BACKOFF = 3600_000, INDEX_PER_SCAN = 2;
 export const FIRST_WINDOW = 48 * 3600_000, WINDOW = 7 * day, ITEMS = new Set(['1.01', '2.01', '2.02', '7.01', '8.01']);
-const API = 'data.sec.gov', API_GAP = 1000, SITE_GAP = 5000, REQUEST_MS = 10_000, JSON_BYTES = 4 * 1024 * 1024, INDEX_BYTES = 1024 * 1024, SKEW = 3600_000;
+const API = 'data.sec.gov', API_GAP = 1000, SITE_GAP = 5000, REQUEST_MS = 10_000, JSON_BYTES = 8 * 1024 * 1024, INDEX_BYTES = 1024 * 1024, SKEW = 3600_000;
 const DENIED = new Set([401, 403, 451]);
 const AGENT_TOKEN = 'JudojuNews';
 const kstDay = at => new Date(at + 9 * 3600_000).toISOString().slice(0, 10);
