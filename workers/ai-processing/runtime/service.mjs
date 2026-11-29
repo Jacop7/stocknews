@@ -17,6 +17,7 @@ import { validateConfig } from './contracts.mjs';
 import { createOriginalReader, createOriginalTransport } from './original.mjs';
 import { createCompanyFeedDiscovery, startCompanyFeedLoop } from './company-feeds.mjs';
 import { createOverseasFeeds } from './overseas-feeds.mjs';
+import { recordOpenDay } from './market-basis.mjs';
 import { createGnewsClient, startGnewsLoop, loadSectorQueries } from './gnews.mjs';
 import { loadMarketData, readMarket } from './market.mjs';
 import { createKisClient, startKisLoop, US_SECTOR_MEMBERS_SHA256, krOnlyInWindow } from './kis.mjs';
@@ -94,7 +95,7 @@ async function main() {
       master: JSON.parse(readText(paths.stockMaster)), members: JSON.parse(readText(paths.sectorMembers)), signal: stop.signal, pause,
       // US sector members only when the deployed file matches the pinned hash (otherwise no US moves; US mode stays oldest-first).
       usMembers: (() => { const t = readText(paths.usSectorMembers); return t && createHash('sha256').update(t).digest('hex') === US_SECTOR_MEMBERS_SHA256 ? JSON.parse(t) : null; })(),
-      exchangesFile: paths.kisExchanges }); }
+      exchangesFile: paths.kisExchanges, onOpenDay: (day, open, at) => recordOpenDay(store.db, day, open, at) }); }
     catch (error) { log({ event: 'AI_KIS_FAILED', reason: error?.message === 'KIS_KEY_INVALID' ? 'KIS_KEY_INVALID' : 'KIS_SETUP_FAILED' }); kis = null; }
   }
   // The old PC upload may only give KR inside 08:10–20:00 KST; outside it the basis is US whatever the upload says.

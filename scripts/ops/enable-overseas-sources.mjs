@@ -28,7 +28,7 @@ ordered.forEach((issuer, index) => {
     const source = { host: h.host, id: 'overseas-' + h.host.replace(/[^a-z0-9]+/g, '-'), version: VERSION, name: issuer.name, status: on ? 'ENABLED' : 'DISABLED',
       kind: 'OFFICIAL', basis: 'EXPLICIT_INTERNAL_REVIEW', publicationAuthorized: false, evidence: [EVIDENCE], expiresAt: null,
       revokedAt: existing?.revokedAt ?? null, retentionDays: 7, provenanceVerified: true, originGroupId: null, newsroomId: null, ownerGroupId: null,
-      feeds: h.feeds, issuerId: issuer.issuerId, country: issuer.country };
+      feeds: h.feeds, issuerId: issuer.issuerId, country: issuer.country, tickers: issuer.tickers };
     if (existing) Object.assign(existing, source); else { config.sources.push(source); added++; }
     if (on) enabled++;
   }

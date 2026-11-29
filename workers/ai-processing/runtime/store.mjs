@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { digest, canonical, day, urlKey, sourceGrant } from './contracts.mjs';
-import { ensureDeliveries, enqueueSubmit, enqueueWithdraw, releaseReportHolds } from './delivery.mjs';
+import { ensureDeliveries, enqueueSubmit, enqueueWithdraw, releaseReportHolds, releaseOverseasHolds } from './delivery.mjs';
 import { ensureReportTables } from './reports.mjs';
+import { marketBasisAt } from './market-basis.mjs';
 
 const decode = row => row ? { ...row, payload: JSON.parse(row.payload) } : null;
 // Retention (2026-11-26 user decision): an original's title/body is deleted as soon as its analysis is written
@@ -92,6 +93,8 @@ export class BacklogStore {
     ensureDeliveries(this.db);
     // Report drafts held before the owner approved their delivery are queued once after approval.
     releaseReportHolds(this.db, Date.now());
+    // Overseas drafts held before CLOUD16 (stage B exports only) are queued once after the switch is on.
+    releaseOverseasHolds(this.db, Date.now());
   }
   close() { this.db.close(); }
   transaction(callback) {
@@ -418,15 +421,29 @@ export class BacklogStore {
     // Every source link of every document a fact cites, with its role (PRIMARY original or REPORTED coverage); the
     // database still decides officialness from the host. Values, units and periods stay for the editor's evidence view.
     const sourcesOf = docId => (draft.source_refs ?? []).filter(source => source.docId === docId).map(source => ({ docId, url: source.url, role: source.role }));
+    // Overseas company documents (docs/overseas-company-plan.md rev 4 §4): a document every source of which is an overseas
+    // company host. An anchor fact links to Korean equities by itself: it cites a domestic document, or its subject is a
+    // domestic catalog company. A draft citing overseas documents is Korea-path verified only when it has an anchor and
+    // every impact cites one; otherwise its overseas-only facts stay unverified and the draft is held before delivery
+    // (the cloud intake requires every claim to be Korea-path verified).
+    const docSources = docId => this.db.prepare("SELECT json_extract(payload,'$.country') country,json_extract(payload,'$.issuerId') issuer FROM document_sources WHERE doc_id=?").all(docId);
+    const overseasDoc = docId => { const rows = docSources(docId); return rows.length > 0 && rows.every(row => row.country !== null); };
+    const overseasOnly = fact => fact.refs.length > 0 && fact.refs.every(ref => overseasDoc(ref.docId));
+    const anchor = fact => !overseasOnly(fact) || fact.subjectId !== null;
+    const anchors = new Set(facts.filter(anchor).map(fact => fact.id));
+    const anchored = anchors.size > 0 && (draft.impacts ?? []).every(item => (item.factIds ?? []).some(id => anchors.has(id)));
+    const foreignIssuers = [...new Set((draft.source_refs ?? []).flatMap(ref => docSources(ref.docId).map(row => row.issuer)).filter(Boolean))].sort();
     const snapshot = { format: 'AI_DRAFT_EXPORT_V1', issueId, version, storyKey, angleKey: draft.angleKey, draft, catalogRef, verifiedAt: now,
       facts: facts.map(fact => {
         const sources = [...new Map(fact.refs.flatMap(ref => sourcesOf(ref.docId)).map(source => [source.url, source])).values()];
         return { id: fact.id, subjectId: fact.subjectId, predicate: fact.predicate, value: fact.value, unit: fact.unit, period: fact.period,
-          statement: fact.statement, verificationClass: fact.verificationClass, independentlyVerified: true, koreaPathVerified: true, recordedAt: now,
+          statement: fact.statement, verificationClass: fact.verificationClass, independentlyVerified: true, koreaPathVerified: anchors.has(fact.id) || anchored, recordedAt: now,
           sources, sourceUrls: sources.map(source => source.url) };
       }),
       // Top level only, never inside draft: the cloud mapper builds AI_DRAFT_V1 from known fields and leaves it out.
       ...(ranking ? { ranking } : {}),
+      // Selection basis by time and trading calendar (market-basis.mjs); overseas issuers behind the draft (never company_refs).
+      marketBasis: marketBasisAt(this.db, now), ...(foreignIssuers.length ? { foreignIssuers } : {}),
       // Drafts over a broker report are marked for good (docs/report-plan.md §8): they are not delivered before approval.
       ...((draft.source_refs ?? []).some(ref => this.db.prepare("SELECT 1 FROM document_sources WHERE doc_id=? AND json_extract(payload,'$.kind')='REPORT'").get(ref.docId)) ? { hasReport: true } : {}) };
     const inserted = this.db.prepare("INSERT INTO draft_exports(issue_id,version,state,payload,created_at,expires_at) VALUES (?,?,'READY',?,?,?) ON CONFLICT(issue_id,version) DO NOTHING")

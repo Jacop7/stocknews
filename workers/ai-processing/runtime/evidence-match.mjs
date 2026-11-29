@@ -40,13 +40,20 @@ export function learnStockCodes(db, filings, now) {
 // Company names: catalog entities and DART watched names; company hosts: enabled official sources with one company.
 export function buildCompanyIndex(config, corpNames = []) {
   const names = new Set([...(config.catalog?.entities ?? []).map(e => e?.name), ...corpNames].filter(n => typeof n === 'string' && n.trim().length >= 2).map(n => n.trim()));
-  const hosts = new Map();
+  const hosts = new Map(), usTickers = new Map();
   for (const s of config.sources ?? []) {
     if (s?.kind !== 'OFFICIAL' || s.status !== 'ENABLED' || s.revokedAt || typeof s.host !== 'string') continue;
-    if (/(^|\.)dart\.fss\.or\.kr$/.test(s.host) || !names.has(s.name)) continue;
+    if (/(^|\.)dart\.fss\.or\.kr$/.test(s.host)) continue;
+    // Overseas company hosts (docs/overseas-company-plan.md §4) match by their issuer's English name.
+    if (Array.isArray(s.feeds) && typeof s.name === 'string' && s.name.trim().length >= 3) {
+      names.add(s.name.trim()); hosts.set(s.host.toLowerCase().replace(/^www\./, ''), s.name.trim());
+      if (s.country === 'US') for (const t of Array.isArray(s.tickers) ? s.tickers : []) usTickers.set(t, s.name.trim());
+      continue;
+    }
+    if (!names.has(s.name)) continue;
     hosts.set(s.host.toLowerCase().replace(/^www\./, ''), s.name);
   }
-  return { names: [...names].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)), hosts };
+  return { names: [...names].sort((a, b) => b.length - a.length || (a < b ? -1 : 1)), hosts, usTickers };
 }
 
 // Names in a headline. A name must not continue a preceding word; Latin names and two-letter Hangul names must also
@@ -112,6 +119,8 @@ export function matchIssues(db, index, now) {
       const named = new Set(namesInTitle(s.title, index.names));
       let tickers = []; try { tickers = JSON.parse(s.tickers ?? '[]'); } catch {}
       for (const t of Array.isArray(tickers) ? tickers : []) { const code = /^[A-Z]{2,8}:(\d{6})$/.exec(String(t))?.[1]; if (code && stocks.has(code)) named.add(stocks.get(code)); }
+      // US listings of overseas issuers (Finlight MIC form XNAS:AMD, XNYS:GM; also NASDAQ:/NYSE: names) name the issuer whose own host we read.
+      for (const t of Array.isArray(tickers) ? tickers : []) { const us = /^(?:XNAS|XNGS|XNMS|XNCM|XNYS|ARCX|XASE|BATS|XCBO|NASDAQ|NYSE|NYSEARCA|NYSEAMERICAN|AMEX|CBOE):([A-Z][A-Z0-9.]{0,6})$/.exec(String(t))?.[1]; if (us && index.usTickers?.has(us)) named.add(index.usTickers.get(us)); }
       if (named.size) issues++;
       for (const company of named) {
         for (const job of evidence.get(company) ?? []) {

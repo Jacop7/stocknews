@@ -73,6 +73,8 @@ export function institutionOf(source, document, config) {
   }
   if (GOV_HOSTS.has(host)) return 'gov:' + host;
   const grant = (config.sources ?? []).find(s => s.host === host && s.kind === 'OFFICIAL' && s.status === 'ENABLED' && !s.revokedAt);
+  // Overseas company press releases (docs/overseas-company-plan.md §4): the institution is the issuer.
+  if (grant && Array.isArray(grant.feeds) && typeof grant.issuerId === 'string') return 'issuer:' + grant.issuerId;
   const match = grant && typeof grant.name === 'string' ? entities.filter(e => e.name === grant.name) : [];
   return match.length === 1 ? 'company:' + match[0].id : null;
 }

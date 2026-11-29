@@ -85,7 +85,7 @@ export function computeUsMoves(pctByTicker, usMembers) {
 
 const code = (prefix, value) => prefix + '_' + (String(value ?? '').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 20) || 'UNKNOWN');
 
-export function createKisClient({ appkey, appsecret, tokenFile, master, members, fetchImpl = fetch, now = Date.now, signal, pause = async () => {}, strictMode = process.platform !== 'win32', timeoutMs = REQUEST_TIMEOUT_MS, usMembers = null, exchangesFile = null }) {
+export function createKisClient({ appkey, appsecret, tokenFile, master, members, fetchImpl = fetch, now = Date.now, signal, pause = async () => {}, strictMode = process.platform !== 'win32', timeoutMs = REQUEST_TIMEOUT_MS, usMembers = null, exchangesFile = null, onOpenDay = () => {} }) {
   if (!/^[A-Za-z0-9]{20,64}$/.test(appkey ?? '') || !/^[A-Za-z0-9+/=]{100,400}$/.test(appsecret ?? '') || appkey === appsecret) throw new Error('KIS_KEY_INVALID');
   const codes = master.companies.map(c => c.stockCode);
   let token = null, nextIssue = 0, current = null, last = { state: 'NOT_RUN', at: null }, tokenPersisted = null;
@@ -139,6 +139,8 @@ export function createKisClient({ appkey, appsecret, tokenFile, master, members,
     const row = Array.isArray(j.output) ? j.output.find(o => o?.bass_dt === day) : null;
     if (!row || !['Y', 'N'].includes(row.opnd_yn)) throw new Error('KIS_HOLIDAY_FORMAT');
     openDays.clear(); openDays.set(day, row.opnd_yn === 'Y');
+    // Kept durably too (market-basis.mjs): the selection basis of drafts follows the trading calendar.
+    try { onOpenDay(day, row.opnd_yn === 'Y', now()); } catch { /* the quote round does not depend on it */ }
     await pause(CALL_GAP_MS); // a fresh lookup counts toward the per-second limit
     return row.opnd_yn === 'Y';
   }

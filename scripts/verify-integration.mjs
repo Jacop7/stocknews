@@ -63,6 +63,8 @@ const checks = [
     'tests/foreign-issue.test.mjs',
     'tests/telegram-reports.test.mjs',
     'tests/overseas-feeds.test.mjs',
+    'tests/overseas-stage-b.test.mjs',
+    'tests/overseas-rollback-db.test.mjs',
     'tests/market-moves.test.mjs',
     'tests/naver-watch.test.mjs',
     'tests/naver-watch-files.test.mjs',

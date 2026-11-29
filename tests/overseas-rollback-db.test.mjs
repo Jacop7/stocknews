@@ -1,0 +1,60 @@
+// CLOUD16 rollback SQL against a fresh synthetic PostgreSQL (docs/overseas-company-plan.md §5): restores the CLOUD15 lists
+// from the exact CLOUD16 state, and refuses while a live article version, an unexpired AI draft or an editor draft of a
+// non-withdrawn issue still cites an overseas host. The cloud-only guards (postgres role, project identity, migration head,
+// schema_migrations record) are stripped; everything else runs as generated, including the writer locks.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { MainOwnedP4Postgres } from '../scripts/test-main-p4-integration.mjs';
+import { generate } from '../scripts/tools/overseas-source-hosts.mjs';
+
+const apply = readFileSync(new URL('../supabase/cloud/real-intake-dev/apply.sql', import.meta.url), 'utf8');
+const between = (text, start, end) => { const a = text.indexOf(start); const b = text.indexOf(end, a); assert.ok(a >= 0 && b > a, start); return text.slice(a, b + end.length); };
+const arr = list => `array[${list.map(h => `'${h}'`).join(',')}]`;
+
+test('CLOUD16 rollback: clean restore, and refusal for live article, AI draft and editor draft sources', { timeout: 120_000 }, async () => {
+  const out = generate(), real = JSON.parse(readFileSync(new URL('../data/real-source-hosts.json', import.meta.url), 'utf8'));
+  const before = [...real.hosts, ...real.reportHosts];
+  const body = out.rollback.split('\n').filter(line => !/current_user<>'postgres'|environment_identity|schema_migrations/.test(line)).join('\n');
+  const db = new MainOwnedP4Postgres('COLLECTOR_DB_CAPTURE_V1', 'workers/collectors/sql/collector_db_capture_v1.sql');
+  try {
+    await db.start();
+    db.ownerSql(`create schema private;
+      create table private.real_mode(id int primary key, allowed_source_hosts text[] not null, official_source_hosts text[] not null);
+      create table private.issues(id uuid primary key, publication_state text not null);
+      create table private.article_versions(id uuid primary key, issue_id uuid not null, public_body jsonb not null);
+      create table private.ai_draft_origin(issue_id uuid not null, sources jsonb not null, expires_at timestamptz not null);
+      create table private.editor_drafts(issue_id uuid primary key, content jsonb not null);
+      ${between(apply, 'create function private.real_source_url_ok(p_url text)', 'end$$;')}
+      ${between(apply, 'create function private.real_source_host(p_url text)', '$f$;')}`);
+    const reset = () => db.ownerSql(`truncate private.real_mode, private.issues, private.article_versions, private.ai_draft_origin, private.editor_drafts;
+      insert into private.real_mode values (1, ${arr(out.allowed)}, ${arr(out.official)});
+      insert into private.issues values ('00000000-0000-4000-8000-000000000001','DRAFT'), ('00000000-0000-4000-8000-000000000002','WITHDRAWN');`);
+    // The harness exposes the SQLSTATE only: P0001 is a raised guard. Each case fills exactly one store, so the branch is known.
+    const run = () => { try { db.ownerSql(body); return 'OK'; } catch (error) { return error.sqlState === 'P0001' ? 'GUARD' : 'OTHER:' + error.sqlState; } };
+    const allowedNow = () => db.ownerSql("select array_to_string(allowed_source_hosts,',') from private.real_mode").trim();
+    const ov = `https://${out.overseas[0]}/news/1`, src = `'[{"url":"${ov}","name":"x","role":"PRIMARY"}]'::jsonb`;
+
+    reset();
+    // A withdrawn issue citing an overseas host does not block.
+    db.ownerSql(`insert into private.article_versions values (gen_random_uuid(),'00000000-0000-4000-8000-000000000002', jsonb_build_object('sources', ${src}));`);
+    assert.equal(run(), 'OK');
+    assert.equal(allowedNow(), before.join(','));
+
+    for (const [setup, code] of [
+      [`insert into private.article_versions values (gen_random_uuid(),'00000000-0000-4000-8000-000000000001', jsonb_build_object('sources', ${src}));`, 'GUARD'],
+      [`insert into private.ai_draft_origin values ('00000000-0000-4000-8000-000000000001', ${src}, now() + interval '1 day');`, 'GUARD'],
+      [`insert into private.editor_drafts values ('00000000-0000-4000-8000-000000000001', jsonb_build_object('sources', ${src}));`, 'GUARD']]) {
+      reset(); db.ownerSql(setup);
+      assert.equal(run(), code);
+      assert.equal(allowedNow(), out.allowed.join(','), 'nothing changed');
+    }
+    // An expired AI draft no longer blocks.
+    reset(); db.ownerSql(`insert into private.ai_draft_origin values ('00000000-0000-4000-8000-000000000001', ${src}, now() - interval '1 day');`);
+    assert.equal(run(), 'OK');
+    // Not from the exact CLOUD16 state: refused before any change.
+    reset(); db.ownerSql(`update private.real_mode set allowed_source_hosts=${arr(before)}, official_source_hosts=${arr(real.hosts)};`);
+    assert.equal(run(), 'GUARD');
+    assert.equal(allowedNow(), before.join(','), 'left as it was');
+  } finally { await db.close(); }
+});

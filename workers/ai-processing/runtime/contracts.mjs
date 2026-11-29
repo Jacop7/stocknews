@@ -91,11 +91,12 @@ export function validateConfig(raw) {
     assert(typeof grant.provenanceVerified === 'boolean', 'INVALID_PROVENANCE');
     for (const id of ['originGroupId', 'newsroomId', 'ownerGroupId']) assert(grant[id] === null || typeof grant[id] === 'string' && grant[id].trim(), 'INVALID_PROVENANCE');
     // Overseas company feeds: 1-3 same-host paths, the issuer and its country (OFFICIAL sources only).
-    if (grant.feeds !== undefined || grant.issuerId !== undefined || grant.country !== undefined) {
+    if (grant.feeds !== undefined || grant.issuerId !== undefined || grant.country !== undefined || grant.tickers !== undefined) {
       assert(grant.kind === 'OFFICIAL', 'INVALID_OVERSEAS_SOURCE');
       assert(Array.isArray(grant.feeds) && grant.feeds.length >= 1 && grant.feeds.length <= 3 && grant.feeds.every(feedPathOk), 'INVALID_FEEDS');
       assert(typeof grant.issuerId === 'string' && /^[a-z]{2}-[a-z0-9-]{1,80}$/.test(grant.issuerId), 'INVALID_ISSUER');
       assert(['US', 'JP', 'TW', 'CN', 'HK', 'EU', 'OTHER'].includes(grant.country), 'INVALID_COUNTRY');
+      assert(grant.tickers === undefined || Array.isArray(grant.tickers) && grant.tickers.length <= 5 && grant.tickers.every(t => typeof t === 'string' && /^[A-Z][A-Z0-9.]{0,6}$/.test(t)), 'INVALID_TICKERS');
     }
   }
   return value;

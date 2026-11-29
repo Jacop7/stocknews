@@ -6,7 +6,7 @@
 // 90 days. Nothing here talks to the network; send functions come from the caller (see createPgIntakeClient).
 import { createHash } from 'node:crypto';
 import { canonical, day } from './contracts.mjs';
-import { toIntakePayload } from './publish-map.mjs';
+import { toIntakePayload, OVERSEAS_SOURCES_IN_CLOUD } from './publish-map.mjs';
 
 export const TARGET = 'cloud';
 // Delivery of drafts over broker reports (docs/report-plan.md §8, R4''): approved by the owner 2026-11-29 ("진행해줘"),
@@ -62,12 +62,35 @@ export function releaseReportHolds(db, now, approved = REPORT_DELIVERY_APPROVED)
   return released;
 }
 
+// Once overseas hosts are in the cloud allowlist (OVERSEAS_SOURCES_IN_CLOUD, docs/overseas-company-plan.md §5): a SUBMIT
+// held as SOURCE_MARKET_UNKNOWN is queued again once when its snapshot is still the issue's ready, unexpired latest
+// version and was built by the stage B exporter (it carries marketBasis and per-fact Korea path). Older snapshots stay
+// held: they must be verified and exported again (operator re-queue), never replayed.
+export function releaseOverseasHolds(db, now, approved = OVERSEAS_SOURCES_IN_CLOUD, map = toIntakePayload) {
+  if (!approved) return 0;
+  let released = 0;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    if (db.prepare("SELECT 1 FROM delivery_meta WHERE key='overseas_release_done'").get()) { db.exec('COMMIT'); return 0; }
+    for (const row of db.prepare(`SELECT d.effect_key,e.payload,e.expires_at FROM deliveries d JOIN draft_exports e ON e.issue_id=d.ai_issue_id AND e.version=d.ai_version
+        WHERE d.target=? AND d.operation='SUBMIT' AND d.state='FAILED' AND json_extract(d.result,'$.hold')='SOURCE_MARKET_UNKNOWN'
+          AND e.state='READY' AND e.expires_at>? AND json_extract(e.payload,'$.marketBasis') IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM draft_exports n WHERE n.issue_id=e.issue_id AND n.version>e.version)`).all(TARGET, now)) {
+      db.prepare('DELETE FROM deliveries WHERE target=? AND effect_key=?').run(TARGET, row.effect_key);
+      released += enqueueSubmit(db, JSON.parse(row.payload), now, row.expires_at, REPORT_DELIVERY_APPROVED, map) ? 1 : 0;
+    }
+    db.prepare("INSERT INTO delivery_meta(key,value) VALUES ('overseas_release_done',?)").run(now);
+    db.exec('COMMIT');
+  } catch (error) { if (db.isTransaction) db.exec('ROLLBACK'); throw error; }
+  return released;
+}
+
 // SUBMIT for one ready snapshot (called inside the snapshot's transaction). A snapshot the mapper holds is recorded
 // as FAILED with its reason and no content. Older never-sent SUBMITs of the same AI issue are superseded.
-export function enqueueSubmit(db, snapshot, now, snapshotExpiresAt = now + 30 * day, approved = REPORT_DELIVERY_APPROVED) {
+export function enqueueSubmit(db, snapshot, now, snapshotExpiresAt = now + 30 * day, approved = REPORT_DELIVERY_APPROVED, map = toIntakePayload) {
   // A mapping error never breaks the snapshot transaction: it is recorded like a hold.
   let mapped;
-  try { mapped = snapshot?.hasReport === true && !approved ? { hold: 'REPORT_DELIVERY_NOT_APPROVED' } : toIntakePayload(snapshot); } catch { mapped = { hold: 'MAPPING_FAILED' }; }
+  try { mapped = snapshot?.hasReport === true && !approved ? { hold: 'REPORT_DELIVERY_NOT_APPROVED' } : map(snapshot); } catch { mapped = { hold: 'MAPPING_FAILED' }; }
   const issue = snapshot.issueId, version = snapshot.version;
   const key = `ai:${issue}:${version}`;
   if (mapped.hold) {

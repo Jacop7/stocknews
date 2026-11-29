@@ -36,13 +36,21 @@ function localDayStart(date, timeZone) {
 const REAL_HOSTS = JSON.parse(readFileSync(new URL('../../../data/real-source-hosts.json', import.meta.url), 'utf8'));
 const OFFICIAL_HOSTS = new Set(REAL_HOSTS.hosts);
 const DOMESTIC_HOSTS = new Set([...REAL_HOSTS.hosts, ...(REAL_HOSTS.reportHosts ?? [])]);
+// Overseas company press-release hosts (data/overseas-issuers.json, migration 66 / CLOUD16): official (PRIMARY) sources
+// of their country's market. Accepted only once the cloud allowlist has them (OVERSEAS_SOURCES_IN_CLOUD); until then
+// a draft citing one is held like any unknown host.
+export const OVERSEAS_SOURCES_IN_CLOUD = false;
+const OVERSEAS_ALL = new Map(JSON.parse(readFileSync(new URL('../../../data/overseas-issuers.json', import.meta.url), 'utf8'))
+  .issuers.flatMap(issuer => issuer.hosts.map(h => [h.host, issuer.country])));
 // Limits of the intake check (migration 57); a draft beyond them is held, never trimmed.
 const LIMITS = { key_issues: 12, risks: 20, company_refs: 30, impacts: 30, schedule: 20, evidence: 10, conditions: 10, checks: 10, companies: 20 };
 
 // Keeps a key the DB accepts; anything else becomes a stable hash of itself.
 const safeKey = value => (typeof value === 'string' && KEY.test(value) ? value : 'h:' + sha(String(value)).slice(0, 40));
 
-export function toIntakePayload(snapshot) {
+export function toIntakePayload(snapshot, { overseas = OVERSEAS_SOURCES_IN_CLOUD } = {}) {
+  const OVERSEAS_HOSTS = overseas ? OVERSEAS_ALL : new Map();
+  const officialHost = name => OFFICIAL_HOSTS.has(name) || OVERSEAS_HOSTS.has(name);
   if (snapshot?.format !== 'AI_DRAFT_EXPORT_V1') return hold('EXPORT_FORMAT');
   const { issueId, version, draft, facts, catalogRef } = snapshot;
   if (!UUID.test(issueId ?? '') || !Number.isInteger(version) || version < 1) return hold('EXPORT_IDENTITY');
@@ -105,7 +113,7 @@ export function toIntakePayload(snapshot) {
 
   // Schedule: exact instants with an offset. VERIFIED only when every cited fact comes from PRIMARY links only (the
   // database requires official-original evidence and checks the host itself); otherwise UNVERIFIED.
-  const primaryOnly = id => { const fact = facts.find(item => item.id === id); return (fact?.sourceUrls ?? []).length > 0 && fact.sourceUrls.every(url => OFFICIAL_HOSTS.has(host(url))); };
+  const primaryOnly = id => { const fact = facts.find(item => item.id === id); return (fact?.sourceUrls ?? []).length > 0 && fact.sourceUrls.every(url => officialHost(host(url))); };
   const schedule = [], omitted = [];
   for (const [index, item] of (draft.schedule ?? []).entries()) {
     const evidence = known(item.factIds);
@@ -129,7 +137,17 @@ export function toIntakePayload(snapshot) {
   }
 
   const hosts = kept.map(source => host(source.url));
-  if (!hosts.every(name => DOMESTIC_HOSTS.has(name))) return hold('SOURCE_MARKET_UNKNOWN');
+  if (!hosts.every(name => DOMESTIC_HOSTS.has(name) || OVERSEAS_HOSTS.has(name))) return hold('SOURCE_MARKET_UNKNOWN');
+  // A snapshot citing an overseas host must come from the stage B exporter (marketBasis and per-fact Korea path); an older
+  // one is never sent, whichever path queues it (backfill, release or retry): it must be verified and exported again.
+  if (hosts.some(name => OVERSEAS_HOSTS.has(name)) && !['KR', 'FOREIGN_US'].includes(snapshot.marketBasis)) return hold('OVERSEAS_SNAPSHOT_REVERIFY');
+  // The cloud requires every claim to be Korea-path verified (docs/overseas-company-plan.md rev 4 §4): a draft whose
+  // overseas-only facts have no Korean anchor cannot be published, so it is held here.
+  if (outFacts.some(fact => !fact.korea_path_verified)) return hold('KOREA_PATH_FACT_REQUIRED');
+  // Source market from where the sources are; selection basis from the snapshot (time and trading calendar).
+  const countries = hosts.filter(name => OVERSEAS_HOSTS.has(name)).map(name => OVERSEAS_HOSTS.get(name));
+  const sourceMarket = !countries.length ? 'KR' : countries.length === hosts.length && countries.every(country => country === 'US') ? 'US' : 'GLOBAL';
+  const basis = snapshot.marketBasis === 'FOREIGN_US' ? 'FOREIGN_US' : 'KR';
   const payload = {
     format: 'AI_DRAFT_V1', ai_issue_id: issueId, ai_version: version, story_key: safeKey(snapshot.storyKey), angle_key: safeKey(snapshot.angleKey ?? draft.angleKey),
     catalog_ref: { registry: String(catalogRef?.registry ?? ''), sha256: String(catalogRef?.sha256 ?? '') },
@@ -138,8 +156,8 @@ export function toIntakePayload(snapshot) {
       key_issues: (draft.key_issues ?? []).map(item => item.text), risks: (draft.risks ?? []).map(item => item.text),
       article_kind: draft.article_kind, primary_sector_id: primarySector,
       primary_company_ref: draft.article_kind === 'COMPANY' ? draft.primary_company_ref ?? null : null, company_refs: draft.company_refs ?? [],
-      source_market: 'KR', selection_market_basis: 'KR',
-      sources: kept.map(source => ({ name: String(source.name ?? host(source.url)).slice(0, 100), url: source.url, role: OFFICIAL_HOSTS.has(host(source.url)) ? 'PRIMARY' : 'REPORTED' })),
+      source_market: sourceMarket, selection_market_basis: basis,
+      sources: kept.map(source => ({ name: String(source.name ?? host(source.url)).slice(0, 100), url: source.url, role: officialHost(host(source.url)) ? 'PRIMARY' : 'REPORTED' })),
       impacts, scenarios, schedule
     },
     facts: outFacts
