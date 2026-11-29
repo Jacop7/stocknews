@@ -6,6 +6,7 @@ import { DRAFT_DAYS } from './store.mjs';
 import { routeLink, isReportHost, isBrokerHost } from './routing.mjs';
 import { prose, reportTitle, reportDate, reportCompany, reportAnalyst, MIN_PROSE } from './report-text.mjs';
 import { gateReportTx, kstDay } from './reports.mjs';
+import { isQuarantined, quarantine } from './overseas-feeds.mjs';
 
 // Retryable read outcomes (full review 2026-11-29): a rate limit, a refusal that names a retry time, a server error or a
 // failed read is tried again later (15 min, 1 h, 4 h) instead of being held for good; after three tries it is held.
@@ -89,7 +90,7 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
       // A spent daily budget waits for the next KST day (the budget resets at KST midnight) instead of a re-check
       // every minute, so a busy queue does not log an event per job per minute.
       const nextKstMidnight = () => { const kst = now() + 9 * 3600_000; return kst - (kst % 86400000) + 86400000 - 9 * 3600_000; };
-      const modelHold = result => ['MODEL_DAILY_BUDGET', 'MODEL_REPORT_BUDGET'].includes(result.reason) ? settle(job.state, job.payload, result.reason, nextKstMidnight())
+      const modelHold = result => ['MODEL_DAILY_BUDGET', 'MODEL_REPORT_BUDGET', 'MODEL_OVERSEAS_BUDGET'].includes(result.reason) ? settle(job.state, job.payload, result.reason, nextKstMidnight())
         : result.reason === 'MODEL_EXECUTION_DISABLED' ? settle(job.state, job.payload, result.reason, now() + 60000)
         : result.reason === 'MODEL_RATE_LIMITED' ? settle(job.state, job.payload, result.reason, now() + 15 * 60000)
           : settle('HOLD_MODEL', job.payload, result.reason);
@@ -129,9 +130,14 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
             ? store.recordSignal(job, job.payload.fetchUrl, now()) : settle('EXCLUDED', job.payload, 'NEWS_OUTLET_NOT_COVERED');
           // A report link may move at most three times (counted from the Telegram link).
           if (telegramReport && (job.payload.redirects ?? 0) > 3) return settle('HOLD_ORIGINAL', job.payload, 'REDIRECT_LIMIT');
+          // Overseas company hosts (docs/overseas-company-plan.md §3): a quarantined host is not read; a refusal (401/403/451)
+          // of one of its articles quarantines the whole host at once and for good.
+          const overseasHost = Array.isArray(sourceGrant(config, job.payload.fetchUrl, now())?.feeds);
+          if (overseasHost && isQuarantined(store.db, host)) return settle('HOLD_ORIGINAL', job.payload, 'SOURCE_QUARANTINED');
           const original = await readOriginal({ url: job.payload.fetchUrl, redirects: job.payload.redirects, ...(telegramReport ? { maxRedirects: 3, report: true } : {}),
-            loadConfig: () => validateConfig(loadConfig()), expectedConfig, authorize: () => authority(),
+            loadConfig: () => validateConfig(loadConfig()), expectedConfig, authorize: () => authority() && !(overseasHost && isQuarantined(store.db, host)),
             reserveHost: (...args) => store.reserveHost(...args) });
+          if (overseasHost && original.reason === 'ACCESS_DENIED') { quarantine(store.db, host, now(), 'ARTICLE_DENIED'); return settle('HOLD_ORIGINAL', job.payload, 'ACCESS_DENIED'); }
           if (original.state === 'DEFER') return settle('FETCH', { ...job.payload, fetchUrl: original.url, redirects: original.redirects }, 'ORIGINAL_DEFERRED', original.nextAt);
           if (original.state !== 'ORIGINAL') return retryOrHold(original);
           assert(authority(), 'AUTHORITY_CHANGED');

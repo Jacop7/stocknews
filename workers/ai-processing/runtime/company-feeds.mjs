@@ -100,7 +100,7 @@ export function createCompanyFeedDiscovery({ transport, store, now = Date.now, s
   store.db.exec(`CREATE TABLE IF NOT EXISTS company_feeds(host TEXT PRIMARY KEY,next_at INTEGER NOT NULL,state TEXT NOT NULL,found INTEGER NOT NULL,updated_at INTEGER NOT NULL) STRICT`);
   // Hosts due for discovery: enabled OFFICIAL grants that are not DART (DART is read through its API).
   function dueHost(config, at) {
-    const hosts = config.sources.filter(s => s.kind === 'OFFICIAL' && s.status === 'ENABLED' && !s.revokedAt && !/(^|\.)dart\.fss\.or\.kr$/.test(s.host) && !isBrokerHost(s.host) && sourceGrant(config, `https://${s.host}/`, at)).map(s => s.host);
+    const hosts = config.sources.filter(s => s.kind === 'OFFICIAL' && s.status === 'ENABLED' && !s.revokedAt && !Array.isArray(s.feeds) && !/(^|\.)dart\.fss\.or\.kr$/.test(s.host) && !isBrokerHost(s.host) && sourceGrant(config, `https://${s.host}/`, at)).map(s => s.host);
     const next = new Map(store.db.prepare('SELECT host,next_at FROM company_feeds').all().map(r => [r.host, r.next_at]));
     return hosts.filter(h => (next.get(h) ?? 0) <= at).sort((a, b) => (next.get(a) ?? 0) - (next.get(b) ?? 0) || a.localeCompare(b))[0] ?? null;
   }

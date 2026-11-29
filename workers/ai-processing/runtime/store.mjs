@@ -22,6 +22,8 @@ export function outletDomain(host) {
 export const OUTLET_DAYS = 30;
 // Model calls over broker reports: at most 30 a KST day inside the overall daily cap (docs/report-plan.md §6).
 export const REPORT_DAILY_CALLS = 30;
+// Runs over an overseas company press release (docs/overseas-company-plan.md §4; stage A caps all of them).
+export const OVERSEAS_DAILY_CALLS = 20;
 export class BacklogStore {
   constructor(filename) {
     this.db = new DatabaseSync(filename, { timeout: 5000 });
@@ -372,6 +374,9 @@ export class BacklogStore {
       const ids = [...new Set(docIds)], marks = ids.map(() => '?').join(',');
       const budgetClass = ids.length && this.db.prepare(`SELECT 1 FROM document_sources WHERE doc_id IN (${marks}) AND json_extract(payload,'$.kind')='REPORT' LIMIT 1`).get(...ids) ? 'REPORT' : 'GENERAL';
       if (budgetClass === 'REPORT' && this.db.prepare("SELECT count(*) n FROM runs WHERE created_at>=? AND budget_class='REPORT'").get(midnight).n >= REPORT_DAILY_CALLS) return { state: 'HOLD', reason: 'MODEL_REPORT_BUDGET' };
+      const overseas = ids.length && this.db.prepare(`SELECT 1 FROM document_sources WHERE doc_id IN (${marks}) AND json_extract(payload,'$.country') IS NOT NULL LIMIT 1`).get(...ids);
+      if (overseas && this.db.prepare(`SELECT count(DISTINCT r.key) n FROM runs r JOIN run_documents d ON d.run_key=r.key JOIN document_sources s ON s.doc_id=d.doc_id
+          WHERE r.created_at>=? AND json_extract(s.payload,'$.country') IS NOT NULL`).get(midnight).n >= OVERSEAS_DAILY_CALLS) return { state: 'HOLD', reason: 'MODEL_OVERSEAS_BUDGET' };
       this.db.prepare("INSERT INTO runs(key,scope,stage,model,state,response,created_at,expires_at,budget_class) VALUES (?,?,?,?,'INTENT',NULL,?,?,?)").run(key, scope, stage, model, now, expiresAt, budgetClass);
       for (const id of new Set(docIds)) this.db.prepare('INSERT INTO run_documents VALUES (?,?)').run(key, id);
       return { state: 'DISPATCH_ONCE' };

@@ -37,6 +37,22 @@ export function sourceGrant(config, rawUrl, now) {
       grant.expiresAt !== null && Date.parse(grant.expiresAt) <= now) return null;
   return grant;
 }
+// Overseas feed paths (docs/overseas-company-plan.md §3): never the site root, a sitemap or a compressed file — checked on
+// the fully percent-decoded path with repeated slashes collapsed; anything that cannot be decoded is refused (fail closed).
+export function forbiddenPath(pathname) {
+  let path = String(pathname);
+  for (let i = 0; i < 4; i++) { let next; try { next = decodeURIComponent(path); } catch { return true; } if (next === path) break; path = next; if (i === 3) return true; }
+  // Printable ASCII only (no controls, DEL, C1 or other non-ASCII), no backslash, no dot segments.
+  if (!/^[\x21-\x7e]*$/.test(path) || path.includes('\\') || path.split('/').some(part => part === '.' || part === '..')) return true;
+  path = path.replace(/\/{2,}/g, '/');
+  return path === '/' || path === '' || /sitemap/i.test(path) || /\.gz$/i.test(path);
+}
+export function feedPathOk(path) {
+  if (typeof path !== 'string' || !/^\/(?!\/)[\x21-\x7e]{0,300}$/.test(path) || path.includes('\\') || path.includes('#')) return false;
+  // The raw path is checked before URL normalization (which would remove dot segments), then the normalized one.
+  if (forbiddenPath(path.split('?')[0])) return false;
+  try { return !forbiddenPath(new URL(path, 'https://h.invalid').pathname); } catch { return false; }
+}
 export function validateConfig(raw) {
   const value = JSON.parse(JSON.stringify(raw));
   assert(value.version === VERSION && value.mode === 'BACKLOG_ONLY', 'INVALID_RUNTIME_MODE');
@@ -54,7 +70,8 @@ export function validateConfig(raw) {
   }
   assert(value.models && ['triage', 'draft', 'verify'].every(stage => typeof value.models[stage] === 'string'), 'MODEL_CONFIG_REQUIRED');
   if (value.callModels) assert(value.models.draft && value.models.verify && value.models.draft !== value.models.verify, 'SEPARATE_VERIFIER_REQUIRED');
-  const sources = list(value.sources, 500);
+  // Up to 1,500 sources (overseas company feeds, docs/overseas-company-plan.md §3).
+  const sources = list(value.sources, 1500);
   value.documentOrigins ??= [];
   for (const origin of list(value.documentOrigins, 20000)) {
     urlKey(origin.url); assert(/^[a-f0-9]{64}$/.test(origin.bodyHash), 'INVALID_ORIGIN_HASH');
@@ -73,6 +90,13 @@ export function validateConfig(raw) {
     assert(grant.revokedAt === null || Number.isFinite(Date.parse(grant.revokedAt)), 'INVALID_REVOCATION');
     assert(typeof grant.provenanceVerified === 'boolean', 'INVALID_PROVENANCE');
     for (const id of ['originGroupId', 'newsroomId', 'ownerGroupId']) assert(grant[id] === null || typeof grant[id] === 'string' && grant[id].trim(), 'INVALID_PROVENANCE');
+    // Overseas company feeds: 1-3 same-host paths, the issuer and its country (OFFICIAL sources only).
+    if (grant.feeds !== undefined || grant.issuerId !== undefined || grant.country !== undefined) {
+      assert(grant.kind === 'OFFICIAL', 'INVALID_OVERSEAS_SOURCE');
+      assert(Array.isArray(grant.feeds) && grant.feeds.length >= 1 && grant.feeds.length <= 3 && grant.feeds.every(feedPathOk), 'INVALID_FEEDS');
+      assert(typeof grant.issuerId === 'string' && /^[a-z]{2}-[a-z0-9-]{1,80}$/.test(grant.issuerId), 'INVALID_ISSUER');
+      assert(['US', 'JP', 'TW', 'CN', 'HK', 'EU', 'OTHER'].includes(grant.country), 'INVALID_COUNTRY');
+    }
   }
   return value;
 }
