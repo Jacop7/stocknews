@@ -9,9 +9,10 @@ import { canonical, day } from './contracts.mjs';
 import { toIntakePayload } from './publish-map.mjs';
 
 export const TARGET = 'cloud';
-// Delivery of drafts over broker reports (docs/report-plan.md §8, R4''): off until the owner approves — that approval is a
-// separate change (cloud allowlist + this constant). The cloud intake also rejects them on its own allowlist.
-export const REPORT_DELIVERY_APPROVED = false;
+// Delivery of drafts over broker reports (docs/report-plan.md §8, R4''): approved by the owner 2026-11-29 ("진행해줘"),
+// after CLOUD15 added the report hosts to the cloud allowlist (applied 2026-11-29, version 20261129000110). Setting it back
+// to false holds new report drafts again; the cloud intake checks its own allowlist either way.
+export const REPORT_DELIVERY_APPROVED = true;
 export const SUBMIT_MAX_ATTEMPTS = 10, BATCH = 20, MAX_BACKOFF = 6 * 3600_000, KEEP_RECORDS = 90 * day;
 const sha = text => createHash('sha256').update(text).digest('hex');
 

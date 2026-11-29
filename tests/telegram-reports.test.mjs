@@ -109,19 +109,17 @@ test('model runs over a report document are REPORT runs, held to 30 a KST day in
   assert.equal(store.db.prepare("SELECT count(*) n FROM runs WHERE budget_class='REPORT'").get().n, REPORT_DAILY_CALLS);
 });
 
-test('drafts over a report are never delivered before approval: held at enqueue, refused by the sender', async t => {
-  assert.equal(REPORT_DELIVERY_APPROVED, false);
+test('report drafts: delivered once approved (owner 2026-11-29); held at enqueue whenever approval is off', async t => {
+  assert.equal(REPORT_DELIVERY_APPROVED, true);
+  const { base } = await import('./fixtures/ai-snapshot.mjs');
   const store = new BacklogStore(':memory:'); t.after(() => store.close());
-  assert.equal(enqueueSubmit(store.db, { issueId: 'i1', version: 1, hasReport: true }, NOW), true);
-  assert.equal(store.db.prepare('SELECT state,result FROM deliveries').get().state, 'FAILED');
-  assert.match(store.db.prepare('SELECT result FROM deliveries').get().result, /REPORT_DELIVERY_NOT_APPROVED/);
-  // A pending submission for a report export (queued by older code) is refused before any network call.
-  store.db.prepare("INSERT INTO draft_exports(issue_id,version,state,payload,created_at,expires_at) VALUES ('i2',1,'READY',?,?,?)").run(JSON.stringify({ hasReport: true }), NOW, NOW + day);
-  const request = JSON.stringify({ effectKey: 'e2', payload: {} });
-  store.db.prepare(`INSERT INTO deliveries(target,operation,ai_issue_id,ai_version,effect_key,request,request_sha256,state,next_attempt_at,expires_at,created_at,updated_at,attempts)
-    VALUES ('cloud','SUBMIT','i2',1,'e2',?,?,'PENDING',?,?,?,?,1)`).run(request, (await import('node:crypto')).createHash('sha256').update(request).digest('hex'), NOW, NOW + day, NOW, NOW);
-  let calls = 0; await deliver(store.db, { submit: async () => { calls++; return { state: 'ACCEPTED' }; }, withdraw: async () => ({}) }, NOW, { submitDue: true });
-  assert.equal(calls, 0);
+  const id = 'bbbbbbbb-1111-4111-8111-000000000001', off = 'bbbbbbbb-1111-4111-8111-000000000002';
+  assert.equal(enqueueSubmit(store.db, { ...base(), issueId: id, version: 1, hasReport: true }, NOW), true);
+  const row = store.db.prepare('SELECT state,request FROM deliveries WHERE ai_issue_id=?').get(id);
+  assert.equal(row.state, 'PENDING'); assert.ok(row.request);
+  assert.equal(enqueueSubmit(store.db, { ...base(), issueId: off, version: 1, hasReport: true }, NOW, NOW + 30 * day, false), true);
+  const held = store.db.prepare('SELECT state,result FROM deliveries WHERE ai_issue_id=?').get(off);
+  assert.equal(held.state, 'FAILED'); assert.match(held.result, /REPORT_DELIVERY_NOT_APPROVED/);
 });
 
 test('report wording: causal, advice and unattributed ratings are rejected in any order; attributed opinions pass', () => {
@@ -207,6 +205,9 @@ test('after approval, held report drafts that are still the ready latest version
   const { base } = await import('./fixtures/ai-snapshot.mjs');
   const store = new BacklogStore(':memory:'); t.after(() => store.close());
   const db = store.db, snap = (issueId, version) => ({ ...base(), issueId, version, hasReport: true });
+  // With approval on, opening the store already ran the one-time release (nothing was held); start this case afresh.
+  assert.ok(db.prepare("SELECT 1 FROM delivery_meta WHERE key='report_release_done'").get());
+  db.prepare("DELETE FROM delivery_meta WHERE key='report_release_done'").run();
   const put = (issue, version) => db.prepare("INSERT INTO draft_exports(issue_id,version,state,payload,created_at,expires_at) VALUES (?,?,'READY',?,?,?)")
     .run(issue, version, JSON.stringify(snap(issue, version)), NOW, NOW + day);
   const ids = ['aaaaaaaa-1111-4111-8111-000000000001', 'aaaaaaaa-1111-4111-8111-000000000002', 'aaaaaaaa-1111-4111-8111-000000000003', 'aaaaaaaa-1111-4111-8111-000000000004'];
