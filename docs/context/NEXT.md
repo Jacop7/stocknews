@@ -7,6 +7,7 @@
 - 확인: `sources.newsFacts`의 snapshots(제공자별)·attached·newsFacts, `holds`(NEWS_QUOTE_FORBIDDEN·NEWS_FACT_IN_HEADLINE·NEWS_SHARE_TOO_HIGH·REPORTED_FACT_UNATTRIBUTED) 건수. 인용 금지(2자 무관용)가 정상 초안을 많이 막으면 기준 재검토(계획 재검수).
 - 구독 확인 유효기한 2027-01-04: 그 전에 사용자에게 유료 결제 유지 재확인 → `data/news-outlets.json` `validThrough` 갱신(해시 갱신 포함).
 - 정식 서비스 전 미디어 저작권 변호사 검토 권고.
+- 한국경제·뉴스핌·연합뉴스 제외 유지(사용자 2026-11-30).
 
 ## SEC EDGAR (2026-11-30, `aeaefa4`)
 
