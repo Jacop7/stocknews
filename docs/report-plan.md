@@ -20,6 +20,10 @@
   - 증권사 자체 호스트(`provenanceVerified:true`): msg.ls-sec.co.kr(LS증권), home.imeritz.com(메리츠), www.iprovest.com(교보), bbn.kiwoom.com·www.kiwoom.com(키움), m.nhsec.com·download.nhqv.com(NH), money2.daishin.com(대신), www.hanwhawm.com(한화). `issuer` = 증권사 이름.
   - 중계 호스트(`provenanceVerified:false`): r.jayjoai.com(단축 링크 — 최종 목적지가 위 증권사 호스트면 그 증권사로 확인), report.jayjoai.com(제이조AI 자체 시장 리포트 — 신호·근거 연결에만 쓰고 기사 사실로는 쓰지 않음).
 - 새 리디렉션 목적지는 `REDIRECT_SOURCE_UNREGISTERED` 보류(상태에 호스트만), 추가는 같은 절차.
+- 추가(2026-11-30, 사용자 "텔레그램 모든 증권사 주소 등록해줘"): 텔레그램 리포트 링크에 나온 증권사 자체 호스트 10개(`data/report-hosts-extra.json`:
+  하나·SK·상상인·유진·현대차 2·삼성·흥국·한국투자, 그리고 처리기에는 11-29 승인으로 이미 있었으나 클라우드 목록에서 빠진 NH 모바일 — 이것은 기존 권한·버전 그대로, 클라우드 목록에만 추가). 각 호스트의 robots.txt를 그대로
+  따른다(하나 403·SK 리디렉션·상상인 HTML·NH 모바일 전체 차단은 등록해도 읽지 않음). 중계·모음 사이트(jayjoai)는 증권사가 아니므로 제외.
+  클라우드 CLOUD21(허용 목록에만 추가, 공식 아님). 이전에 `BROKER_SITE_NOT_ACCESSED`로 막힌 텔레그램 링크는 권한이 생기면 정비가 다시 대기열에 올림.
 
 ## §3 PDF·리포트 본문 추출
 - `pdfjs-dist@4.10.38` legacy 빌드(Apache-2.0). 배포 스크립트가 정확한 버전을 설치 스크립트 없이 받고, **npm 레지스트리 무결성 값(sha512)을 스크립트에 고정해 대조**, LICENSE·CMap 포함 여부 확인 후 이미지에 넣는다. 이미지 검사 단계에 네트워크 없이 고정 한글 PDF를 추출하는 smoke test 추가.

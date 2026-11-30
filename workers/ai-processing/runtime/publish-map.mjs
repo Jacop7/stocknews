@@ -35,7 +35,9 @@ function localDayStart(date, timeZone) {
 // CLOUD15) are accepted Korean sources too but never official: their sources are REPORTED. Any other host holds the draft.
 const REAL_HOSTS = JSON.parse(readFileSync(new URL('../../../data/real-source-hosts.json', import.meta.url), 'utf8'));
 const OFFICIAL_HOSTS = new Set(REAL_HOSTS.hosts);
-const DOMESTIC_HOSTS = new Set([...REAL_HOSTS.hosts, ...(REAL_HOSTS.reportHosts ?? [])]);
+// Broker report hosts added 2026-11-30 (data/report-hosts-extra.json, CLOUD21): Korean REPORTED sources like the first list.
+const REPORT_EXTRA = JSON.parse(readFileSync(new URL('../../../data/report-hosts-extra.json', import.meta.url), 'utf8')).hosts.map(item => item.host);
+const DOMESTIC_HOSTS = new Set([...REAL_HOSTS.hosts, ...(REAL_HOSTS.reportHosts ?? []), ...REPORT_EXTRA]);
 // Licensed news outlets (docs/news-facts-plan.md §2, §7): REPORTED sources of the Korean market, accepted only once the
 // cloud allowlist has them (CLOUD20) and the owner's news-facts decision stands (NEWS_FACTS_APPROVED); until then a draft
 // citing one is held like any unknown host.

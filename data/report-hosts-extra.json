@@ -1,0 +1,19 @@
+{
+ "format": "report-hosts-extra-v1",
+ "plan": "docs/report-plan.md §2 (same procedure for new hosts)",
+ "decision": "owner 2026-11-30: 텔레그램 모든 증권사 주소 등록해줘",
+ "note": "Broker-owned hosts that Telegram report links led to after the 2026-11-29 list. Only the linked document is read, under each host's robots.txt; relay or aggregator hosts (jayjoai) are not brokers and are not listed.",
+ "hosts": [
+  { "host": "file.hanaw.com", "name": "하나증권 리서치", "robots": "403 (reader holds ACCESS_DENIED)" },
+  { "host": "www.sks.co.kr", "name": "SK증권 리서치", "robots": "307 redirect (reader holds ROBOTS_UNAVAILABLE)" },
+  { "host": "www.sangsanginib.com", "name": "상상인증권 리서치", "robots": "200 text/html (reader holds ROBOTS_UNREADABLE)" },
+  { "host": "www.eugenefn.com", "name": "유진투자증권 리서치", "robots": "404 (allowed)" },
+  { "host": "mprod.hmsec.com", "name": "현대차증권 리서치", "robots": "User-agent * Allow /" },
+  { "host": "docs.hmsec.com", "name": "현대차증권 리서치", "robots": "404 (allowed)" },
+  { "host": "www.samsungpop.com", "name": "삼성증권 리서치", "robots": "User-agent * Allow /" },
+  { "host": "www.heungkuksec.co.kr", "name": "흥국증권 리서치", "robots": "404 (allowed)" },
+  { "host": "research.truefriend.com", "name": "한국투자증권 리서치", "robots": "404 (allowed)" },
+  { "host": "m.nhsec.com", "name": "NH투자증권 리서치", "robots": "User-agent * Disallow / (reader holds ROBOTS_DENIED); already enabled in the processor under the 2026-11-29 approval (keeps that grant and version telegram-report-20261129); this list only adds it to the cloud allowlist" }
+ ],
+ "checkedAt": "2026-11-30"
+}

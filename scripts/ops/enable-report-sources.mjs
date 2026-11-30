@@ -15,14 +15,19 @@ export const REPORT_HOSTS = [
   ['download.nhqv.com', 'NH투자증권 리서치', true], ['money2.daishin.com', '대신증권 리서치', true], ['www.hanwhawm.com', '한화투자증권 리서치', true],
   ['r.jayjoai.com', '제이조AI 링크', false], ['report.jayjoai.com', '제이조AI 리포트', false],
 ];
+// Hosts added 2026-11-30 (owner: 텔레그램 모든 증권사 주소 등록해줘), data/report-hosts-extra.json; all broker-owned. A host
+// already approved on 2026-11-29 (m.nhsec.com) keeps that grant; only the new hosts get version telegram-report-20261130.
+const EXTRA = JSON.parse(readFileSync(new URL('../../data/report-hosts-extra.json', import.meta.url), 'utf8')).hosts;
+const EVIDENCE_EXTRA = 'USER_APPROVED_20261130: 텔레그램에 올라온 모든 증권사 리포트 주소 등록(사용자 "텔레그램 모든 증권사 주소 등록해줘"). 2026-11-29 기준과 같이 그 링크 하나만 열고 robots.txt를 따름, 사이트 순회 없음, 원문 7일, 재배포 없음.';
+for (const item of EXTRA) if (!REPORT_HOSTS.some(([host]) => host === item.host)) REPORT_HOSTS.push([item.host, item.name, true, 'telegram-report-20261130', EVIDENCE_EXTRA]);
 const base = { kind: 'REPORT', basis: 'EXPLICIT_INTERNAL_REVIEW', publicationAuthorized: false, expiresAt: null, revokedAt: null, retentionDays: 7,
   originGroupId: null, newsroomId: null, ownerGroupId: null };
 const changed = [];
-for (const [host, name, verified] of REPORT_HOSTS) {
+for (const [host, name, verified, version = VERSION, evidence = EVIDENCE] of REPORT_HOSTS) {
   let source = config.sources.find(s => s.host === host);
   if (source && source.kind !== 'REPORT') throw new Error('HOST_NOT_REPORT ' + host);
   if (!source) { source = { host, id: 'telegram-report-' + host.replace(/[^a-z0-9]+/g, '-') }; config.sources.push(source); }
-  Object.assign(source, base, { name, status: 'ENABLED', version: VERSION, evidence: [EVIDENCE], provenanceVerified: verified });
+  Object.assign(source, base, { name, status: 'ENABLED', version, evidence: [evidence], provenanceVerified: verified });
   changed.push(host);
 }
 if (!process.argv.includes('--dry-run')) writeFileSync(file, JSON.stringify(config, null, 1) + '\n');

@@ -600,7 +600,9 @@ export class BacklogStore {
       // A Telegram report link kept as a report signal stays held (news-match plan §3: reports are not read in stage 1).
       // A Telegram report link held for want of a REPORT grant is woken once such a grant exists.
       if (config?.readOriginals) for (const row of this.db.prepare(`SELECT j.id,j.payload FROM jobs j WHERE j.state='HOLD_ORIGINAL' AND
-          (SELECT e.reason FROM events e WHERE e.job_id=j.id ORDER BY e.id DESC LIMIT 1)='REPORT_GRANT_REQUIRED'`).all()) {
+          ((SELECT e.reason FROM events e WHERE e.job_id=j.id ORDER BY e.id DESC LIMIT 1)='REPORT_GRANT_REQUIRED' OR
+          -- A Telegram link to a broker host held before that host had a REPORT grant (report-hosts-extra, 2026-11-30).
+          (SELECT e.reason FROM events e WHERE e.job_id=j.id ORDER BY e.id DESC LIMIT 1)='BROKER_SITE_NOT_ACCESSED' AND EXISTS(SELECT 1 FROM link_origins o WHERE o.job_id=j.id AND o.via='TELEGRAM'))`).all()) {
         const url = JSON.parse(row.payload).fetchUrl;
         if (sourceGrant(config, url, now)?.kind !== 'REPORT') continue;
         this.db.prepare("UPDATE jobs SET state='FETCH',next_at=?,lease=NULL,lease_until=0 WHERE id=? AND state='HOLD_ORIGINAL'").run(now, row.id);

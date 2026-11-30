@@ -191,3 +191,34 @@ test('CLOUD20 (news outlet hosts): forward from CLOUD19 (allowed only), rollback
     assert.equal(allowedNow(), out.before.allowed.join(','));
   } finally { await db.close(); }
 });
+
+test('CLOUD21 (broker report hosts): forward from CLOUD20 (allowed only), rollback refused while a draft cites one', { timeout: 120_000 }, async () => {
+  const { generate: sec } = await import('../scripts/tools/report-extra-hosts.mjs');
+  const out = sec(), strip = sql => sql.split('\n').filter(line => !/current_user<>'postgres'|environment_identity|schema_migrations/.test(line)).join('\n');
+  const db = new MainOwnedP4Postgres('COLLECTOR_DB_CAPTURE_V1', 'workers/collectors/sql/collector_db_capture_v1.sql');
+  try {
+    await db.start();
+    db.ownerSql(`create schema private;
+      create table private.real_mode(id int primary key, allowed_source_hosts text[] not null, official_source_hosts text[] not null);
+      create table private.issues(id uuid primary key, publication_state text not null);
+      create table private.article_versions(id uuid primary key, issue_id uuid not null, public_body jsonb not null);
+      create table private.ai_draft_origin(issue_id uuid not null, sources jsonb not null, expires_at timestamptz not null);
+      create table private.editor_drafts(issue_id uuid primary key, content jsonb not null);
+      ${between(apply, 'create function private.real_source_url_ok(p_url text)', 'end$$;')}
+      ${between(apply, 'create function private.real_source_host(p_url text)', '$f$;')}
+      insert into private.real_mode values (1, ${arr(out.before.allowed)}, ${arr(out.before.official)});
+      insert into private.issues values ('00000000-0000-4000-8000-000000000001','DRAFT');`);
+    const run = sql => { try { db.ownerSql(strip(sql)); return 'OK'; } catch (error) { return error.sqlState === 'P0001' ? 'GUARD' : 'OTHER:' + error.sqlState; } };
+    const allowedNow = () => db.ownerSql("select array_to_string(allowed_source_hosts,',') from private.real_mode").trim();
+    assert.equal(run(out.cloud), 'OK');
+    assert.equal(allowedNow(), out.allowed.join(','));
+    assert.equal(db.ownerSql("select array_to_string(official_source_hosts,',') from private.real_mode").trim(), out.before.official.join(','), 'official list unchanged');
+    assert.equal(run(out.cloud), 'GUARD', 'a second run stops at the pre-state guard');
+    db.ownerSql(`insert into private.ai_draft_origin values ('00000000-0000-4000-8000-000000000001', '[{"url":"https://www.eugenefn.com/common/files/amail/x.pdf","name":"FR","role":"PRIMARY"}]'::jsonb, now() + interval '1 day');`);
+    assert.equal(run(out.rollback), 'GUARD');
+    assert.equal(allowedNow(), out.allowed.join(','), 'nothing changed');
+    db.ownerSql('delete from private.ai_draft_origin;');
+    assert.equal(run(out.rollback), 'OK');
+    assert.equal(allowedNow(), out.before.allowed.join(','));
+  } finally { await db.close(); }
+});
