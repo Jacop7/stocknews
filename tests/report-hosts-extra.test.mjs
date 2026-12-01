@@ -68,3 +68,18 @@ test('every added host is granted by the enable script: new ones under the 2026-
   assert.ok(legacy.includes('m.nhsec.com'));
   assert.ok(extra.filter(item => !legacy.includes(item.host)).length === extra.length - 1, 'only m.nhsec.com was already approved');
 });
+
+test('a PDF sent as application/octet-stream is read as a PDF only when its bytes are a PDF', async () => {
+  const { createOriginalReader } = await import('../workers/ai-processing/runtime/original.mjs');
+  const { digest } = await import('../workers/ai-processing/runtime/contracts.mjs');
+  const cfg = validateConfig({ ...config(), sources: [...config().sources, { host: 'www.heungkuksec.co.kr', id: 'r-hk', version: 'v', name: '흥국증권 리서치', status: 'ENABLED', kind: 'REPORT',
+    basis: 'EXPLICIT_INTERNAL_REVIEW', publicationAuthorized: false, evidence: ['test'], expiresAt: null, revokedAt: null, retentionDays: 7, provenanceVerified: true, originGroupId: null, newsroomId: null, ownerGroupId: null }] });
+  const url = 'https://www.heungkuksec.co.kr/download.do?type=Board&key=31729';
+  const text = '흥국증권 리서치 보고서 본문입니다. '.repeat(10);
+  const read = body => createOriginalReader({ now: () => stamp, loadRobots: () => ({ body: '', delay: 0, until: stamp + day }),
+    extractPdf: async () => ({ text, title: 't', pages: 1, creationDate: '' }),
+    transport: async () => ({ status: 200, contentType: 'application/octet-stream', body }) })
+    ({ url, report: true, loadConfig: () => cfg, expectedConfig: digest(cfg), authorize: () => true, reserveHost: () => ({ allowed: true }) });
+  assert.equal((await read(Buffer.from('%PDF-1.7 ...'))).state, 'ORIGINAL');
+  assert.equal((await read(Buffer.from('PK\u0003\u0004 zip'))).reason, 'UNSUPPORTED_ORIGINAL_TYPE');
+});

@@ -206,7 +206,10 @@ export function createOriginalReader({ transport = createOriginalTransport(), no
         return { state: 'DEFER', nextAt: now() + 5000, url: nextUrl, redirects: redirects + 1 };
       }
       if (response.status !== 200) return { state: 'HOLD', reason: 'ORIGINAL_HTTP_' + response.status };
-      if (/application\/pdf/i.test(response.contentType ?? '')) {
+      // Some broker download endpoints send a PDF as a generic binary (application/octet-stream, e.g. 흥국증권 download.do);
+      // it is read as a PDF only when the bytes themselves start with the PDF signature.
+      const pdfBytes = /^application\/(?:octet-stream|x-download|force-download)(?:;|$)/i.test(response.contentType ?? '') && Buffer.isBuffer(response.body) && response.body.subarray(0, 5).toString('latin1') === '%PDF-';
+      if (/application\/pdf/i.test(response.contentType ?? '') || pdfBytes) {
         if (!extractPdf) return { state: 'HOLD', reason: 'PDF_EXTRACTOR_REQUIRED' };
         const result = await extractPdf(response.body);
         // The extractor container answered with a reason (unreadable, too large, killed by its limits): held.
