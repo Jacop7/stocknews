@@ -26,7 +26,7 @@
   클라우드 CLOUD21(허용 목록에만 추가, 공식 아님). 이전에 `BROKER_SITE_NOT_ACCESSED`로 막힌 텔레그램 링크는 권한이 생기면 정비가 다시 대기열에 올림.
 
 ## §3 PDF·리포트 본문 추출
-- (2026-12-01) 일부 증권사 다운로드 주소(흥국증권 download.do)는 PDF를 application/octet-stream으로 보낸다. 내용이 PDF 서명(%PDF-)으로 시작할 때만 PDF로 읽는다.
+- (2026-12-01) 일부 증권사 다운로드 주소(흥국증권 download.do)는 PDF를 application/octet-stream으로 보낸다. 내용이 PDF 서명(%PDF-)으로 시작할 때만 PDF로 읽는다. 다만 흥국증권 서버는 처리기(AWS 서울)에서의 접속을 받지 않아(연결 시간 초과, 2026-12-01 확인) 실제로는 읽히지 않는다. 우회 경로는 쓰지 않는다.
 - 열람 전용 뷰어(삼성·한국투자 streamdocs, 현대차 Synap 이미지 변환·앱 화면)는 페이지에 문서가 없고 뷰어 내부 API로만 내용을 준다. 증권사가 파일 대신 열람만 허용한 것으로 보고 내부 API를 쓰지 않는다(보류 유지).
 - `pdfjs-dist@4.10.38` legacy 빌드(Apache-2.0). 배포 스크립트가 정확한 버전을 설치 스크립트 없이 받고, **npm 레지스트리 무결성 값(sha512)을 스크립트에 고정해 대조**, LICENSE·CMap 포함 여부 확인 후 이미지에 넣는다. 이미지 검사 단계에 네트워크 없이 고정 한글 PDF를 추출하는 smoke test 추가.
 - 격리: 파싱은 `worker_threads` 작업자에서, `resourceLimits`(old space 256MB), 20초 뒤 `terminate()`(강제 종료), 입력은 `Uint8Array`만. 옵션: `isEvalSupported:false`, `disableFontFace:true`, `useWorkerFetch:false`, `useSystemFonts:false`, 로컬 `cMapUrl`·`cMapPacked:true`, `standardFontDataUrl` 로컬. 앞 12쪽, 텍스트 항목 20만 개·본문 4만 자·6만 바이트 한도. 암호화·손상 PDF는 `PDF_UNREADABLE` 보류(재시도 없음), 시간 초과·메모리 초과는 `PDF_EXTRACT_LIMIT` 보류.
