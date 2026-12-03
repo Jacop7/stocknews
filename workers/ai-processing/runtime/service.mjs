@@ -76,7 +76,13 @@ async function main() {
   // An outlet the configuration excludes (earlier media decisions, deletion requests) is never stored as a news snapshot.
   store.newsAllowed = url => { try { return Boolean(sourceGrant(loadConfig(), url, Date.now())); } catch { return false; } };
   const newsProviders = new Set([...(existsSync(paths.gnewsKey) ? ['gnews'] : []), ...(existsSync(paths.finlightKey) ? ['finlight'] : [])]);
-  const processor = createBacklogProcessor({ store, loadConfig, model, readOriginal, resolveLink: createLinkResolver(robots), reports, newsProviders });
+  // Each official triage (a few dozen a day) first runs the issue match over current data, so the news matched to it is
+  // attached (no throttle: a pass skipped for a job listed since would cache that triage without its news).
+  const matchNow = () => {
+    try { matchIssues(store.db, buildCompanyIndex(loadConfig(), [...corpCodes.values()]), Date.now()); }
+    catch (error) { log({ event: 'AI_TRIAGE_MATCH_FAILED' }); throw error; }
+  };
+  const processor = createBacklogProcessor({ store, loadConfig, model, readOriginal, resolveLink: createLinkResolver(robots), reports, newsProviders, matchNow });
   const stop = new AbortController(); process.once('SIGTERM', () => stop.abort()); process.once('SIGINT', () => stop.abort());
   log({ event: 'AI_SERVICE_START', execute, readOriginals: initial.readOriginals, callModels: initial.callModels, maxDailyCalls: initial.maxDailyCalls, dart: Boolean(dart), watchedCompanies: corpCodes.size });
   // Company press/newsroom/IR feeds (2026-11-28): a separate background loop (one host per minute, each host once a

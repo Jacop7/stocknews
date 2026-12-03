@@ -40,7 +40,7 @@ export function rankingRecord({ grades, support, facts, documents, triage, draft
   return { policy: RANKING_POLICY, assessment, assessmentError, evidence, institutionBasis: { catalogVersion: config.catalog.version, configHash } };
 }
 // reports: { master, names } for Telegram broker reports (docs/report-plan.md); without it reports stay unread signals.
-export function createBacklogProcessor({ store, readOriginal, resolveLink, model, loadConfig, now = Date.now, reports = null, newsPlan = currentPlan, newsProviders = new Set(['gnews', 'finlight']) }) {
+export function createBacklogProcessor({ store, readOriginal, resolveLink, model, loadConfig, now = Date.now, reports = null, newsPlan = currentPlan, newsProviders = new Set(['gnews', 'finlight']), matchNow = null }) {
   async function executeModel(job, stage, input, config, authorize, retentionUntil = job.expires_at, documentIds = [job.payload.docId]) {
     if (!config.callModels) return hold('MODEL_EXECUTION_DISABLED');
     if (!authorize()) return hold('AUTHORITY_CHANGED');
@@ -184,6 +184,15 @@ export function createBacklogProcessor({ store, readOriginal, resolveLink, model
           // listed outlets (their licensed title and summary, stored as documents; no page request, no extra model call).
           let newsDocs = [];
           if (document.sources.some(source => source.kind === 'OFFICIAL')) {
+            // The news → evidence match pass runs every 10 minutes, while a new filing is usually triaged within minutes of
+            // being listed (observed 2026-12-03: every matched official triage ran before its match). Match first.
+            // A failed pass defers the triage (5 minutes, at most 3 times) rather than caching a triage without its news.
+            if (matchNow) {
+              try { matchNow(); } catch {
+                const tries = Number.isSafeInteger(job.payload.newsMatchTries) ? job.payload.newsMatchTries : 0;
+                if (tries < 3) return settle('TRIAGE', { ...job.payload, newsMatchTries: tries + 1 }, 'NEWS_MATCH_DEFERRED', now() + 5 * 60_000);
+              }
+            }
             const plan = newsPlan(), ids = [];
             for (const snap of snapshotsForJob(store.db, job.id, now(), plan, newsProviders)) {
               const grant = sourceGrant(config, snap.url, now());

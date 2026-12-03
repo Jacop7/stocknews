@@ -9,7 +9,7 @@ import { BacklogStore } from '../workers/ai-processing/runtime/store.mjs';
 import { createBacklogProcessor } from '../workers/ai-processing/runtime/pipeline.mjs';
 import { newsPlan, subscriptionActive, normalizeNews, saveSnapshot, copiesNews, quotesNews, quotedSpans, projectTriage, selectNews,
   purgeNewsDocuments, NEWS_OUTLETS_SHA256, ensureNewsTables } from '../workers/ai-processing/runtime/news-facts.mjs';
-import { ensureMatchTables } from '../workers/ai-processing/runtime/evidence-match.mjs';
+import { ensureMatchTables, matchIssues, buildCompanyIndex } from '../workers/ai-processing/runtime/evidence-match.mjs';
 import { sourceGrant, fetchGrant, validateConfig, day } from '../workers/ai-processing/runtime/contracts.mjs';
 import { createOriginalReader } from '../workers/ai-processing/runtime/original.mjs';
 import { validateTriage } from '../workers/ai-processing/runtime/editorial.mjs';
@@ -124,7 +124,7 @@ test('projection: at most 3 news documents after officials; unselected news refs
   assert.deepEqual(p.impacts.map(i => i.factIds), [['o', 'k']]);
 });
 
-function harness(t, { draftPatch } = {}) {
+function harness(t, { draftPatch, lateMatch = false, failMatch = 0 } = {}) {
   const store = new BacklogStore(':memory:'); t.after(() => { try { store.close(); } catch {} });
   const settings = config(); settings.sources[0].kind = 'OFFICIAL'; settings.sources[0].name = '오리온전자'; settings.sources.push(newsGrant());
   let time = stamp; const requests = [], fetched = [];
@@ -148,7 +148,10 @@ function harness(t, { draftPatch } = {}) {
     }
     return verification(request.input);
   };
-  const processor = createBacklogProcessor({ store, loadConfig: () => settings, model, now: () => time, newsPlan: () => plan,
+  let matchCalls = 0;
+  // The real match pass over the stored job and news signal (the company host of the official grant names 오리온전자).
+  const matchNow = lateMatch ? () => { matchCalls++; if (matchCalls <= failMatch) throw new Error('SQLITE_BUSY'); matchIssues(store.db, buildCompanyIndex(settings), time); } : null;
+  const processor = createBacklogProcessor({ store, loadConfig: () => settings, model, now: () => time, newsPlan: () => plan, matchNow,
     readOriginal: async request => { fetched.push(request.url); return original(originalText, request.url); } });
   ensureMatchTables(store.db);
   const add = () => {
@@ -156,10 +159,10 @@ function harness(t, { draftPatch } = {}) {
     const job = store.db.prepare('SELECT id FROM jobs').get().id;
     store.recordNewsSignals([{ sourceId: 'finlight:kr', url: NEWS_URL, title: NEWS_TITLE, summary: NEWS_SUMMARY, lastSeen: time, expiresAt: time + day }], time);
     saveSnapshot(store.db, { sourceId: 'finlight:kr', url: NEWS_URL, title: NEWS_TITLE, summary: NEWS_SUMMARY, lastSeen: time }, time, plan);
-    store.db.prepare('INSERT INTO issue_matches VALUES (?,?,?,?,?,?)').run(NEWS_URL, 'orion', job, 'name', time, time + day);
+    if (!lateMatch) store.db.prepare('INSERT INTO issue_matches VALUES (?,?,?,?,?,?)').run(NEWS_URL, 'orion', job, 'name', time, time + day);
   };
   const drain = async (count = 4) => { const out = []; for (let i = 0; i < count; i++) out.push(await processor.step()); return out; };
-  return { store, settings, requests, fetched, add, drain, advance: v => { time += v; }, now: () => time };
+  return { store, settings, requests, fetched, add, drain, matchCalls: () => matchCalls, advance: v => { time += v; }, now: () => time };
 }
 
 test('pipeline: an official triage sees the matched news (one triage call), the news fact reaches the draft as REPORTED, no news page is fetched', async t => {
@@ -177,6 +180,38 @@ test('pipeline: an official triage sees the matched news (one triage call), the 
   assert.ok(exp.draft.source_refs.some(s => s.url === NEWS_URL));
   assert.ok(exp.facts.every(f => f.koreaPathVerified === true));
   assert.equal(h.store.db.prepare('SELECT count(*) n FROM triage_news').get().n, 1);
+});
+
+test('an official triage runs the real issue match first, so news matched only at that moment is attached', async t => {
+  const h = harness(t, { lateMatch: true }); h.add();
+  assert.equal(h.store.db.prepare('SELECT count(*) n FROM issue_matches').get().n, 0);
+  const results = await h.drain();
+  assert.equal(results.at(-1).state, 'DRAFT_READY', JSON.stringify(results));
+  assert.equal(h.matchCalls(), 1);
+  assert.ok(h.store.db.prepare('SELECT count(*) n FROM issue_matches').get().n >= 1);
+  assert.equal(h.requests.filter(r => r.stage === 'triage')[0].input.news.length, 1);
+  assert.equal(h.store.db.prepare('SELECT count(*) n FROM triage_news').get().n, 1);
+});
+
+test('a failed match pass defers the triage (no model call, no cached news-less triage), then it runs with the news', async t => {
+  const h = harness(t, { lateMatch: true, failMatch: 1 }); h.add();
+  await h.drain(2);
+  const job = () => h.store.db.prepare('SELECT state,next_at,payload FROM jobs').get();
+  assert.equal(job().state, 'TRIAGE'); assert.equal(JSON.parse(job().payload).newsMatchTries, 1);
+  assert.equal(h.requests.filter(r => r.stage === 'triage').length, 0);
+  h.advance(5 * 60_000);
+  const results = await h.drain();
+  assert.ok(results.some(r => r.state === 'DRAFT_READY'), JSON.stringify(results));
+  assert.equal(h.requests.filter(r => r.stage === 'triage')[0].input.news.length, 1);
+});
+
+test('a match pass that keeps failing defers at most 3 times, then the triage goes on without news', async t => {
+  const h = harness(t, { lateMatch: true, failMatch: 99 }); h.add();
+  for (let i = 0; i < 4; i++) { await h.drain(2); h.advance(5 * 60_000); }
+  const results = await h.drain();
+  assert.equal(h.store.db.prepare('SELECT state FROM jobs').get().state, 'DRAFT_READY', JSON.stringify(results));
+  assert.equal(h.matchCalls(), 4);
+  assert.ok(!h.requests.filter(r => r.stage === 'triage')[0].input.news);
 });
 
 test('draft checks: a news-only fact in the headline, more than half news, quoted news wording', async t => {
